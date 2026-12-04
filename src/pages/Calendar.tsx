@@ -305,22 +305,19 @@ export default function Calendar() {
     <div className="space-y-6">
       <PageHeader
         title="Calendar"
-        actions={
-          <div className="flex items-center gap-2 flex-wrap">
-            <Button variant="outline" size="sm" onClick={handleToday}>
-              Today
-            </Button>
-            <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as "month" | "week" | "agenda")}>
-              <TabsList>
-                <TabsTrigger value="month">Month</TabsTrigger>
-                <TabsTrigger value="week">Week</TabsTrigger>
-                <TabsTrigger value="agenda">Agenda</TabsTrigger>
-              </TabsList>
-            </Tabs>
-            <AddTaskDialog defaultDate={selectedDate || new Date()} createTask={createTask} />
-          </div>
-        }
+        actions={<AddTaskDialog defaultDate={selectedDate || new Date()} createTask={createTask} />}
       />
+
+      <div className="flex items-center gap-2">
+        <Button variant="outline" className="h-10" onClick={handleToday}>Today</Button>
+        <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as "month" | "week" | "agenda")} className="flex-1 sm:flex-none">
+          <TabsList className="grid grid-cols-3 w-full sm:w-auto">
+            <TabsTrigger value="month">Month</TabsTrigger>
+            <TabsTrigger value="week">Week</TabsTrigger>
+            <TabsTrigger value="agenda">Agenda</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
 
       {/* Task Summary */}
       <div className="flex items-center gap-4 text-sm text-muted-foreground">

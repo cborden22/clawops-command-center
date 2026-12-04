@@ -27,13 +27,13 @@ export function RoutesReports({ data }: RoutesReportsProps) {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <ReportCard
-          title="Total Miles"
+          title="Total miles"
           icon={Route}
           metric={`${mileageAnalysis.totalMiles.toFixed(1)} mi`}
           metricLabel={`${mileageAnalysis.tripCount} trips`}
         />
         <ReportCard
-          title="Tax Deduction"
+          title="Tax deduction"
           icon={DollarSign}
           metric={formatCurrency(mileageAnalysis.taxDeduction)}
           metricLabel="IRS rate: $0.67/mi"
@@ -80,7 +80,7 @@ export function RoutesReports({ data }: RoutesReportsProps) {
 
         {/* Most Visited Locations */}
         <ReportCard
-          title="Most Visited Locations"
+          title="Most visited locations"
           icon={MapPin}
         >
           {mostVisitedLocations.length > 0 ? (
@@ -103,7 +103,7 @@ export function RoutesReports({ data }: RoutesReportsProps) {
 
         {/* Vehicle Usage */}
         <ReportCard
-          title="Vehicle Usage"
+          title="Vehicle usage"
           icon={Car}
         >
           {mileageAnalysis.milesByVehicle.length > 0 ? (
@@ -127,13 +127,13 @@ export function RoutesReports({ data }: RoutesReportsProps) {
 
         {/* Tax Deduction Summary */}
         <ReportCard
-          title="Tax Deduction Summary"
+          title="Tax deduction summary"
           icon={DollarSign}
           className="lg:col-span-3"
         >
           <div className="grid md:grid-cols-3 gap-6 py-4">
             <div className="text-center p-4 rounded-lg bg-primary/5 border border-primary/20">
-              <p className="text-sm text-muted-foreground mb-1">Total Business Miles</p>
+              <p className="text-sm text-muted-foreground mb-1">Total business miles</p>
               <p className="text-2xl font-bold text-primary">
                 {mileageAnalysis.totalMiles.toFixed(1)} mi
               </p>
@@ -143,7 +143,7 @@ export function RoutesReports({ data }: RoutesReportsProps) {
               <p className="text-2xl font-bold">$0.67/mi</p>
             </div>
             <div className="text-center p-4 rounded-lg bg-success/5 border border-success/20">
-              <p className="text-sm text-muted-foreground mb-1">Tax Deduction</p>
+              <p className="text-sm text-muted-foreground mb-1">Tax deduction</p>
               <p className="text-2xl font-bold text-success">
                 {formatCurrency(mileageAnalysis.taxDeduction)}
               </p>

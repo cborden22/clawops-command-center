@@ -409,18 +409,13 @@ export default function Dashboard() {
 
   const renderTopLocations = () => (
     <Card className="glass-card h-full">
-      <CardHeader className="pb-3 flex flex-row items-center justify-between">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <Activity className="h-5 w-5 text-primary" />
+      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+        <CardTitle>
           Top locations this month
         </CardTitle>
-        <Link to="/locations">
-          <Button variant="ghost" size="sm" className="gap-1 text-xs">
-            View all <ArrowRight className="h-3 w-3" />
-          </Button>
-        </Link>
+        <Button asChild variant="ghost" size="sm"><Link to="/locations">View all</Link></Button>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="divide-y divide-border/60">
         {locationIncomes.length === 0 ? (
           <div className="text-center py-6 text-muted-foreground text-sm">
             No location data yet
@@ -429,15 +424,15 @@ export default function Dashboard() {
           locationIncomes.map((loc, index) => (
             <div 
               key={loc.id} 
-              className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border border-border/50 hover:bg-muted/50 transition-colors"
+              className="flex items-center justify-between py-3"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <div className="w-8 h-8 shrink-0 rounded-full bg-muted text-muted-foreground flex items-center justify-center font-bold text-sm">
-                  #{index + 1}
+                <div className="w-7 h-7 shrink-0 rounded-full bg-muted text-muted-foreground flex items-center justify-center font-semibold text-xs tabular-nums">
+                  {index + 1}
                 </div>
                 <div className="min-w-0">
                   <p className="font-medium text-sm line-clamp-2">{loc.name}</p>
-                  <p className="text-xs text-muted-foreground truncate max-w-[120px]">{loc.machines.reduce((sum, machine) => sum + machine.count, 0) || loc.machineCount} machines</p>
+                  <p className="text-xs text-muted-foreground truncate">{loc.machines.reduce((sum, machine) => sum + machine.count, 0) || loc.machineCount} machines</p>
                 </div>
               </div>
               <span className="shrink-0 ml-2 font-semibold tabular-nums">{formatCurrency(loc.totalIncome)}</span>
@@ -533,16 +528,11 @@ export default function Dashboard() {
 
   const renderRecentTransactions = () => (
     <Card className="glass-card h-full">
-      <CardHeader className="pb-3 flex flex-row items-center justify-between">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <DollarSign className="h-5 w-5 text-primary" />
+      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+        <CardTitle>
           Recent activity
         </CardTitle>
-        <Link to="/revenue">
-          <Button variant="ghost" size="sm" className="gap-1 text-xs">
-            View all <ArrowRight className="h-3 w-3" />
-          </Button>
-        </Link>
+        <Button asChild variant="ghost" size="sm"><Link to="/revenue">View all</Link></Button>
       </CardHeader>
       <CardContent>
         {recentEntries.length === 0 ? (
@@ -556,13 +546,13 @@ export default function Dashboard() {
             </Link>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="divide-y divide-border/60">
             {recentEntries.map(entry => {
               const location = locations.find(l => l.id === entry.locationId);
               return (
                 <div 
                   key={entry.id}
-                  className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors"
+                  className="flex items-center justify-between py-3"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div className={cn(
@@ -588,7 +578,7 @@ export default function Dashboard() {
                   </div>
                   <div className="text-right shrink-0 ml-2">
                     <p className={cn(
-                      "font-bold",
+                      "font-semibold tabular-nums",
                       entry.type === "income" ? "text-success" : "text-destructive"
                     )}>
                       {entry.type === "income" ? "+" : "−"}{formatCurrency(entry.amount)}

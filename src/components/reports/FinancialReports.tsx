@@ -31,7 +31,7 @@ export function FinancialReports({ data }: FinancialReportsProps) {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <ReportCard
-          title="Total Income"
+          title="Total income"
           icon={TrendingUp}
           metric={formatCurrency(financialSummary.totalIncome)}
           metricLabel={`${financialSummary.entryCount} entries`}
@@ -39,7 +39,7 @@ export function FinancialReports({ data }: FinancialReportsProps) {
           trendValue={formatCurrency(financialSummary.totalIncome)}
         />
         <ReportCard
-          title="Total Expenses"
+          title="Total expenses"
           icon={TrendingDown}
           metric={formatCurrency(financialSummary.totalExpenses)}
           metricLabel={`${Object.keys(financialSummary.expensesByCategory).length} categories`}
@@ -47,7 +47,7 @@ export function FinancialReports({ data }: FinancialReportsProps) {
           trendValue={formatCurrency(financialSummary.totalExpenses)}
         />
         <ReportCard
-          title="Net Profit"
+          title="Net profit"
           icon={PiggyBank}
           metric={formatCurrency(financialSummary.netProfit)}
           metricLabel={`${profitMargin}% margin`}
@@ -70,7 +70,7 @@ export function FinancialReports({ data }: FinancialReportsProps) {
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Expense Breakdown Chart */}
         <ReportCard
-          title="Expense Breakdown"
+          title="Expense breakdown"
           icon={Receipt}
           className="lg:col-span-1"
         >
@@ -171,13 +171,13 @@ export function FinancialReports({ data }: FinancialReportsProps) {
         >
           <div className="grid md:grid-cols-3 gap-6 py-4">
             <div className="text-center p-4 rounded-lg bg-success/5 border border-success/20">
-              <p className="text-sm text-muted-foreground mb-1">Total Income</p>
+              <p className="text-sm text-muted-foreground mb-1">Total income</p>
               <p className="text-2xl font-bold text-success">
                 {formatCurrency(financialSummary.totalIncome)}
               </p>
             </div>
             <div className="text-center p-4 rounded-lg bg-destructive/5 border border-destructive/20">
-              <p className="text-sm text-muted-foreground mb-1">Total Expenses</p>
+              <p className="text-sm text-muted-foreground mb-1">Total expenses</p>
               <p className="text-2xl font-bold text-destructive">
                 {formatCurrency(financialSummary.totalExpenses)}
               </p>
@@ -187,7 +187,7 @@ export function FinancialReports({ data }: FinancialReportsProps) {
                 ? 'bg-primary/5 border border-primary/20'
                 : 'bg-destructive/5 border border-destructive/20'
             }`}>
-              <p className="text-sm text-muted-foreground mb-1">Net Profit</p>
+              <p className="text-sm text-muted-foreground mb-1">Net profit</p>
               <p className={`text-2xl font-bold ${
                 financialSummary.netProfit >= 0 ? 'text-primary' : 'text-destructive'
               }`}>

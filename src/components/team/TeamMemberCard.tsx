@@ -221,7 +221,7 @@ export function TeamMemberCard({
       <AlertDialog open={showRemoveDialog} onOpenChange={setShowRemoveDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove Team Member</AlertDialogTitle>
+            <AlertDialogTitle>Remove team member</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to remove {member.invited_email} from your team?
               They will lose access to all shared data immediately.

@@ -91,13 +91,13 @@ export function AddTaskDialog({ defaultDate, createTask, trigger }: AddTaskDialo
         {trigger || (
           <Button size="sm" className="gap-1.5">
             <Plus className="h-4 w-4" />
-            Add Task
+            Add task
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Calendar Task</DialogTitle>
+          <DialogTitle>Add calendar task</DialogTitle>
           <DialogDescription>
             Create a custom task or reminder for your calendar.
           </DialogDescription>

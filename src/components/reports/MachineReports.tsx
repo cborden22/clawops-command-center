@@ -25,25 +25,25 @@ export function MachineReports({ data }: MachineReportsProps) {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <ReportCard
-          title="Total Machines"
+          title="Total machines"
           icon={Cpu}
           metric={machinePerformance.length}
           metricLabel="Across all locations"
         />
         <ReportCard
-          title="Avg Win Rate"
+          title="Avg win rate"
           icon={Target}
           metric={formatPercent(winRateAnalysis.overallWinRate)}
           metricLabel={`Odds: ${formatOdds(winRateAnalysis.overallOdds)}`}
         />
         <ReportCard
-          title="Hot Machines"
+          title="Hot machines"
           icon={Flame}
           metric={hotMachines.length}
           metricLabel="Paying over expected"
         />
         <ReportCard
-          title="Cold Machines"
+          title="Cold machines"
           icon={Snowflake}
           metric={coldMachines.length}
           metricLabel="Paying under expected"
@@ -54,7 +54,7 @@ export function MachineReports({ data }: MachineReportsProps) {
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Top Performing Machines */}
         <ReportCard
-          title="Top Earning Machines"
+          title="Top earning machines"
           icon={TrendingUp}
         >
           {topMachines.length > 0 ? (
@@ -128,11 +128,11 @@ export function MachineReports({ data }: MachineReportsProps) {
 
         {/* Machine Performance Table */}
         <ReportCard
-          title="Machine Performance Details"
+          title="Machine performance details"
           icon={Cpu}
           className="lg:col-span-3"
         >
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto responsive-table">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
@@ -141,7 +141,7 @@ export function MachineReports({ data }: MachineReportsProps) {
                   <th className="text-right py-2 font-medium">Revenue</th>
                   <th className="text-right py-2 font-medium">Plays</th>
                   <th className="text-right py-2 font-medium">Prizes</th>
-                  <th className="text-right py-2 font-medium">True Odds</th>
+                  <th className="text-right py-2 font-medium">True odds</th>
                   <th className="text-right py-2 font-medium">Expected</th>
                   <th className="text-center py-2 font-medium">Status</th>
                 </tr>

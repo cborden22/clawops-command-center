@@ -24,25 +24,25 @@ export function LocationReports({ data }: LocationReportsProps) {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <ReportCard
-          title="Total Locations"
+          title="Total locations"
           icon={Building2}
           metric={locationPerformance.length}
           metricLabel="Active locations"
         />
         <ReportCard
-          title="Total Revenue"
+          title="Total revenue"
           icon={DollarSign}
           metric={formatCurrency(totalRevenue)}
           metricLabel="From all locations"
         />
         <ReportCard
-          title="Top Performer"
+          title="Top performer"
           icon={TrendingUp}
           metric={topLocations[0]?.name || "N/A"}
           metricLabel={topLocations[0] ? formatCurrency(topLocations[0].income) : "No data"}
         />
         <ReportCard
-          title="Total Commissions"
+          title="Total commissions"
           icon={MapPin}
           metric={formatCurrency(totalCommissions)}
           metricLabel={`${filteredData.commissionSummaries.length} payouts`}
@@ -53,7 +53,7 @@ export function LocationReports({ data }: LocationReportsProps) {
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Top Performing Locations */}
         <ReportCard
-          title="Top Performing Locations"
+          title="Top performing locations"
           icon={TrendingUp}
           className="lg:col-span-1"
         >
@@ -78,7 +78,7 @@ export function LocationReports({ data }: LocationReportsProps) {
 
         {/* Worst Performing Locations */}
         <ReportCard
-          title="Lowest Performing Locations"
+          title="Lowest performing locations"
           icon={TrendingDown}
           className="lg:col-span-1"
         >
@@ -103,7 +103,7 @@ export function LocationReports({ data }: LocationReportsProps) {
 
         {/* Most Profitable */}
         <ReportCard
-          title="Most Profitable Locations"
+          title="Most profitable locations"
           icon={DollarSign}
           className="lg:col-span-1"
         >
@@ -128,11 +128,11 @@ export function LocationReports({ data }: LocationReportsProps) {
 
         {/* Location Breakdown Table */}
         <ReportCard
-          title="Location Breakdown"
+          title="Location breakdown"
           icon={MapPin}
           className="lg:col-span-3"
         >
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto responsive-table">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">

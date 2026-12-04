@@ -1,4 +1,7 @@
-import { useState, useRef, useCallback } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { labelTableCells } from "@/lib/tableLabels";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { format } from "date-fns";
 import { MapPin, Cpu, DollarSign, Package, Car, Target, HandCoins } from "lucide-react";
 import { CommissionPayoutReport } from "@/components/reports/CommissionPayoutReport";
@@ -23,6 +26,16 @@ export default function Reports() {
   const [activeTab, setActiveTab] = useState("locations");
   const reportContentRef = useRef<HTMLDivElement>(null);
   const reportData = useReportsData(dateRange);
+  const isMobile = useIsMobile();
+
+  useEffect(() => {
+    const root = reportContentRef.current;
+    if (!root) return;
+    labelTableCells(root);
+    const obs = new MutationObserver(() => labelTableCells(root));
+    obs.observe(root, { childList: true, subtree: true });
+    return () => obs.disconnect();
+  }, []);
 
   const handleExportCSV = (exportType: ExportType) => {
     const dateStr = format(dateRange.start, "yyyy-MM-dd") + "_" + format(dateRange.end, "yyyy-MM-dd");
@@ -43,7 +56,7 @@ export default function Reports() {
       });
       toast({ title: "PDF Exported", description: "Report saved as PDF." });
     } catch {
-      toast({ title: "Export Failed", description: "Could not generate PDF.", variant: "destructive" });
+      toast({ title: "Export failed", description: "Could not generate PDF.", variant: "destructive" });
     }
   }, [dateRange, activeTab]);
 
@@ -54,7 +67,7 @@ export default function Reports() {
     { value: "commissions", label: "Commissions", icon: HandCoins },
     { value: "inventory", label: "Inventory", icon: Package },
     { value: "routes", label: "Routes", icon: Car },
-    { value: "winrate", label: "Win Rate", icon: Target },
+    { value: "winrate", label: "Win rate", icon: Target },
   ];
 
   return (
@@ -74,7 +87,17 @@ export default function Reports() {
       </p>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto scrollbar-hide">
+        {isMobile ? (
+          <Select value={activeTab} onValueChange={setActiveTab}>
+            <SelectTrigger className="h-11" aria-label="Report">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {tabs.map((tab) => <SelectItem key={tab.value} value={tab.value}>{tab.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        ) : (
+        <div className="overflow-x-auto scrollbar-hide">
           <TabsList className="inline-flex w-auto min-w-full justify-start h-auto p-1 gap-0.5 bg-muted/50">
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -91,6 +114,7 @@ export default function Reports() {
             })}
           </TabsList>
         </div>
+        )}
 
 
         <div ref={reportContentRef}>

@@ -70,7 +70,14 @@ interface LastStockRun {
 
 const LAST_STOCK_RUN_KEY = "clawops_last_stock_run";
 
-export function InventoryTrackerComponent() {
+interface InventoryTrackerComponentProps {
+  addOpen?: boolean;
+  onAddOpenChange?: (open: boolean) => void;
+  bulkOpen?: boolean;
+  onBulkOpenChange?: (open: boolean) => void;
+}
+
+export function InventoryTrackerComponent({ addOpen = false, onAddOpenChange, bulkOpen, onBulkOpenChange }: InventoryTrackerComponentProps = {}) {
   const { user } = useAuth();
   const { items, isLoaded, addItem, updateItem, deleteItem, updateQuantity, bulkDeductQuantities, bulkAddQuantities } = useInventory();
   const { warehouses, zones, getZonesForWarehouse } = useWarehouses();
@@ -545,7 +552,7 @@ export function InventoryTrackerComponent() {
               <Package className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Total Stock</p>
+              <p className="text-xs text-muted-foreground">Total stock</p>
               <p className="text-2xl font-bold tabular-nums">{totalItems}</p>
             </div>
           </div>
@@ -563,7 +570,7 @@ export function InventoryTrackerComponent() {
               )} />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Low Stock</p>
+              <p className="text-xs text-muted-foreground">Low stock</p>
               <p className={cn(
                 "text-2xl font-bold",
                 lowStockItems.length > 0 && "text-destructive"
@@ -574,11 +581,16 @@ export function InventoryTrackerComponent() {
       </div>
 
       {/* Quick Add - Only show when not in stock run or return mode */}
-      {!isStockRunMode && !isReturnMode && (
+      {!isStockRunMode && !isReturnMode && addOpen && (
         <Card className="p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="text-[15px] font-semibold">Add item</p>
+            <Button variant="ghost" size="sm" onClick={() => onAddOpenChange?.(false)}>Close</Button>
+          </div>
           <div className="flex gap-2">
             <Input
               placeholder="Item name..."
+              autoFocus
               value={newItemName}
               onChange={(e) => setNewItemName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleQuickAdd()}
@@ -670,21 +682,9 @@ export function InventoryTrackerComponent() {
         </Card>
       )}
 
-      {/* Bulk Add Button */}
-      {!isStockRunMode && !isReturnMode && (
-        <Button
-          variant="outline"
-          onClick={() => setShowBulkAdd(true)}
-          className="w-full sm:w-auto sm:self-start"
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Bulk Add Items
-        </Button>
-      )}
-
       <BulkAddInventoryDialog
-        open={showBulkAdd}
-        onOpenChange={setShowBulkAdd}
+        open={bulkOpen ?? showBulkAdd}
+        onOpenChange={onBulkOpenChange ?? setShowBulkAdd}
         addItem={addItem}
       />
 
@@ -734,7 +734,7 @@ export function InventoryTrackerComponent() {
                   <SelectItem value="name-desc">Name Z→A</SelectItem>
                   <SelectItem value="quantity-asc">Qty Low→High</SelectItem>
                   <SelectItem value="quantity-desc">Qty High→Low</SelectItem>
-                  <SelectItem value="low-stock">Low Stock First</SelectItem>
+                  <SelectItem value="low-stock">Low stock first</SelectItem>
                   <SelectItem value="category">Category A→Z</SelectItem>
                 </SelectContent>
               </Select>
@@ -746,7 +746,7 @@ export function InventoryTrackerComponent() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem value="all">All categories</SelectItem>
                   {allCategories.map((cat) => (
                     <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                   ))}
@@ -1212,7 +1212,7 @@ export function InventoryTrackerComponent() {
         <Card className="p-4 border-destructive/20 bg-destructive/5">
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle className="h-4 w-4 text-destructive" />
-            <span className="font-medium text-destructive text-sm">Needs Restocking</span>
+            <span className="font-medium text-destructive text-sm">Needs restocking</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {lowStockItems.map((item) => (
@@ -1281,7 +1281,7 @@ export function InventoryTrackerComponent() {
       <Sheet open={showConfirmSheet} onOpenChange={setShowConfirmSheet}>
         <SheetContent side="bottom" className="h-[80vh]">
           <SheetHeader>
-            <SheetTitle>Confirm Stock Run</SheetTitle>
+            <SheetTitle>Confirm stock run</SheetTitle>
             <SheetDescription>
               Review items to deduct from inventory
             </SheetDescription>
@@ -1289,7 +1289,7 @@ export function InventoryTrackerComponent() {
           
           {/* Date Picker */}
           <div className="py-4 border-b">
-            <Label className="text-sm font-medium mb-2 block">Stock Run Date</Label>
+            <Label className="text-sm font-medium mb-2 block">Stock run date</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -1388,7 +1388,7 @@ export function InventoryTrackerComponent() {
       <Sheet open={showReturnSheet} onOpenChange={setShowReturnSheet}>
         <SheetContent side="bottom" className="h-[80vh]">
           <SheetHeader>
-            <SheetTitle className="text-success">Confirm Stock Return</SheetTitle>
+            <SheetTitle className="text-success">Confirm stock return</SheetTitle>
             <SheetDescription>
               Review items to add back to inventory
             </SheetDescription>
@@ -1513,7 +1513,7 @@ export function InventoryTrackerComponent() {
               <h4 className="text-sm font-semibold text-muted-foreground">Pricing</h4>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Last Price Paid</Label>
+                  <Label className="text-xs">Last price paid</Label>
                   <div className="relative">
                     <DollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -1528,7 +1528,7 @@ export function InventoryTrackerComponent() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Price Per Item</Label>
+                  <Label className="text-xs">Price per item</Label>
                   <div className="h-9 px-3 flex items-center bg-muted rounded-md text-sm">
                     {editLastPrice && editPackageQty 
                       ? `$${(parseFloat(editLastPrice) / editPackageQty).toFixed(2)}` 
@@ -1541,7 +1541,7 @@ export function InventoryTrackerComponent() {
 
             {/* Stock Alert Section */}
             <div className="space-y-3">
-              <h4 className="text-sm font-semibold text-muted-foreground">Stock Alert</h4>
+              <h4 className="text-sm font-semibold text-muted-foreground">Stock alert</h4>
               <div className="space-y-1.5">
                 <Label className="text-xs flex items-center gap-1.5">
                   Alert when stock falls below
@@ -1561,7 +1561,7 @@ export function InventoryTrackerComponent() {
               <h4 className="text-sm font-semibold text-muted-foreground">Supplier</h4>
               <div className="space-y-2">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Supplier Name</Label>
+                  <Label className="text-xs">Supplier name</Label>
                   <Input
                     placeholder="e.g., Oriental Trading"
                     value={editSupplierName}
@@ -1569,7 +1569,7 @@ export function InventoryTrackerComponent() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Purchase Link</Label>
+                  <Label className="text-xs">Purchase link</Label>
                   <Input
                     type="url"
                     placeholder="https://..."
@@ -1583,7 +1583,7 @@ export function InventoryTrackerComponent() {
             {/* Storage Location Section */}
             {warehouses.length > 0 && (
               <div className="space-y-3">
-                <h4 className="text-sm font-semibold text-muted-foreground">Storage Location</h4>
+                <h4 className="text-sm font-semibold text-muted-foreground">Storage location</h4>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Warehouse</Label>

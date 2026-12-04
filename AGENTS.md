@@ -5,3 +5,4 @@
 - Settings uses one `?tab=` section key (home list + sections); legacy app/profile/security keys map to sections so old links keep working.
 - Shared loading placeholders live in `src/components/shared/PageSkeleton.tsx`; never render plain "Loading..." screens.
 - Route-run stops and Quick Add collections both save through `src/lib/collectionSave.ts` (coin value, records, offline queue) so they always produce identical records.
+- Wide report tables use the `.responsive-table` wrapper (labels set by `src/lib/tableLabels.ts`) so they stack into list rows on phones without per-table mobile markup.

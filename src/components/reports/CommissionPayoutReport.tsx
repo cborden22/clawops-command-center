@@ -132,19 +132,19 @@ export function CommissionPayoutReport({ data }: { data: ReportsData }) {
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <HandCoins className="h-5 w-5 text-primary" />
-        <h2 className="text-lg font-semibold">Commission Payouts</h2>
+        <h2 className="text-lg font-semibold">Commission payouts</h2>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
         <Select value={preset} onValueChange={(v) => applyPreset(v as Preset)}>
           <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="this_month">This Month</SelectItem>
-            <SelectItem value="last_month">Last Month</SelectItem>
+            <SelectItem value="this_month">This month</SelectItem>
+            <SelectItem value="last_month">Last month</SelectItem>
             <SelectItem value="last_3">Last 3 Months</SelectItem>
-            <SelectItem value="this_year">This Year</SelectItem>
-            <SelectItem value="last_year">Last Year</SelectItem>
-            <SelectItem value="all">All Time</SelectItem>
+            <SelectItem value="this_year">This year</SelectItem>
+            <SelectItem value="last_year">Last year</SelectItem>
+            <SelectItem value="all">All time</SelectItem>
             <SelectItem value="custom">Custom</SelectItem>
           </SelectContent>
         </Select>
@@ -171,7 +171,7 @@ export function CommissionPayoutReport({ data }: { data: ReportsData }) {
         {outstanding.length === 0 ? (
           <p className="text-sm text-muted-foreground py-4 text-center">You're all caught up — nothing owed.</p>
         ) : (
-          <div className="overflow-x-auto -mx-2">
+          <div className="overflow-x-auto -mx-2 responsive-table">
             <table className="w-full text-sm">
               <thead className="text-xs text-muted-foreground">
                 <tr className="text-left border-b border-border">

@@ -328,3 +328,14 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Wide report tables become stacked list rows on phones (labels come from data-label). */
+@media (max-width: 639px) {
+  .responsive-table { overflow: visible !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .responsive-table table, .responsive-table tbody { display: block; width: 100%; }
+  .responsive-table thead { display: none; }
+  .responsive-table tr { display: block; padding: 12px 0; border-bottom: 1px solid hsl(var(--border)); }
+  .responsive-table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 0 !important; text-align: right !important; border: 0 !important; }
+  .responsive-table td:first-child { font-size: 15px; font-weight: 600; text-align: left !important; padding-bottom: 6px !important; }
+  .responsive-table td:not(:first-child)::before { content: attr(data-label); color: hsl(var(--muted-foreground)); font-size: 13px; font-weight: 400; text-align: left; }
+}

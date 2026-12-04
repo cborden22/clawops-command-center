@@ -24,19 +24,19 @@ export function WinRateReports({ data }: WinRateReportsProps) {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <ReportCard
-          title="Overall Win Rate"
+          title="Overall win rate"
           icon={Target}
           metric={formatPercent(winRateAnalysis.overallWinRate)}
           metricLabel={`Odds: ${formatOdds(winRateAnalysis.overallOdds)}`}
         />
         <ReportCard
-          title="Total Collections"
+          title="Total collections"
           icon={BarChart3}
           metric={winRateAnalysis.totalCollections}
           metricLabel={`${winRateAnalysis.totalPrizes} prizes won`}
         />
         <ReportCard
-          title="Hot Machines"
+          title="Hot machines"
           icon={Flame}
           metric={winRateAnalysis.hotMachines}
           metricLabel="Paying over expected"
@@ -44,7 +44,7 @@ export function WinRateReports({ data }: WinRateReportsProps) {
           trendValue={winRateAnalysis.hotMachines > 0 ? "Watch" : "OK"}
         />
         <ReportCard
-          title="Cold Machines"
+          title="Cold machines"
           icon={Snowflake}
           metric={winRateAnalysis.coldMachines}
           metricLabel="Paying under expected"
@@ -91,7 +91,7 @@ export function WinRateReports({ data }: WinRateReportsProps) {
 
         {/* Win Rate Rankings */}
         <ReportCard
-          title="Location Win Rate Rankings"
+          title="Location win rate rankings"
           icon={TrendingUp}
         >
           {winRateAnalysis.winRateByLocation.length > 0 ? (
@@ -115,11 +115,11 @@ export function WinRateReports({ data }: WinRateReportsProps) {
 
         {/* Machine Performance Table */}
         <ReportCard
-          title="Machine Win Rate Details"
+          title="Machine win rate details"
           icon={Target}
           className="lg:col-span-3"
         >
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto responsive-table">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
@@ -127,8 +127,8 @@ export function WinRateReports({ data }: WinRateReportsProps) {
                   <th className="text-left py-2 font-medium">Location</th>
                   <th className="text-right py-2 font-medium">Plays</th>
                   <th className="text-right py-2 font-medium">Prizes</th>
-                  <th className="text-right py-2 font-medium">Win Rate</th>
-                  <th className="text-right py-2 font-medium">True Odds</th>
+                  <th className="text-right py-2 font-medium">Win rate</th>
+                  <th className="text-right py-2 font-medium">True odds</th>
                   <th className="text-right py-2 font-medium">Expected</th>
                   <th className="text-center py-2 font-medium">Performance</th>
                 </tr>
@@ -181,7 +181,7 @@ export function WinRateReports({ data }: WinRateReportsProps) {
 
         {/* Win Rate Guidance */}
         <ReportCard
-          title="Win Rate Benchmarks"
+          title="Win rate benchmarks"
           icon={Target}
           className="lg:col-span-3"
         >
@@ -189,7 +189,7 @@ export function WinRateReports({ data }: WinRateReportsProps) {
             <div className="p-4 rounded-lg bg-warning/5 border border-warning/20 text-center">
               <div className="flex items-center justify-center gap-2 mb-2">
                 <Flame className="h-5 w-5 text-warning" />
-                <span className="font-semibold text-warning">Very Generous</span>
+                <span className="font-semibold text-warning">Very generous</span>
               </div>
               <p className="text-2xl font-bold">1 in 7-8</p>
               <p className="text-xs text-muted-foreground mt-1">

@@ -38,13 +38,13 @@ interface DateRangeFilterProps {
 
 const presetLabels: Record<DateRangePreset, string> = {
   today: "Today",
-  this_week: "This Week",
-  this_month: "This Month",
-  last_month: "Last Month",
-  this_quarter: "This Quarter",
-  this_year: "This Year",
-  all_time: "All Time",
-  custom: "Custom Range",
+  this_week: "This week",
+  this_month: "This month",
+  last_month: "Last month",
+  this_quarter: "This quarter",
+  this_year: "This year",
+  all_time: "All time",
+  custom: "Custom range",
 };
 
 export function DateRangeFilter({
@@ -228,7 +228,7 @@ export function DateRangeFilter({
               </DropdownMenuItem>
               
               <DropdownMenuSeparator />
-              <DropdownMenuLabel>Win Rate</DropdownMenuLabel>
+              <DropdownMenuLabel>Win rate</DropdownMenuLabel>
               <DropdownMenuItem onClick={() => onExportCSV("win_rate_machines")}>
                 Machine Win Rates
               </DropdownMenuItem>

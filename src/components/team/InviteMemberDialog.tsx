@@ -39,15 +39,15 @@ const ROLE_INFO: Record<TeamRole, { label: string; description: string }> = {
     description: "Manager access + assign tasks",
   },
   route_driver: {
-    label: "Route Driver",
+    label: "Route driver",
     description: "Mileage and routes only",
   },
   inventory_clerk: {
-    label: "Inventory Clerk",
+    label: "Inventory clerk",
     description: "Inventory management only",
   },
   sales_manager: {
-    label: "Sales Manager",
+    label: "Sales manager",
     description: "Leads and locations focus",
   },
 };
@@ -249,7 +249,7 @@ export function InviteMemberDialog({
 
               <div className="flex items-center justify-between pl-4 border-l-2 border-muted">
                 <div>
-                  <p className="text-sm font-medium">Manage Maintenance</p>
+                  <p className="text-sm font-medium">Manage maintenance</p>
                   <p className="text-xs text-muted-foreground">Update report status</p>
                 </div>
                 <Switch

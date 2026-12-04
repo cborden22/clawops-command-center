@@ -17,13 +17,13 @@ export function InventoryReports({ data }: InventoryReportsProps) {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <ReportCard
-          title="Total Items"
+          title="Total items"
           icon={Package}
           metric={inventoryAnalysis.totalItems}
           metricLabel="In inventory"
         />
         <ReportCard
-          title="Low Stock"
+          title="Low stock"
           icon={AlertTriangle}
           metric={inventoryAnalysis.lowStockCount}
           metricLabel="Items need restock"
@@ -31,13 +31,13 @@ export function InventoryReports({ data }: InventoryReportsProps) {
           trendValue={inventoryAnalysis.lowStockCount > 0 ? "Alert" : "OK"}
         />
         <ReportCard
-          title="Inventory Value"
+          title="Inventory value"
           icon={DollarSign}
           metric={formatCurrency(inventoryAnalysis.totalValue)}
           metricLabel="Current stock value"
         />
         <ReportCard
-          title="Stock Runs"
+          title="Stock runs"
           icon={RefreshCw}
           metric={inventoryAnalysis.stockRunCount}
           metricLabel="This period"
@@ -48,7 +48,7 @@ export function InventoryReports({ data }: InventoryReportsProps) {
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Most Used Products */}
         <ReportCard
-          title="Most Used Products"
+          title="Most used products"
           icon={TrendingUp}
         >
           {topUsedProducts.length > 0 ? (
@@ -72,7 +72,7 @@ export function InventoryReports({ data }: InventoryReportsProps) {
 
         {/* Low Stock Alerts */}
         <ReportCard
-          title="Low Stock Alerts"
+          title="Low stock alerts"
           icon={AlertTriangle}
         >
           {inventoryAnalysis.lowStockItems.length > 0 ? (
@@ -97,7 +97,7 @@ export function InventoryReports({ data }: InventoryReportsProps) {
 
         {/* Restock Cost */}
         <ReportCard
-          title="Restock Estimate"
+          title="Restock estimate"
           icon={DollarSign}
         >
           <div className="py-4 text-center">
@@ -112,18 +112,18 @@ export function InventoryReports({ data }: InventoryReportsProps) {
 
         {/* Full Inventory Table */}
         <ReportCard
-          title="Inventory Status"
+          title="Inventory status"
           icon={Package}
           className="lg:col-span-3"
         >
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto responsive-table">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b">
                   <th className="text-left py-2 font-medium">Item</th>
                   <th className="text-left py-2 font-medium">Category</th>
                   <th className="text-right py-2 font-medium">Quantity</th>
-                  <th className="text-right py-2 font-medium">Min Stock</th>
+                  <th className="text-right py-2 font-medium">Min stock</th>
                   <th className="text-right py-2 font-medium">Price/Item</th>
                   <th className="text-right py-2 font-medium">Value</th>
                   <th className="text-center py-2 font-medium">Status</th>

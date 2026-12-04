@@ -96,7 +96,7 @@ export function EditTaskDialog({ task, open, onOpenChange, onSave, onDelete }: E
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Edit Task</DialogTitle>
+          <DialogTitle>Edit task</DialogTitle>
           <DialogDescription>
             Update or reschedule this task.
           </DialogDescription>

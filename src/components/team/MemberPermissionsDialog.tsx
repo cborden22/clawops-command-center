@@ -102,7 +102,7 @@ export function MemberPermissionsDialog({
 
           <div className="flex items-center justify-between pl-4 border-l-2 border-muted">
             <div>
-              <Label className="text-sm font-medium">Manage Maintenance</Label>
+              <Label className="text-sm font-medium">Manage maintenance</Label>
               <p className="text-xs text-muted-foreground">Update status, add notes</p>
             </div>
             <Switch
@@ -194,7 +194,7 @@ export function MemberPermissionsDialog({
 
           <div className="flex items-center justify-between">
             <div>
-              <Label className="text-sm font-medium">Task Assignment</Label>
+              <Label className="text-sm font-medium">Task assignment</Label>
               <p className="text-xs text-muted-foreground">Assign tasks to other team members</p>
             </div>
             <Switch
@@ -207,7 +207,7 @@ export function MemberPermissionsDialog({
 
           <div className="space-y-2">
             <div>
-              <Label className="text-sm font-medium">Collection Photo Proof</Label>
+              <Label className="text-sm font-medium">Collection photo proof</Label>
               <p className="text-xs text-muted-foreground">
                 Require a photo of the collection screen before a route stop can be completed
               </p>

@@ -30,7 +30,7 @@ export default function Team() {
   const handleInviteClick = () => {
     if (!canAddTeamMember(teamMembers.length)) {
       toast({
-        title: "Team Member Limit Reached",
+        title: "Team member limit reached",
         description: "Start your trial to invite team members.",
         variant: "destructive",
       });

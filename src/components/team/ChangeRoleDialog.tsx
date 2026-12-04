@@ -45,17 +45,17 @@ const ROLE_OPTIONS: { value: TeamRole; label: string; description: string }[] = 
   },
   {
     value: "route_driver",
-    label: "Route Driver",
+    label: "Route driver",
     description: "Mileage tracking and routes only",
   },
   {
     value: "inventory_clerk",
-    label: "Inventory Clerk",
+    label: "Inventory clerk",
     description: "Inventory management only",
   },
   {
     value: "sales_manager",
-    label: "Sales Manager",
+    label: "Sales manager",
     description: "Leads and locations focus",
   },
 ];
@@ -115,14 +115,14 @@ export function ChangeRoleDialog({
 
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label>Current Role</Label>
+            <Label>Current role</Label>
             <p className="text-sm text-muted-foreground">
               {formatRoleLabel(member.role)}
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="role-select">New Role</Label>
+            <Label htmlFor="role-select">New role</Label>
             <Select
               value={selectedRole}
               onValueChange={(value) => setSelectedRole(value as TeamRole)}
