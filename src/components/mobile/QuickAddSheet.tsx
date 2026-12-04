@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DollarSign, Car, Package, Route, Play, MapPin, HandCoins, Search } from "lucide-react";
 import { CommissionsOwedList } from "@/components/commissions/CommissionsOwedList";
+import { QuickCollectionFlow } from "@/components/collections/QuickCollectionFlow";
 import { QuickRevenueForm } from "./QuickRevenueForm";
 import { QuickMileageForm } from "./QuickMileageForm";
 import { QuickInventoryForm } from "./QuickInventoryForm";
@@ -19,6 +20,7 @@ interface QuickAddSheetProps {
 
 export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
   const [activeTab, setActiveTab] = useState("revenue");
+  const [saleMode, setSaleMode] = useState<"income" | "expense">("income");
   const [paySearch, setPaySearch] = useState("");
   const navigate = useNavigate();
   const { routes, isLoaded: routesLoaded } = useRoutes();
@@ -74,7 +76,14 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
             className="mt-4 flex-1 mobile-sheet-scroll"
           >
             <TabsContent value="revenue" className="mt-0">
-              <QuickRevenueForm onSuccess={handleSuccess} />
+              {saleMode === "income" ? (
+                <QuickCollectionFlow onDone={handleSuccess} onExpense={() => setSaleMode("expense")} />
+              ) : (
+                <div className="space-y-3">
+                  <button type="button" onClick={() => setSaleMode("income")} className="text-[13px] text-primary min-h-[44px]">Log a collection instead</button>
+                  <QuickRevenueForm onSuccess={handleSuccess} initialType="expense" />
+                </div>
+              )}
             </TabsContent>
 
             <TabsContent value="pay" className="mt-0 space-y-3">

@@ -23,6 +23,7 @@ import {
 
 interface QuickRevenueFormProps {
   onSuccess: () => void;
+  initialType?: "income" | "expense";
 }
 
 const expenseCategories = [
@@ -38,12 +39,12 @@ const expenseCategories = [
   "Other",
 ];
 
-export function QuickRevenueForm({ onSuccess }: QuickRevenueFormProps) {
+export function QuickRevenueForm({ onSuccess, initialType = "income" }: QuickRevenueFormProps) {
   const { addEntry, addExpense } = useRevenueEntries();
   const { locations } = useLocations();
   const { addCollection, calculateCollectionWinRate, formatWinRate, formatOdds, formatPlays, compareToExpected, QUARTER_VALUE } = useMachineCollections();
   const { user } = useAuth();
-  const [type, setType] = useState<"income" | "expense">("income");
+  const [type, setType] = useState<"income" | "expense">(initialType);
   const [amount, setAmount] = useState("");
   const [locationId, setLocationId] = useState("");
   const [category, setCategory] = useState("");

@@ -25,7 +25,7 @@ import { formatDistance } from "@/lib/geo";
 import { useMachineCashbox } from "@/hooks/useMachineCashbox";
 import { BulkServicePanel } from "@/components/bulk/BulkServicePanel";
 
-const QUARTER_VALUE = 0.25;
+import { COIN_VALUE as QUARTER_VALUE } from "@/lib/collectionSave";
 const DEFAULT_COST_PER_PLAY = 0.50;
 
 interface LocationMachine {

@@ -1,3 +1,4 @@
+import { QuickCollectionFlow } from "@/components/collections/QuickCollectionFlow";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -614,6 +615,9 @@ export function RevenueTrackerComponent({ logOpen = false, onLogOpenChange }: Re
                       </TabsTrigger>
                     </TabsList>
                   </Tabs>
+                  {(entryType as string) === "income" ? (
+                    <QuickCollectionFlow onDone={() => onLogOpenChange?.(false)} onExpense={() => setEntryType("expense" as EntryType)} />
+                  ) : (<>
 
                   {/* Business Expense Toggle - Only for expenses */}
                   {entryType === "expense" && (
@@ -919,6 +923,7 @@ export function RevenueTrackerComponent({ logOpen = false, onLogOpenChange }: Re
                       </>
                     )}
                   </Button>
+                  </>)}
                 </>
               )}
 </div>
@@ -953,6 +958,9 @@ export function RevenueTrackerComponent({ logOpen = false, onLogOpenChange }: Re
                       </TabsTrigger>
                     </TabsList>
                   </Tabs>
+                  {(entryType as string) === "income" ? (
+                    <QuickCollectionFlow onDone={() => onLogOpenChange?.(false)} onExpense={() => setEntryType("expense" as EntryType)} />
+                  ) : (<>
 
                   {/* Business Expense Toggle - Only for expenses */}
                   {entryType === "expense" && (
@@ -1258,6 +1266,7 @@ export function RevenueTrackerComponent({ logOpen = false, onLogOpenChange }: Re
                       </>
                     )}
                   </Button>
+                  </>)}
                 </>
               )}
 </div>
