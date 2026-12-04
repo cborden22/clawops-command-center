@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch"
 import { useToast } from "@/hooks/use-toast"
 import { FileText, Download, Calendar as CalendarIcon, Building2, User, DollarSign, Calculator, MapPin, AlertCircle, Plus, Trash2 } from "lucide-react"
 import { format, subDays, startOfMonth, endOfMonth, subMonths } from "date-fns"
-import { cn } from "@/lib/utils"
+import { cn, formatCurrency } from "@/lib/utils"
 import { generatePDFFromHTML } from "@/utils/pdfGenerator"
 import { sanitizeForHTML } from "@/utils/htmlSanitize"
 import { useLocations } from "@/hooks/useLocationsDB"
@@ -240,9 +240,9 @@ export function CommissionSummaryGenerator() {
         return `
           <tr>
             <td style="padding: 6px 8px; color: #1f2937; border-bottom: 1px solid #f3f4f6;">${label}</td>
-            ${showRevenue ? `<td style="padding: 6px 8px; color: #1f2937; text-align: right; border-bottom: 1px solid #f3f4f6;">$${r.revenue.toFixed(2)}</td>` : ""}
+            ${showRevenue ? `<td style="padding: 6px 8px; color: #1f2937; text-align: right; border-bottom: 1px solid #f3f4f6;">${formatCurrency(r.revenue)}</td>` : ""}
             <td style="padding: 6px 8px; color: #1f2937; text-align: right; border-bottom: 1px solid #f3f4f6;">${r.rate}%</td>
-            <td style="padding: 6px 8px; color: #1f2937; text-align: right; font-weight: 600; border-bottom: 1px solid #f3f4f6;">$${rowCommission(r).toFixed(2)}</td>
+            <td style="padding: 6px 8px; color: #1f2937; text-align: right; font-weight: 600; border-bottom: 1px solid #f3f4f6;">${formatCurrency(rowCommission(r))}</td>
           </tr>`
       })
       .join("")
@@ -263,9 +263,9 @@ export function CommissionSummaryGenerator() {
             <tfoot>
               <tr>
                 <td style="padding: 8px 8px; font-weight: 700; color: #1f2937;">Totals</td>
-                ${showRevenue ? `<td style="padding: 8px 8px; text-align: right; font-weight: 700; color: #1f2937;">$${effectiveRevenue.toFixed(2)}</td>` : ""}
+                ${showRevenue ? `<td style="padding: 8px 8px; text-align: right; font-weight: 700; color: #1f2937;">${formatCurrency(effectiveRevenue)}</td>` : ""}
                 <td style="padding: 8px 8px; text-align: right; font-weight: 700; color: #1f2937;">${showRevenue ? `${blendedRate.toFixed(1)}%` : "&mdash;"}</td>
-                <td style="padding: 8px 8px; text-align: right; font-weight: 700; color: #1f2937;">$${effectiveCommission.toFixed(2)}</td>
+                <td style="padding: 8px 8px; text-align: right; font-weight: 700; color: #1f2937;">${formatCurrency(effectiveCommission)}</td>
               </tr>
             </tfoot>
           </table>
@@ -315,12 +315,12 @@ export function CommissionSummaryGenerator() {
         <div style="text-align: center; margin: 20px 0; padding: 18px; background: #f9fafb; border-radius: 8px;">
           <div style="margin-bottom: 14px;">
             <p style="color: #6b7280; margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">TOTAL REVENUE</p>
-            <p style="font-size: 30px; font-weight: bold; margin: 6px 0 0 0; color: #1f2937;">$${effectiveRevenue.toFixed(2)}</p>
+            <p style="font-size: 30px; font-weight: bold; margin: 6px 0 0 0; color: #1f2937;">${formatCurrency(effectiveRevenue)}</p>
           </div>
 
           <div style="background: #dcfce7; padding: 16px; border-radius: 8px; border: 2px solid #22c55e;">
             <p style="color: #15803d; margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">COMMISSION PAYMENT</p>
-            <p style="font-size: 34px; font-weight: bold; margin: 8px 0 0 0; color: #15803d;">$${effectiveCommission.toFixed(2)}</p>
+            <p style="font-size: 34px; font-weight: bold; margin: 8px 0 0 0; color: #15803d;">${formatCurrency(effectiveCommission)}</p>
           </div>
         </div>
 
@@ -343,7 +343,7 @@ export function CommissionSummaryGenerator() {
         <div style="text-align: center; margin: 22px 0;">
           <div style="background: #dcfce7; padding: 26px 24px; border-radius: 12px; border: 2px solid #22c55e;">
             <p style="color: #15803d; margin: 0 0 15px 0; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">COMMISSION PAYMENT</p>
-            <p style="font-size: 44px; font-weight: bold; margin: 0 0 10px 0; color: #15803d;">$${effectiveCommission.toFixed(2)}</p>
+            <p style="font-size: 44px; font-weight: bold; margin: 0 0 10px 0; color: #15803d;">${formatCurrency(effectiveCommission)}</p>
             <p style="color: #16a34a; margin: 0; font-size: 14px;">For the period ${periodText}</p>
           </div>
         </div>
@@ -371,7 +371,7 @@ export function CommissionSummaryGenerator() {
       const breakdownNote = usingMachines
         ? rows
             .filter((r) => r.revenue > 0 || r.rate > 0)
-            .map((r) => `${r.name || "Machine"}: $${r.revenue.toFixed(2)} @ ${r.rate}% = $${rowCommission(r).toFixed(2)}`)
+            .map((r) => `${r.name || "Machine"}: ${formatCurrency(r.revenue)} @ ${r.rate}% = ${formatCurrency(rowCommission(r))}`)
             .join("; ")
         : ""
       const combinedNotes = [locationData.notes, breakdownNote ? `Breakdown — ${breakdownNote}` : ""]
@@ -751,7 +751,7 @@ export function CommissionSummaryGenerator() {
                       />
                     </div>
                     <p className="text-right font-semibold tabular-nums text-primary">
-                      ${rowCommission(row).toFixed(2)}
+                      {formatCurrency(rowCommission(row))}
                     </p>
                     <Button
                       variant="ghost"
@@ -780,16 +780,16 @@ export function CommissionSummaryGenerator() {
                   <p className="text-sm text-muted-foreground">Commission to Pay</p>
                   <p className="text-xs text-muted-foreground tabular-nums">
                     {usingMachines
-                      ? `$${effectiveRevenue.toFixed(2)} revenue · ${blendedRate.toFixed(1)}% blended rate`
+                      ? `${formatCurrency(effectiveRevenue)} revenue · ${blendedRate.toFixed(1)}% blended rate`
                       : locationData.commissionPercentage > 0
-                        ? `${locationData.commissionPercentage}% of $${locationData.totalRevenue.toFixed(2)}`
+                        ? `${locationData.commissionPercentage}% of ${formatCurrency(locationData.totalRevenue)}`
                         : "Enter revenue and rate above"}
                   </p>
                 </div>
               </div>
               <div className="text-right">
                 <p className="text-3xl font-bold text-primary tabular-nums">
-                  ${effectiveCommission.toFixed(2)}
+                  {formatCurrency(effectiveCommission)}
                 </p>
               </div>
             </div>

@@ -25,7 +25,7 @@ import { useInventory } from "@/hooks/useInventoryDB";
 import { useUserSchedules } from "@/hooks/useUserSchedules";
 import { useSmartScheduler } from "@/hooks/useSmartScheduler";
 import { haversineMeters, formatDistance } from "@/lib/geo";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 
 function useCurrentPosition() {
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -217,7 +217,7 @@ const Today = () => {
               </div>
               <div className="rounded-lg bg-muted/40 p-3">
                 <p className="text-xs text-muted-foreground">Commission due</p>
-                <p className="text-lg font-semibold tabular-nums">${cashExpected.toFixed(2)}</p>
+                <p className="text-lg font-semibold tabular-nums">{formatCurrency(cashExpected)}</p>
               </div>
               <div className="rounded-lg bg-muted/40 p-3 col-span-2 sm:col-span-1">
                 <p className="text-xs text-muted-foreground">Restocks due</p>

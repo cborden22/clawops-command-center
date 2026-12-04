@@ -45,6 +45,8 @@ const queryClient = new QueryClient({
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
+      staleTime: 60_000,
+      gcTime: 30 * 60_000,
     },
   },
 });
@@ -254,9 +256,9 @@ function ProtectedAppRoutes() {
           }
         />
         {/* Redirect old routes to consolidated locations page */}
-        <Route path="/map" element={<Navigate to="/locations" replace />} />
-        <Route path="/documents" element={<Navigate to="/locations" replace />} />
-        <Route path="/commission-summary" element={<Navigate to="/locations" replace />} />
+        <Route path="/map" element={<Navigate to="/locations?tab=map" replace />} />
+        <Route path="/documents" element={<Navigate to="/locations?tab=agreements" replace />} />
+        <Route path="/commission-summary" element={<Navigate to="/locations?tab=commissions" replace />} />
         <Route path="/ar-preview" element={<Navigate to="/locations" replace />} />
         <Route path="*" element={<NotFound />} />
         </Routes>

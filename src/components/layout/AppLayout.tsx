@@ -1,7 +1,7 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "./AppSidebar"
 import { MobileLayout } from "./MobileLayout"
-import { ReactNode } from "react"
+import { ReactNode, useEffect } from "react"
 import { useLocation } from "react-router-dom"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { UpdateNotification } from "@/components/shared/UpdateNotification"
@@ -22,11 +22,15 @@ export function AppLayout({ children }: AppLayoutProps) {
   const { open: commandOpen, setOpen: setCommandOpen } = useCommandPalette();
   const { open: shortcutsOpen, setOpen: setShortcutsOpen } = useKeyboardShortcuts();
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [location.pathname]);
+
   // Mobile layout with bottom navigation
   if (isMobile) {
     return (
       <>
-        <MobileLayout>{children}</MobileLayout>
+        <MobileLayout onOpenCommandPalette={() => setCommandOpen(true)}>{children}</MobileLayout>
         <PolicyUpdateGate />
         <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
         <KeyboardShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />

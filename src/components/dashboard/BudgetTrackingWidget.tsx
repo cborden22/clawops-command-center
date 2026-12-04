@@ -4,7 +4,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { PiggyBank, AlertTriangle } from "lucide-react";
 import { startOfMonth, endOfMonth } from "date-fns";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { ExpenseBudget } from "@/hooks/useExpenseBudgets";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -83,7 +83,7 @@ export function BudgetTrackingWidget({ budgets, expenses }: BudgetTrackingWidget
                 {bp.status === "over" && <AlertTriangle className="h-3.5 w-3.5 text-destructive" />}
                 {bp.status === "warning" && <AlertTriangle className="h-3.5 w-3.5 text-warning" />}
                 <span className="text-xs text-muted-foreground">
-                  ${bp.spent.toFixed(0)} / ${bp.monthlyBudget.toFixed(0)}
+                  {formatCurrency(bp.spent)} / {formatCurrency(bp.monthlyBudget)}
                 </span>
               </div>
             </div>
@@ -97,7 +97,7 @@ export function BudgetTrackingWidget({ budgets, expenses }: BudgetTrackingWidget
             />
             {bp.status === "over" && (
               <p className="text-xs text-destructive">
-                Over budget by ${(bp.spent - bp.monthlyBudget).toFixed(0)}
+                Over budget by {formatCurrency(bp.spent - bp.monthlyBudget)}
               </p>
             )}
           </div>

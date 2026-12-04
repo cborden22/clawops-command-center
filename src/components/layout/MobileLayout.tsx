@@ -1,19 +1,25 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { MobileHeader } from "./MobileHeader";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { QuickAddSheet } from "../mobile/QuickAddSheet";
 import { MobileRefreshProvider, useMobileRefresh } from "@/contexts/MobileRefreshContext";
 import { UpdateNotification } from "@/components/shared/UpdateNotification";
-import { CommandPalette } from "@/components/shared/CommandPalette";
 
 interface MobileLayoutProps {
   children: ReactNode;
+  onOpenCommandPalette: () => void;
 }
 
-function MobileLayoutInner({ children }: MobileLayoutProps) {
+function MobileLayoutInner({ children, onOpenCommandPalette }: MobileLayoutProps) {
   const [quickAddOpen, setQuickAddOpen] = useState(false);
-  const [commandOpen, setCommandOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
   const { isRefreshing, triggerRefresh } = useMobileRefresh();
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [pathname]);
 
   return (
     <div 
@@ -25,10 +31,11 @@ function MobileLayoutInner({ children }: MobileLayoutProps) {
       <MobileHeader
         onRefresh={triggerRefresh}
         isRefreshing={isRefreshing}
-        onOpenCommandPalette={() => setCommandOpen(true)}
+        onOpenCommandPalette={onOpenCommandPalette}
       />
       <UpdateNotification />
-      <main 
+      <main
+        ref={mainRef}
         className="flex-1 overflow-y-auto overflow-x-hidden"
         style={{ 
           WebkitOverflowScrolling: 'touch',
@@ -40,15 +47,14 @@ function MobileLayoutInner({ children }: MobileLayoutProps) {
       </main>
       <MobileBottomNav onQuickAddOpen={() => setQuickAddOpen(true)} />
       <QuickAddSheet open={quickAddOpen} onOpenChange={setQuickAddOpen} />
-      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
     </div>
   );
 }
 
-export function MobileLayout({ children }: MobileLayoutProps) {
+export function MobileLayout({ children, onOpenCommandPalette }: MobileLayoutProps) {
   return (
     <MobileRefreshProvider>
-      <MobileLayoutInner>{children}</MobileLayoutInner>
+      <MobileLayoutInner onOpenCommandPalette={onOpenCommandPalette}>{children}</MobileLayoutInner>
     </MobileRefreshProvider>
   );
 }

@@ -39,6 +39,8 @@ import { MileageRoute, RouteStop } from "@/hooks/useRoutesDB";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { useSyncedTab } from "@/hooks/useSyncedTab";
+import { formatCurrency } from "@/lib/utils";
 
 type FilterPeriod = 
   | "past7days" 
@@ -109,7 +111,7 @@ const MileageTracker = () => {
   
   // Filter state
   const [filterPeriod, setFilterPeriod] = useState<FilterPeriod>("thisMonth");
-  const [activeTab, setActiveTab] = useState("log");
+  const [activeTab, setActiveTab] = useSyncedTab("routes", ["log", "routes", "history"]);
   
   // Edit dialog state
   const [editingEntry, setEditingEntry] = useState<MileageEntry | null>(null);
@@ -135,11 +137,11 @@ const MileageTracker = () => {
       const matchedRoute = routes.find(r => r.id === runRouteId);
       if (matchedRoute) {
         setRouteRunRoute(matchedRoute);
-        setActiveTab("routes");
       }
-      // Clear the param
-      searchParams.delete("runRoute");
-      setSearchParams(searchParams, { replace: true });
+      const next = new URLSearchParams(searchParams);
+      next.delete("runRoute");
+      next.set("tab", "routes");
+      setSearchParams(next, { replace: true });
     }
   }, [routesLoaded, searchParams]);
   
@@ -583,7 +585,7 @@ const MileageTracker = () => {
       <div className="container mx-auto py-4 sm:py-8 px-4">
         <PageHeader
           title="Routes"
-          description={`Log business trips for tax deductions ($${IRS_MILEAGE_RATE}/mile IRS rate)`}
+          description={`Log business trips for tax deductions (${formatCurrency(IRS_MILEAGE_RATE)}/mile IRS rate)`}
         />
 
         <div className="space-y-6 animate-fade-in">
@@ -611,7 +613,7 @@ const MileageTracker = () => {
                   </div>
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">Tax Deduction</p>
-                    <p className="text-2xl font-bold text-foreground tracking-tight">~${taxDeduction.toFixed(2)}</p>
+                    <p className="text-2xl font-bold text-foreground tracking-tight">~{formatCurrency(taxDeduction, { cents: false })}</p>
                   </div>
                 </div>
               </CardContent>
@@ -637,7 +639,7 @@ const MileageTracker = () => {
             <TabsList className="grid w-full max-w-md grid-cols-3">
               <TabsTrigger value="log" className="gap-2">
                 <Plus className="h-4 w-4" />
-                Log Trip
+                Mileage
               </TabsTrigger>
               <TabsTrigger value="routes" className="gap-2">
                 <Route className="h-4 w-4" />
@@ -834,7 +836,7 @@ const MileageTracker = () => {
                             className="w-full"
                             onClick={() => setActiveTab("history")}
                           >
-                            View All History
+                            View all history
                           </Button>
                         </div>
                       )}

@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCachedData } from "@/hooks/useCachedData";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 
@@ -37,30 +37,20 @@ export interface RouteStopInput {
 
 export function useRoutes() {
   const { user } = useAuth();
-  const [routes, setRoutes] = useState<MileageRoute[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  const fetchRoutes = async () => {
-    if (!user) {
-      setRoutes([]);
-      setIsLoaded(true);
-      return;
-    }
-
-    try {
-      // Fetch routes
+  const queryKey = ["routes", user?.id] as const;
+  const { data, isLoaded, setData: setRoutes, refetch: fetchRoutes } = useCachedData<MileageRoute[]>(
+    queryKey,
+    async () => {
       const { data: routesData, error: routesError } = await supabase
         .from("mileage_routes")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("user_id", user!.id)
         .order("created_at", { ascending: false });
 
       if (routesError) throw routesError;
 
-      // Fetch all stops for user's routes
       const routeIds = (routesData || []).map(r => r.id);
       let stopsData: any[] = [];
-      
       if (routeIds.length > 0) {
         const { data, error: stopsError } = await supabase
           .from("mileage_route_stops")
@@ -72,8 +62,7 @@ export function useRoutes() {
         stopsData = data || [];
       }
 
-      // Map routes with their stops
-      const mappedRoutes: MileageRoute[] = (routesData || []).map(route => ({
+      return (routesData || []).map(route => ({
         id: route.id,
         name: route.name,
         description: route.description || undefined,
@@ -92,33 +81,18 @@ export function useRoutes() {
           })),
         createdAt: new Date(route.created_at),
         updatedAt: new Date(route.updated_at),
-        // Scheduling fields
         scheduleFrequencyDays: route.schedule_frequency_days || undefined,
         scheduleDayOfWeek: route.schedule_day_of_week ?? undefined,
         nextScheduledDate: route.next_scheduled_date || undefined,
       }));
-
-      setRoutes(mappedRoutes);
-    } catch (error: any) {
+    },
+    !!user,
+    (error) => {
       console.error("Error fetching routes:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load routes.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoaded(true);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      fetchRoutes();
-    } else {
-      setRoutes([]);
-      setIsLoaded(true);
-    }
-  }, [user?.id]);
+      toast({ title: "Error", description: "Failed to load routes.", variant: "destructive" });
+    },
+  );
+  const routes = data ?? [];
 
   const addRoute = async (
     name: string,

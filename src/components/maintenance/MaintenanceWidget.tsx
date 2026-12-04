@@ -124,7 +124,7 @@ export function MaintenanceWidget() {
           className="text-muted-foreground hover:text-foreground"
           onClick={() => navigate("/maintenance")}
         >
-          View All
+          View all
           <ArrowRight className="h-4 w-4 ml-1" />
         </Button>
       </CardHeader>
@@ -173,7 +173,7 @@ export function MaintenanceWidget() {
                 </div>
 
                 {/* Footer Row */}
-                <div className="flex items-center justify-between pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Clock className="h-3 w-3" />
                     {format(new Date(report.created_at), "MMM d, h:mm a")}
@@ -190,7 +190,7 @@ export function MaintenanceWidget() {
                     value={report.status}
                     onValueChange={(value) => handleStatusChange(report, value)}
                   >
-                    <SelectTrigger className="h-7 w-[110px] text-xs">
+                    <SelectTrigger className="h-7 w-[136px] shrink-0 text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-background">

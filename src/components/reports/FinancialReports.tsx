@@ -2,6 +2,7 @@ import { DollarSign, TrendingUp, TrendingDown, PiggyBank, Receipt, Wallet } from
 import { ReportCard, ReportListItem } from "./ReportCard";
 import { useReportsData } from "@/hooks/useReportsData";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { formatCurrency } from "@/lib/utils";
 
 interface FinancialReportsProps {
   data: ReturnType<typeof useReportsData>;
@@ -11,9 +12,6 @@ const COLORS = ['#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#22c55e', '#ec4899'
 
 export function FinancialReports({ data }: FinancialReportsProps) {
   const { financialSummary, locationPerformance } = data;
-
-  const formatCurrency = (amount: number) => 
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
 
   const expenseData = Object.entries(financialSummary.expensesByCategory).map(([name, value]) => ({
     name,

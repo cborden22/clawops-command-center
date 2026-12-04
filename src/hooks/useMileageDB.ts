@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCachedData } from "@/hooks/useCachedData";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { useTeamContext } from "@/contexts/TeamContext";
@@ -26,27 +26,20 @@ export const IRS_MILEAGE_RATE = 0.67;
 export function useMileage() {
   const { user } = useAuth();
   const { effectiveUserId } = useTeamContext();
-  const [entries, setEntries] = useState<MileageEntry[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  const fetchEntries = async () => {
-    if (!user) {
-      setEntries([]);
-      setIsLoaded(true);
-      return;
-    }
-
-    try {
+  const queryKey = ["mileage", effectiveUserId || user?.id] as const;
+  const { data, isLoaded, setData: setEntries, refetch: fetchEntries } = useCachedData<MileageEntry[]>(
+    queryKey,
+    async () => {
       const { data, error } = await supabase
         .from("mileage_entries")
         .select("*")
-        .eq("user_id", user.id)
-        .eq("status", "completed") // Only fetch completed entries for history
+        .eq("user_id", user!.id)
+        .eq("status", "completed")
         .order("date", { ascending: false });
 
       if (error) throw error;
 
-      const mappedEntries: MileageEntry[] = (data || []).map(e => ({
+      return (data || []).map(e => ({
         id: e.id,
         date: new Date(e.date),
         startLocation: e.start_location,
@@ -61,28 +54,14 @@ export function useMileage() {
         odometerEnd: e.odometer_end ? Number(e.odometer_end) : undefined,
         createdAt: new Date(e.created_at),
       }));
-
-      setEntries(mappedEntries);
-    } catch (error: any) {
+    },
+    !!user,
+    (error) => {
       console.error("Error fetching mileage entries:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load mileage entries.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoaded(true);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      fetchEntries();
-    } else {
-      setEntries([]);
-      setIsLoaded(true);
-    }
-  }, [user?.id]);
+      toast({ title: "Error", description: "Failed to load mileage entries.", variant: "destructive" });
+    },
+  );
+  const entries = data ?? [];
 
   const addEntry = async (entry: Omit<MileageEntry, "id" | "createdAt">) => {
     if (!user || !effectiveUserId) return null;

@@ -16,6 +16,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Plus, LayoutGrid, List, Users, TrendingUp, Calendar, Flame } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useSyncedTab } from '@/hooks/useSyncedTab';
 
 export default function Leads() {
   const isMobile = useIsMobile();
@@ -33,7 +34,7 @@ export default function Leads() {
   } = useLeadsDB();
 
   // View state
-  const [viewMode, setViewMode] = useState<'pipeline' | 'list'>('pipeline');
+  const [viewMode, setViewMode] = useSyncedTab('pipeline', ['pipeline', 'list']);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 

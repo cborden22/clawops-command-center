@@ -1,6 +1,7 @@
 import { Package, AlertTriangle, TrendingUp, DollarSign, RefreshCw, RotateCcw } from "lucide-react";
 import { ReportCard, ReportListItem } from "./ReportCard";
 import { useReportsData } from "@/hooks/useReportsData";
+import { formatCurrency } from "@/lib/utils";
 
 interface InventoryReportsProps {
   data: ReturnType<typeof useReportsData>;
@@ -8,9 +9,6 @@ interface InventoryReportsProps {
 
 export function InventoryReports({ data }: InventoryReportsProps) {
   const { inventoryAnalysis, inventoryItems } = data;
-
-  const formatCurrency = (amount: number) => 
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
 
   const topUsedProducts = inventoryAnalysis.productUsage.slice(0, 5);
 

@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCachedData } from "@/hooks/useCachedData";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { useTeamContext } from "@/contexts/TeamContext";
@@ -23,17 +23,10 @@ export interface RevenueEntry {
 export function useRevenueEntries() {
   const { user } = useAuth();
   const { effectiveUserId } = useTeamContext();
-  const [entries, setEntries] = useState<RevenueEntry[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  const fetchEntries = async () => {
-    if (!user) {
-      setEntries([]);
-      setIsLoaded(true);
-      return;
-    }
-
-    try {
+  const queryKey = ["revenue-entries", effectiveUserId || user?.id] as const;
+  const { data, isLoaded, setData: setEntries, refetch: fetchEntries } = useCachedData<RevenueEntry[]>(
+    queryKey,
+    async () => {
       // RLS handles access control - owners see own data, team members see owner data via has_team_permission()
       const { data, error } = await supabase
         .from("revenue_entries")
@@ -42,7 +35,7 @@ export function useRevenueEntries() {
 
       if (error) throw error;
 
-      const mappedEntries: RevenueEntry[] = (data || []).map(e => ({
+      return (data || []).map(e => ({
         id: e.id,
         type: e.type as EntryType,
         locationId: e.location_id || "",
@@ -55,28 +48,14 @@ export function useRevenueEntries() {
         servicePeriodStart: e.service_period_start ? new Date(e.service_period_start) : undefined,
         servicePeriodEnd: e.service_period_end ? new Date(e.service_period_end) : undefined,
       }));
-
-      setEntries(mappedEntries);
-    } catch (error: any) {
+    },
+    !!user,
+    (error) => {
       console.error("Error fetching revenue entries:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load revenue entries.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoaded(true);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      fetchEntries();
-    } else {
-      setEntries([]);
-      setIsLoaded(true);
-    }
-  }, [user?.id]);
+      toast({ title: "Error", description: "Failed to load revenue entries.", variant: "destructive" });
+    },
+  );
+  const entries = data ?? [];
 
   const addEntry = async (entry: Omit<RevenueEntry, "id">) => {
     if (!user || !effectiveUserId) return null;

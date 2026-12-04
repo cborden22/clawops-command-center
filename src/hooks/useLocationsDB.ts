@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCachedData } from "@/hooks/useCachedData";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { geocodeAddress } from "@/lib/geocode";
@@ -96,18 +96,10 @@ export interface Location {
 export function useLocations() {
   const { user } = useAuth();
   const { effectiveUserId } = useTeamContext();
-  const [locations, setLocations] = useState<Location[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  const fetchLocations = async () => {
-    if (!user) {
-      setLocations([]);
-      setIsLoaded(true);
-      return;
-    }
-
-    try {
-      // Fetch locations
+  const queryKey = ["locations", effectiveUserId || user?.id] as const;
+  const { data, isLoaded, refetch: fetchLocations } = useCachedData<Location[]>(
+    queryKey,
+    async () => {
       // RLS handles access control - owners see own data, team members see owner data via has_team_permission()
       const { data: locationsData, error: locationsError } = await supabase
         .from("locations")
@@ -116,53 +108,33 @@ export function useLocations() {
 
       if (locationsError) throw locationsError;
 
-      // Fetch machines for all locations
       const locationIds = locationsData?.map(l => l.id) || [];
-      
       let machinesData: any[] = [];
-      if (locationIds.length > 0) {
-        const { data: machines, error: machinesError } = await supabase
-          .from("location_machines")
-          .select("*")
-          .in("location_id", locationIds);
-        
-        if (machinesError) throw machinesError;
-        machinesData = machines || [];
-      }
-
-      // Fetch commission summaries
       let summariesData: any[] = [];
-      if (locationIds.length > 0) {
-        const { data: summaries, error: summariesError } = await supabase
-          .from("commission_summaries")
-          .select("*")
-          .in("location_id", locationIds);
-        
-        if (summariesError) throw summariesError;
-        summariesData = summaries || [];
-      }
-
-      // Fetch agreements
       let agreementsData: any[] = [];
+
       if (locationIds.length > 0) {
-        const { data: agreements, error: agreementsError } = await supabase
-          .from("location_agreements")
-          .select("*")
-          .in("location_id", locationIds);
-        
-        if (agreementsError) throw agreementsError;
-        agreementsData = agreements || [];
+        const [machinesResult, summariesResult, agreementsResult] = await Promise.all([
+          supabase.from("location_machines").select("*").in("location_id", locationIds),
+          supabase.from("commission_summaries").select("*").in("location_id", locationIds),
+          supabase.from("location_agreements").select("*").in("location_id", locationIds),
+        ]);
+        if (machinesResult.error) throw machinesResult.error;
+        if (summariesResult.error) throw summariesResult.error;
+        if (agreementsResult.error) throw agreementsResult.error;
+        machinesData = machinesResult.data || [];
+        summariesData = summariesResult.data || [];
+        agreementsData = agreementsResult.data || [];
       }
 
-      // Map to Location interface
-      const mappedLocations: Location[] = (locationsData || []).map(loc => {
+      return (locationsData || []).map(loc => {
         const machines = machinesData
           .filter(m => m.location_id === loc.id)
           .map(m => {
             const defaultLabel = MACHINE_TYPE_OPTIONS.find(opt => opt.value === m.machine_type)?.label || m.machine_type;
             const customLabel = m.custom_label || "";
             return {
-              id: m.id, // Include the database ID
+              id: m.id,
               type: m.machine_type as MachineType["type"],
               label: customLabel || defaultLabel,
               count: m.count,
@@ -170,9 +142,9 @@ export function useLocations() {
               winProbability: m.win_probability ? Number(m.win_probability) : undefined,
               costPerPlay: m.cost_per_play ? Number(m.cost_per_play) : 0.50,
               commissionRate: m.commission_rate !== null && m.commission_rate !== undefined ? Number(m.commission_rate) : undefined,
-              unitCode: m.unit_code || undefined, // Include unit code for QR URLs
-              installedAt: m.installed_at || undefined, // Include install date
-              nayaxId: m.nayax_machine_id || undefined, // Include Nayax ID
+              unitCode: m.unit_code || undefined,
+              installedAt: m.installed_at || undefined,
+              nayaxId: m.nayax_machine_id || undefined,
             };
           });
 
@@ -215,7 +187,7 @@ export function useLocations() {
         return {
           id: loc.id,
           name: loc.name,
-          slug: loc.slug || "", // Include slug for pretty URLs
+          slug: loc.slug || "",
           address: loc.address || "",
           contactPerson: loc.contact_person || "",
           contactPhone: loc.contact_phone || "",
@@ -228,7 +200,6 @@ export function useLocations() {
           isActive: loc.is_active ?? true,
           commissionSummaries,
           agreements,
-          // Scheduling fields
           collectionFrequencyDays: loc.collection_frequency_days || undefined,
           restockDayOfWeek: loc.restock_day_of_week ?? undefined,
           lastCollectionDate: loc.last_collection_date || undefined,
@@ -237,28 +208,14 @@ export function useLocations() {
           geofenceRadiusM: loc.geofence_radius_m ? Number(loc.geofence_radius_m) : undefined,
         };
       });
-
-      setLocations(mappedLocations);
-    } catch (error: any) {
+    },
+    !!user,
+    (error) => {
       console.error("Error fetching locations:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load locations.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoaded(true);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      fetchLocations();
-    } else {
-      setLocations([]);
-      setIsLoaded(true);
-    }
-  }, [user?.id]);
+      toast({ title: "Error", description: "Failed to load locations.", variant: "destructive" });
+    },
+  );
+  const locations = data ?? [];
 
   const addLocation = async (locationData: Omit<Location, "id" | "createdAt" | "commissionSummaries" | "agreements" | "machines"> & { machines?: MachineType[] }) => {
     if (!user || !effectiveUserId) return null;

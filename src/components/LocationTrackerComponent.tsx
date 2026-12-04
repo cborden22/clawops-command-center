@@ -60,6 +60,7 @@ import { HelpTooltip } from "@/components/shared/HelpTooltip";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
+import { useSearchParams } from "react-router-dom";
 
 const RESTOCK_FREQUENCY_OPTIONS = [
   { value: "none", label: "No Schedule", days: null },
@@ -96,6 +97,7 @@ const emptyFormData = {
 };
 
 export function LocationTrackerComponent() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const {
     locations,
     activeLocations,
@@ -114,6 +116,16 @@ export function LocationTrackerComponent() {
   const [viewLocation, setViewLocation] = useState<Location | null>(null);
   const [locationsListSize, setLocationsListSize] = useListSize("locations-list-size", 20);
   const [locationsPage, setLocationsPage] = useState(1);
+
+  useEffect(() => {
+    if (searchParams.get("new") !== "1") return;
+    setEditingLocation(null);
+    setFormData({ ...emptyFormData, commissionRate: appSettings.defaultCommissionRate });
+    setShowAddDialog(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete("new");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams, appSettings.defaultCommissionRate]);
 
   // Sync viewLocation with locations array to reflect updates after deletion/modification
   useEffect(() => {

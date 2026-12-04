@@ -44,7 +44,7 @@ export function LeadsWidget() {
             Leads Overview
           </CardTitle>
           <Button variant="ghost" size="sm" onClick={() => navigate('/leads')} className="gap-1 text-xs">
-            View All
+            View all
             <ArrowRight className="h-3 w-3" />
           </Button>
         </div>

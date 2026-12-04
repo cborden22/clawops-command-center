@@ -55,7 +55,7 @@ import { useLocations, Location, MachineType } from "@/hooks/useLocationsDB";
 import { useMachineTypesDB } from "@/hooks/useMachineTypesDB";
 import { ListSizeSelector, useListSize, ListSize } from "@/components/shared/ListSizeSelector";
 import { PaginationControls } from "@/components/shared/PaginationControls";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { HelpTooltip } from "@/components/shared/HelpTooltip";
 
@@ -427,7 +427,7 @@ export function MachinesManager() {
                         className="h-7 px-2 text-xs"
                         onClick={() => setFormData((prev) => ({ ...prev, costPerPlay: preset }))}
                       >
-                        ${preset.toFixed(2)}
+                        {formatCurrency(preset)}
                       </Button>
                     ))}
                   </div>

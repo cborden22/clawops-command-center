@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useSyncedTab } from "@/hooks/useSyncedTab";
 import { InventoryTrackerComponent } from "@/components/InventoryTrackerComponent";
 import { StorageLocationView } from "@/components/inventory/StorageLocationView";
 import { WarehouseManager } from "@/components/settings/WarehouseManager";
@@ -9,7 +10,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Package, MapPin, Warehouse } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
 
+const INVENTORY_TABS = ["inventory", "storage", "warehouses"] as const;
+
 const InventoryTracker = () => {
+  const [activeTab, setActiveTab] = useSyncedTab("inventory", INVENTORY_TABS);
   const { refetch } = useInventory();
   const isMobile = useIsMobile();
   const { registerRefresh, unregisterRefresh } = useMobileRefresh();
@@ -29,7 +33,7 @@ const InventoryTracker = () => {
           title="Inventory Tracker"
           description="Track your claw machine inventory, prizes, and supplies"
         />
-        <Tabs defaultValue="inventory" className="space-y-4">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList>
             <TabsTrigger value="inventory" className="gap-1.5">
               <Package className="h-4 w-4" />

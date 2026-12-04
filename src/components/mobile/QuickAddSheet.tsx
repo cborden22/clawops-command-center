@@ -43,22 +43,22 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
         </SheetHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <TabsList className="grid grid-cols-4 w-full flex-shrink-0">
-            <TabsTrigger value="revenue" className="flex items-center gap-1.5">
+          <TabsList className="grid grid-cols-4 w-full flex-shrink-0 h-auto">
+            <TabsTrigger value="revenue" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
               <DollarSign className="h-4 w-4" />
-              <span className="hidden xs:inline">Revenue</span>
+              <span>Sale</span>
             </TabsTrigger>
-            <TabsTrigger value="mileage" className="flex items-center gap-1.5">
+            <TabsTrigger value="mileage" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
               <Car className="h-4 w-4" />
-              <span className="hidden xs:inline">Mileage</span>
+              <span>Mileage</span>
             </TabsTrigger>
-            <TabsTrigger value="inventory" className="flex items-center gap-1.5">
+            <TabsTrigger value="inventory" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
               <Package className="h-4 w-4" />
-              <span className="hidden xs:inline">Inventory</span>
+              <span>Stock</span>
             </TabsTrigger>
-            <TabsTrigger value="route" className="flex items-center gap-1.5">
+            <TabsTrigger value="route" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
               <Route className="h-4 w-4" />
-              <span className="hidden xs:inline">Route</span>
+              <span>Route</span>
             </TabsTrigger>
           </TabsList>
 

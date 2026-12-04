@@ -1,6 +1,7 @@
 import { MapPin, TrendingUp, TrendingDown, DollarSign, Building2 } from "lucide-react";
 import { ReportCard, ReportListItem } from "./ReportCard";
 import { useReportsData } from "@/hooks/useReportsData";
+import { formatCurrency } from "@/lib/utils";
 
 interface LocationReportsProps {
   data: ReturnType<typeof useReportsData>;
@@ -17,9 +18,6 @@ export function LocationReports({ data }: LocationReportsProps) {
   const totalCommissions = filteredData.commissionSummaries.reduce(
     (sum, c) => sum + Number(c.commission_amount || 0), 0
   );
-
-  const formatCurrency = (amount: number) => 
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
 
   return (
     <div className="space-y-6">

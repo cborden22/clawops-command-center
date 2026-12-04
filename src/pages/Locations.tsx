@@ -1,5 +1,6 @@
 import * as React from "react";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { useSyncedTab } from "@/hooks/useSyncedTab";
 import { LocationTrackerComponent } from "@/components/LocationTrackerComponent";
 import { MachinesManager } from "@/components/MachinesManager";
 import { CommissionSummaryGenerator } from "@/components/CommissionSummaryGenerator";
@@ -33,8 +34,10 @@ class MapErrorBoundary extends React.Component<{children: React.ReactNode}, {has
   }
 }
 
+const LOCATION_TABS = ["locations", "machines", "map", "commissions", "agreements"] as const;
+
 const Locations = () => {
-  const [activeTab, setActiveTab] = useState("locations");
+  const [activeTab, setActiveTab] = useSyncedTab("locations", LOCATION_TABS);
   const { refetch } = useLocations();
   const isMobile = useIsMobile();
   const { registerRefresh, unregisterRefresh } = useMobileRefresh();

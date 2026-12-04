@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCachedData } from "@/hooks/useCachedData";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 
@@ -17,26 +17,19 @@ export interface Vehicle {
 
 export function useVehicles() {
   const { user } = useAuth();
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  const fetchVehicles = async () => {
-    if (!user) {
-      setVehicles([]);
-      setIsLoaded(true);
-      return;
-    }
-
-    try {
+  const queryKey = ["vehicles", user?.id] as const;
+  const { data, isLoaded, setData: setVehicles, refetch: fetchVehicles } = useCachedData<Vehicle[]>(
+    queryKey,
+    async () => {
       const { data, error } = await supabase
         .from("vehicles")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("user_id", user!.id)
         .order("name", { ascending: true });
 
       if (error) throw error;
 
-      const mappedVehicles: Vehicle[] = (data || []).map(v => ({
+      return (data || []).map(v => ({
         id: v.id,
         name: v.name,
         year: v.year || undefined,
@@ -47,28 +40,14 @@ export function useVehicles() {
         createdAt: new Date(v.created_at),
         updatedAt: new Date(v.updated_at),
       }));
-
-      setVehicles(mappedVehicles);
-    } catch (error: any) {
+    },
+    !!user,
+    (error) => {
       console.error("Error fetching vehicles:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load vehicles.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoaded(true);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      fetchVehicles();
-    } else {
-      setVehicles([]);
-      setIsLoaded(true);
-    }
-  }, [user?.id]);
+      toast({ title: "Error", description: "Failed to load vehicles.", variant: "destructive" });
+    },
+  );
+  const vehicles = data ?? [];
 
   const addVehicle = async (vehicle: Omit<Vehicle, "id" | "createdAt" | "updatedAt">) => {
     if (!user) return null;

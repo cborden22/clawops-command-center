@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCachedData } from "@/hooks/useCachedData";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { useTeamContext } from "@/contexts/TeamContext";
@@ -93,17 +93,10 @@ export async function updateStockRunReturns(
 export function useInventory() {
   const { user } = useAuth();
   const { effectiveUserId } = useTeamContext();
-  const [items, setItems] = useState<InventoryItem[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  const fetchItems = async () => {
-    if (!user) {
-      setItems([]);
-      setIsLoaded(true);
-      return;
-    }
-
-    try {
+  const queryKey = ["inventory", effectiveUserId || user?.id] as const;
+  const { data, isLoaded, setData: setItems, refetch: fetchItems } = useCachedData<InventoryItem[]>(
+    queryKey,
+    async () => {
       // RLS handles access control - owners see own data, team members see owner data via has_team_permission()
       const { data, error } = await supabase
         .from("inventory_items")
@@ -112,7 +105,7 @@ export function useInventory() {
 
       if (error) throw error;
 
-      const mappedItems: InventoryItem[] = (data || []).map(item => ({
+      return (data || []).map(item => ({
         id: item.id,
         name: item.name,
         category: item.category || "",
@@ -130,28 +123,14 @@ export function useInventory() {
         warehouseId: (item as any).warehouse_id || null,
         zoneId: (item as any).zone_id || null,
       }));
-
-      setItems(mappedItems);
-    } catch (error: any) {
+    },
+    !!user,
+    (error) => {
       console.error("Error fetching inventory:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load inventory.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoaded(true);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      fetchItems();
-    } else {
-      setItems([]);
-      setIsLoaded(true);
-    }
-  }, [user?.id]);
+      toast({ title: "Error", description: "Failed to load inventory.", variant: "destructive" });
+    },
+  );
+  const items = data ?? [];
 
   const addItem = async (item: Omit<InventoryItem, "id" | "lastUpdated">) => {
     if (!user || !effectiveUserId) return null;

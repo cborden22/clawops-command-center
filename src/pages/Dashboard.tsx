@@ -42,7 +42,7 @@ import { Link } from "react-router-dom";
 import { format, startOfMonth, endOfMonth, isWithinInterval, startOfDay, addDays } from "date-fns";
 import { StatCard } from "@/components/shared/StatCard";
 import { SkeletonGrid, SkeletonWidget } from "@/components/shared/SkeletonGrid";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { useMobileRefresh } from "@/contexts/MobileRefreshContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { WidgetSize } from "@/hooks/useUserPreferences";
@@ -312,7 +312,6 @@ export default function Dashboard() {
     .reduce((sum, e) => sum + e.amount, 0);
 
   // Inventory stats
-  const totalInventoryItems = inventoryItems.reduce((sum, item) => sum + item.quantity, 0);
   const lowStockItems = inventoryItems.filter(item => item.quantity <= item.minStock);
 
   // Machine count across all active locations
@@ -356,7 +355,7 @@ export default function Dashboard() {
         <StatCard
           key="income"
           label="Month Income"
-          value={`$${totalIncome.toLocaleString()}`}
+          value={formatCurrency(totalIncome, { cents: false })}
           hint={format(now, "MMMM")}
           icon={TrendingUp}
           tone="success"
@@ -366,7 +365,7 @@ export default function Dashboard() {
         <StatCard
           key="profit"
           label="Net Profit"
-          value={`${netProfit < 0 ? "-" : ""}$${Math.abs(netProfit).toLocaleString()}`}
+          value={formatCurrency(netProfit, { cents: false })}
           hint={netProfit >= 0 ? "Profit this month" : "Loss this month"}
           icon={Wallet}
           tone={netProfit >= 0 ? "default" : "destructive"}
@@ -379,9 +378,9 @@ export default function Dashboard() {
       cards.push(
         <StatCard
           key="inventory"
-          label="Inventory"
-          value={totalInventoryItems}
-          hint={lowStockItems.length > 0 ? `${lowStockItems.length} low stock` : "All stocked"}
+          label="Low stock"
+          value={lowStockItems.length}
+          hint={`of ${inventoryItems.length} items`}
           icon={Package}
           tone={lowStockItems.length > 0 ? "warning" : "default"}
           className={cn(lowStockItems.length > 0 && "border-warning/40")}
@@ -418,14 +417,14 @@ export default function Dashboard() {
             <TrendingUp className="h-5 w-5 text-success" />
             <span className="text-sm font-medium">Total Revenue</span>
           </div>
-          <span className="text-lg font-bold text-success">${allTimeIncome.toLocaleString()}</span>
+          <span className="text-lg font-bold text-success">{formatCurrency(allTimeIncome)}</span>
         </div>
         <div className="flex justify-between items-center p-3 rounded-lg bg-destructive/5 border border-destructive/10">
           <div className="flex items-center gap-3">
             <TrendingDown className="h-5 w-5 text-destructive" />
             <span className="text-sm font-medium">Total Expenses</span>
           </div>
-          <span className="text-lg font-bold text-destructive">${allTimeExpenses.toLocaleString()}</span>
+          <span className="text-lg font-bold text-destructive">{formatCurrency(allTimeExpenses)}</span>
         </div>
         <div className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/10">
           <div className="flex items-center gap-3">
@@ -436,7 +435,7 @@ export default function Dashboard() {
             "text-lg font-bold",
             (allTimeIncome - allTimeExpenses) >= 0 ? "text-primary" : "text-destructive"
           )}>
-            ${(allTimeIncome - allTimeExpenses).toLocaleString()}
+            {formatCurrency(allTimeIncome - allTimeExpenses)}
           </span>
         </div>
       </CardContent>
@@ -468,12 +467,7 @@ export default function Dashboard() {
               className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border border-border/50 hover:bg-muted/50 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm",
-                  index === 0 && "bg-warning/20 text-warning",
-                  index === 1 && "bg-muted/20 text-muted-foreground",
-                  index === 2 && "bg-warning/20 text-warning"
-                )}>
+                <div className="w-8 h-8 shrink-0 rounded-full bg-muted text-muted-foreground flex items-center justify-center font-bold text-sm">
                   #{index + 1}
                 </div>
                 <div>
@@ -481,7 +475,7 @@ export default function Dashboard() {
                   <p className="text-xs text-muted-foreground truncate max-w-[120px]">{loc.address}</p>
                 </div>
               </div>
-              <span className="font-bold text-success">${loc.totalIncome.toLocaleString()}</span>
+              <span className="font-bold text-success">{formatCurrency(loc.totalIncome)}</span>
             </div>
           ))
         )}
@@ -540,8 +534,8 @@ export default function Dashboard() {
                   <div className="flex items-center justify-between text-xs">
                     {restockCost ? (
                       <span className="text-muted-foreground">
-                        Est. restock: {restockNeeded} × ${item.pricePerItem?.toFixed(2)} = 
-                        <span className="font-medium text-foreground ml-1">${restockCost.toFixed(2)}</span>
+                        Est. restock: {restockNeeded} × {formatCurrency(item.pricePerItem || 0)} ={" "}
+                        <span className="font-medium text-foreground ml-1">{formatCurrency(restockCost)}</span>
                       </span>
                     ) : (
                       <span />
@@ -632,7 +626,7 @@ export default function Dashboard() {
                       "font-bold",
                       entry.type === "income" ? "text-success" : "text-destructive"
                     )}>
-                      {entry.type === "income" ? "+" : "-"}${entry.amount.toLocaleString()}
+                      {entry.type === "income" ? "+" : "−"}{formatCurrency(entry.amount)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {format(new Date(entry.date), "MMM d")}
@@ -652,7 +646,7 @@ export default function Dashboard() {
     
     if (permissions.isOwner || permissions.canViewLocations) {
       actions.push(
-        <Link key="locations" to="/locations">
+        <Link key="locations" to="/locations?tab=locations&new=1">
           <Card className="glass-card hover:shadow-hover transition-all duration-300 cursor-pointer group">
             <CardContent className="p-3 sm:p-4 flex items-center gap-3">
               <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
@@ -682,7 +676,7 @@ export default function Dashboard() {
     
     if (permissions.isOwner || permissions.canViewDocuments) {
       actions.push(
-        <Link key="commission" to="/commission-summary">
+        <Link key="commission" to="/locations?tab=commissions">
           <Card className="glass-card hover:shadow-hover transition-all duration-300 cursor-pointer group">
             <CardContent className="p-3 sm:p-4 flex items-center gap-3">
               <div className="p-2 rounded-lg bg-warning/10 group-hover:bg-warning/20 transition-colors">

@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useCachedData } from '@/hooks/useCachedData';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useTeamContext } from '@/contexts/TeamContext';
@@ -65,17 +65,13 @@ export interface CreateActivityInput {
 }
 
 export function useLeadsDB() {
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const { user } = useAuth();
   const { toast } = useToast();
   const { effectiveUserId } = useTeamContext();
-
-  const fetchLeads = useCallback(async () => {
-    if (!user) return;
-
-    try {
-      setIsLoading(true);
+  const queryKey = ['leads', effectiveUserId || user?.id] as const;
+  const { data, isLoading, setData: setLeads, refetch: fetchLeads } = useCachedData<Lead[]>(
+    queryKey,
+    async () => {
       // RLS handles access control - owners see own data, team members see owner data via has_team_permission()
       const { data, error } = await supabase
         .from('leads')
@@ -83,22 +79,15 @@ export function useLeadsDB() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setLeads((data as Lead[]) || []);
-    } catch (error: any) {
+      return (data as Lead[]) || [];
+    },
+    !!user,
+    (error) => {
       console.error('Error fetching leads:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to load leads',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user, toast]);
-
-  useEffect(() => {
-    fetchLeads();
-  }, [fetchLeads]);
+      toast({ title: 'Error', description: 'Failed to load leads', variant: 'destructive' });
+    },
+  );
+  const leads = data ?? [];
 
   const createLead = async (input: CreateLeadInput): Promise<Lead | null> => {
     if (!user || !effectiveUserId) return null;

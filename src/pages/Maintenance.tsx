@@ -44,6 +44,7 @@ import { format } from "date-fns";
 import { useMaintenanceReports, MaintenanceReport } from "@/hooks/useMaintenanceReports";
 import { toast } from "@/hooks/use-toast";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { useSyncedTab } from "@/hooks/useSyncedTab";
 
 const ISSUE_TYPE_LABELS: Record<string, string> = {
   not_working: "Not Working",
@@ -250,6 +251,7 @@ export default function Maintenance() {
   } = useMaintenanceReports();
 
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [activeTab, setActiveTab] = useSyncedTab("open", ["open", "in_progress", "resolved"]);
 
   const handleStatusChange = async (report: MaintenanceReport, newStatus: string) => {
     const updates: Partial<MaintenanceReport> = { status: newStatus };
@@ -404,7 +406,7 @@ export default function Maintenance() {
       </div>
 
       {/* Tabbed Interface */}
-      <Tabs defaultValue="open" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="w-full grid grid-cols-3">
           <TabsTrigger value="open" className="flex items-center gap-2">
             Open

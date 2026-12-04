@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { exportCommissionPayouts } from "@/utils/csvExport";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,8 +19,7 @@ import { StatCard } from "@/components/shared/StatCard";
 import { ReportCard } from "./ReportCard";
 import type { ReportsData } from "@/hooks/useReportsData";
 
-const fmt = (n: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
+const fmt = formatCurrency;
 const fmtDate = (d: string) => {
   try { return format(parseISO(d), "MMM d, yyyy"); } catch { return d; }
 };

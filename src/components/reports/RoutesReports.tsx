@@ -1,6 +1,7 @@
 import { Car, MapPin, DollarSign, Route, Gauge, Calendar } from "lucide-react";
 import { ReportCard, ReportListItem } from "./ReportCard";
 import { useReportsData } from "@/hooks/useReportsData";
+import { formatCurrency } from "@/lib/utils";
 
 interface RoutesReportsProps {
   data: ReturnType<typeof useReportsData>;
@@ -8,9 +9,6 @@ interface RoutesReportsProps {
 
 export function RoutesReports({ data }: RoutesReportsProps) {
   const { mileageAnalysis, locations } = data;
-
-  const formatCurrency = (amount: number) => 
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
 
   const purposeData = Object.entries(mileageAnalysis.milesByPurpose)
     .sort((a, b) => b[1] - a[1]);

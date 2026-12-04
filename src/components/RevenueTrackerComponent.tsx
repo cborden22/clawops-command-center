@@ -22,7 +22,7 @@ import {
   startOfQuarter, endOfQuarter, subQuarters, differenceInDays, addDays, addWeeks, addMonths, addYears
 } from "date-fns";
 import { StatCard } from "@/components/shared/StatCard";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 import { toast } from "@/hooks/use-toast";
 import { useLocations } from "@/hooks/useLocationsDB";
@@ -310,7 +310,7 @@ export function RevenueTrackerComponent() {
     const loc = locationId ? getLocationById(locationId) : null;
     toast({ 
       title: entryType === "income" ? "Income Logged" : "Expense Logged",
-      description: `$${parseFloat(amount).toFixed(2)} ${entryType} recorded${loc ? ` for ${loc.name}` : " as business expense"}` 
+      description: `${formatCurrency(finalAmount)} ${entryType} recorded${loc ? ` for ${loc.name}` : " as business expense"}`
     });
   };
 
@@ -548,25 +548,25 @@ export function RevenueTrackerComponent() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label="Total Income"
-          value={`$${totalIncome.toFixed(2)}`}
+          value={formatCurrency(totalIncome, { cents: false })}
           icon={ArrowUpCircle}
           tone="success"
         />
         <StatCard
           label="Total Expenses"
-          value={`$${totalExpenses.toFixed(2)}`}
+          value={formatCurrency(totalExpenses, { cents: false })}
           icon={ArrowDownCircle}
           tone="destructive"
         />
         <StatCard
           label="Net Profit"
-          value={`${netProfit < 0 ? "-" : ""}$${Math.abs(netProfit).toFixed(2)}`}
+          value={formatCurrency(netProfit, { cents: false })}
           icon={Wallet}
           tone={netProfit >= 0 ? "default" : "warning"}
         />
         <StatCard
           label="Avg Collection"
-          value={`$${avgPerCollection.toFixed(2)}`}
+          value={formatCurrency(avgPerCollection, { cents: false })}
           icon={TrendingUp}
         />
       </div>
@@ -674,8 +674,8 @@ export function RevenueTrackerComponent() {
                         {calculatedAmount !== null && calculatedAmount > 0 && (
                           <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
                             <div className="flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">{coinsInserted} × $0.25</span>
-                              <span className="text-lg font-bold text-primary">${calculatedAmount.toFixed(2)}</span>
+                              <span className="text-muted-foreground">{coinsInserted} × {formatCurrency(QUARTER_VALUE)}</span>
+                              <span className="text-lg font-bold text-primary">{formatCurrency(calculatedAmount)}</span>
                             </div>
                           </div>
                         )}
@@ -956,7 +956,7 @@ export function RevenueTrackerComponent() {
                                 <Paperclip className="h-5 w-5 text-muted-foreground" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="font-medium text-sm">${entry.amount.toFixed(2)}</p>
+                                <p className="font-medium text-sm">{formatCurrency(entry.amount)}</p>
                                 <p className="text-xs text-muted-foreground truncate">
                                   {entry.locationId ? getLocationById(entry.locationId)?.name : "Business Expense"}
                                 </p>
@@ -1108,7 +1108,7 @@ export function RevenueTrackerComponent() {
                       <YAxis 
                         className="text-xs" 
                         tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} 
-                        tickFormatter={(v) => v >= 1000 ? `$${(v/1000).toFixed(0)}k` : `$${v}`}
+                        tickFormatter={(v) => v >= 1000 ? `${formatCurrency(v / 1000, { cents: false })}k` : formatCurrency(v, { cents: false })}
                         width={50}
                       />
                       <Tooltip 
@@ -1117,7 +1117,7 @@ export function RevenueTrackerComponent() {
                           border: '1px solid hsl(var(--border))',
                           borderRadius: '8px'
                         }}
-                        formatter={(value: number, name: string) => [`$${value.toFixed(2)}`, name === 'income' ? 'Income' : 'Expenses']}
+                        formatter={(value: number, name: string) => [formatCurrency(value), name === 'income' ? 'Income' : 'Expenses']}
                       />
                       <Line 
                         type="monotone" 
@@ -1175,7 +1175,7 @@ export function RevenueTrackerComponent() {
                       <XAxis 
                         type="number" 
                         tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }} 
-                        tickFormatter={(v) => v >= 1000 ? `$${(v/1000).toFixed(0)}k` : `$${v}`}
+                        tickFormatter={(v) => v >= 1000 ? `${formatCurrency(v / 1000, { cents: false })}k` : formatCurrency(v, { cents: false })}
                       />
                       <YAxis 
                         type="category" 
@@ -1189,7 +1189,7 @@ export function RevenueTrackerComponent() {
                           border: '1px solid hsl(var(--border))',
                           borderRadius: '8px'
                         }}
-                        formatter={(value: number, name: string) => [`$${value.toFixed(2)}`, name === 'income' ? 'Income' : 'Expenses']}
+                        formatter={(value: number, name: string) => [formatCurrency(value), name === 'income' ? 'Income' : 'Expenses']}
                         labelFormatter={(label) => {
                           const loc = locationPerformance.find(l => l.name === label);
                           return loc?.fullName || label;
@@ -1292,7 +1292,7 @@ export function RevenueTrackerComponent() {
                             "text-right font-bold",
                             entry.type === "income" ? "text-success" : "text-destructive"
                           )}>
-                            {entry.type === "expense" ? "-" : ""}${entry.amount.toFixed(2)}
+                            {formatCurrency(entry.type === "expense" ? -entry.amount : entry.amount)}
                           </TableCell>
                           <TableCell className="text-muted-foreground text-sm max-w-[200px]">
                             <div className="flex items-center gap-2">

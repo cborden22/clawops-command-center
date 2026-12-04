@@ -42,9 +42,11 @@ import { useQRLogo } from "@/hooks/useQRLogo";
 import { SubscriptionManager } from "@/components/settings/SubscriptionManager";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { HelpTooltip } from "@/components/shared/HelpTooltip";
+import { useSyncedTab } from "@/hooks/useSyncedTab";
 
 
 export default function Settings() {
+  const [activeTab, setActiveTab] = useSyncedTab("app", ["app", "profile", "security"]);
   const { user } = useAuth();
   const { settings: appSettings, updateSetting, isLoaded } = useAppSettings();
   
@@ -343,7 +345,7 @@ export default function Settings() {
 
       <SubscriptionManager />
 
-      <Tabs defaultValue="app" className="flex flex-col lg:flex-row gap-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col lg:flex-row gap-6">
         <TabsList className="flex w-full flex-row items-stretch lg:w-56 lg:flex-col lg:items-stretch lg:h-fit lg:sticky lg:top-20 gap-1.5 p-0 lg:p-2 bg-transparent lg:bg-muted/40 rounded-lg">
           <TabsTrigger value="app" className="flex-1 lg:flex-none gap-2 justify-center lg:justify-start lg:px-4">
             <SettingsIcon className="h-4 w-4 shrink-0" />

@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCachedData } from "@/hooks/useCachedData";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 
@@ -17,25 +17,18 @@ export interface UserSchedule {
 
 export function useUserSchedules() {
   const { user } = useAuth();
-  const [schedules, setSchedules] = useState<UserSchedule[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  const fetchSchedules = async () => {
-    if (!user) {
-      setSchedules([]);
-      setIsLoaded(true);
-      return;
-    }
-
-    try {
+  const queryKey = ["user-schedules", user?.id] as const;
+  const { data, isLoaded, refetch: fetchSchedules } = useCachedData<UserSchedule[]>(
+    queryKey,
+    async () => {
       const { data, error } = await supabase
         .from("user_schedules")
         .select("*")
-        .eq("user_id", user.id);
+        .eq("user_id", user!.id);
 
       if (error) throw error;
 
-      const mapped: UserSchedule[] = (data || []).map((s) => ({
+      return (data || []).map((s) => ({
         id: s.id,
         userId: s.user_id,
         scheduleType: s.schedule_type,
@@ -46,23 +39,11 @@ export function useUserSchedules() {
         createdAt: new Date(s.created_at),
         updatedAt: new Date(s.updated_at),
       }));
-
-      setSchedules(mapped);
-    } catch (error: any) {
-      console.error("Error fetching user schedules:", error);
-    } finally {
-      setIsLoaded(true);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      fetchSchedules();
-    } else {
-      setSchedules([]);
-      setIsLoaded(true);
-    }
-  }, [user?.id]);
+    },
+    !!user,
+    (error) => console.error("Error fetching user schedules:", error),
+  );
+  const schedules = data ?? [];
 
   const getScheduleByType = (scheduleType: string): UserSchedule | undefined => {
     return schedules.find((s) => s.scheduleType === scheduleType);

@@ -1,6 +1,7 @@
 import { Cpu, TrendingUp, TrendingDown, Flame, Snowflake, Target } from "lucide-react";
 import { ReportCard, ReportListItem } from "./ReportCard";
 import { useReportsData } from "@/hooks/useReportsData";
+import { formatCurrency } from "@/lib/utils";
 
 interface MachineReportsProps {
   data: ReturnType<typeof useReportsData>;
@@ -12,9 +13,6 @@ export function MachineReports({ data }: MachineReportsProps) {
   const topMachines = machinePerformance.slice(0, 5);
   const hotMachines = machinePerformance.filter(m => m.performance === "hot");
   const coldMachines = machinePerformance.filter(m => m.performance === "cold");
-
-  const formatCurrency = (amount: number) => 
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount * 0.25);
 
   const formatOdds = (odds: number) => 
     odds > 0 ? `1 in ${odds.toFixed(1)}` : "N/A";
@@ -66,7 +64,7 @@ export function MachineReports({ data }: MachineReportsProps) {
                   key={machine.id}
                   rank={idx + 1}
                   label={machine.custom_label || machine.machine_type}
-                  value={formatCurrency(machine.totalCoins)}
+                  value={formatCurrency(machine.totalCoins * 0.25)}
                   subValue={machine.locationName}
                 />
               ))}
@@ -153,7 +151,7 @@ export function MachineReports({ data }: MachineReportsProps) {
                   <tr key={machine.id} className="border-b border-border/50 hover:bg-muted/50">
                     <td className="py-2 font-medium">{machine.custom_label || machine.machine_type}</td>
                     <td className="py-2 text-muted-foreground">{machine.locationName}</td>
-                    <td className="text-right py-2">{formatCurrency(machine.totalCoins)}</td>
+                    <td className="text-right py-2">{formatCurrency(machine.totalCoins * 0.25)}</td>
                     <td className="text-right py-2">{machine.totalPlays.toFixed(0)}</td>
                     <td className="text-right py-2">{machine.totalPrizes}</td>
                     <td className="text-right py-2 font-mono">{formatOdds(machine.trueOdds)}</td>

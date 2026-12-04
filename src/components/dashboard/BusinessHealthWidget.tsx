@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, TrendingDown, Minus, Heart, Zap, AlertTriangle } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 
 interface BusinessHealthWidgetProps {
   revenuePerMachineThisWeek: number;
@@ -38,7 +38,7 @@ export function BusinessHealthWidget({
         <div className="grid grid-cols-3 gap-3">
           <div className="p-3 rounded-lg bg-muted/30 border border-border/50 text-center">
             <p className="text-xs text-muted-foreground mb-1">Rev/Machine/Wk</p>
-            <p className="text-lg font-bold">${revenuePerMachineThisWeek.toFixed(0)}</p>
+            <p className="text-lg font-bold">{formatCurrency(revenuePerMachineThisWeek)}</p>
             <div className={cn("flex items-center justify-center gap-1 text-xs", 
               weekOverWeekChange > 0 ? "text-success" : weekOverWeekChange < 0 ? "text-destructive" : "text-muted-foreground"
             )}>
@@ -55,7 +55,7 @@ export function BusinessHealthWidget({
           </div>
           <div className="p-3 rounded-lg bg-muted/30 border border-border/50 text-center">
             <p className="text-xs text-muted-foreground mb-1">Month Revenue</p>
-            <p className="text-lg font-bold">${totalThisMonth.toLocaleString()}</p>
+            <p className="text-lg font-bold">{formatCurrency(totalThisMonth)}</p>
             <Zap className="h-4 w-4 mx-auto text-primary" />
           </div>
         </div>
@@ -71,7 +71,7 @@ export function BusinessHealthWidget({
               {underperformers.slice(0, 3).map(u => (
                 <div key={u.locationName} className="flex justify-between text-xs">
                   <span className="text-muted-foreground truncate mr-2">{u.locationName}</span>
-                  <span className="font-medium">${u.currentMonth.toLocaleString()}</span>
+                  <span className="font-medium">{formatCurrency(u.currentMonth)}</span>
                 </div>
               ))}
             </div>
