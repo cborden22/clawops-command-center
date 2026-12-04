@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { DollarSign, Car, Package, Route, Play, MapPin } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { DollarSign, Car, Package, Route, Play, MapPin, HandCoins, Search } from "lucide-react";
+import { CommissionsOwedList } from "@/components/commissions/CommissionsOwedList";
 import { QuickRevenueForm } from "./QuickRevenueForm";
 import { QuickMileageForm } from "./QuickMileageForm";
 import { QuickInventoryForm } from "./QuickInventoryForm";
@@ -16,6 +18,7 @@ interface QuickAddSheetProps {
 
 export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
   const [activeTab, setActiveTab] = useState("revenue");
+  const [paySearch, setPaySearch] = useState("");
   const navigate = useNavigate();
   const { routes, isLoaded: routesLoaded } = useRoutes();
 
@@ -43,18 +46,22 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
         </SheetHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <TabsList className="grid grid-cols-4 w-full flex-shrink-0 h-auto">
+          <TabsList className="grid grid-cols-5 w-full flex-shrink-0 h-auto">
             <TabsTrigger value="revenue" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
               <DollarSign className="h-4 w-4" />
               <span>Sale</span>
             </TabsTrigger>
-            <TabsTrigger value="mileage" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
-              <Car className="h-4 w-4" />
-              <span>Mileage</span>
+            <TabsTrigger value="pay" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
+              <HandCoins className="h-4 w-4" />
+              <span>Pay</span>
             </TabsTrigger>
             <TabsTrigger value="inventory" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
               <Package className="h-4 w-4" />
               <span>Stock</span>
+            </TabsTrigger>
+            <TabsTrigger value="mileage" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
+              <Car className="h-4 w-4" />
+              <span>Mileage</span>
             </TabsTrigger>
             <TabsTrigger value="route" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
               <Route className="h-4 w-4" />
@@ -67,6 +74,21 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
           >
             <TabsContent value="revenue" className="mt-0">
               <QuickRevenueForm onSuccess={handleSuccess} />
+            </TabsContent>
+
+            <TabsContent value="pay" className="mt-0 space-y-3">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  aria-label="Search unpaid commissions by location"
+                  placeholder="Search locations..."
+                  value={paySearch}
+                  onChange={(event) => setPaySearch(event.target.value)}
+                  onKeyDown={(event) => event.stopPropagation()}
+                  className="pl-9"
+                />
+              </div>
+              <CommissionsOwedList searchQuery={paySearch} />
             </TabsContent>
 
             <TabsContent value="mileage" className="mt-0">

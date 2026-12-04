@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { OwnerPortalCard } from "@/components/locations/OwnerPortalCard";
 import { PhotoGallery } from "@/components/locations/PhotoGallery";
+import { CommissionsOwedList } from "@/components/commissions/CommissionsOwedList";
 import { format } from "date-fns";
 import {
   Dialog,
@@ -133,6 +134,9 @@ export function LocationDetailDialog({
 
   const agreementCount = location.agreements?.length || 0;
   const commissionCount = localCommissionSummaries?.length || 0;
+  const hasUnpaidCommissions = localCommissionSummaries.some(
+    (summary) => !summary.commissionPaid && summary.commissionAmount > 0,
+  );
   const locationCollections = getCollectionsForLocation(location.id);
   const collectionCount = locationCollections.length;
   const locationStats = calculateLocationStats(location.id);
@@ -659,6 +663,13 @@ export function LocationDetailDialog({
           <div className="flex-1 min-h-0 overflow-y-auto mt-4 pr-1">
             {/* Details Tab */}
             <TabsContent value="details" className="mt-0 space-y-4">
+              {hasUnpaidCommissions && (
+                <Card>
+                  <CardContent className="pt-4">
+                    <CommissionsOwedList locationId={location.id} compact />
+                  </CardContent>
+                </Card>
+              )}
               <Card>
                 <CardContent className="pt-4 space-y-4">
                   <div className="grid grid-cols-2 gap-4">

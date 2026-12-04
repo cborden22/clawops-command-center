@@ -4,9 +4,11 @@ import { useSyncedTab } from "@/hooks/useSyncedTab";
 import { LocationTrackerComponent } from "@/components/LocationTrackerComponent";
 import { MachinesManager } from "@/components/MachinesManager";
 import { CommissionSummaryGenerator } from "@/components/CommissionSummaryGenerator";
+import { CommissionsOwedList } from "@/components/commissions/CommissionsOwedList";
 import { AgreementGenerator } from "@/components/AgreementGenerator";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MapPin, Sparkles, Map, Receipt, FileText } from "lucide-react";
+import { MapPin, Sparkles, Map, Receipt, FileText, HandCoins } from "lucide-react";
 import { useLocations } from "@/hooks/useLocationsDB";
 import { useMobileRefresh } from "@/contexts/MobileRefreshContext";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -109,7 +111,19 @@ const Locations = () => {
             </MapErrorBoundary>
           </TabsContent>
 
-          <TabsContent value="commissions">
+          <TabsContent value="commissions" className="space-y-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2">
+                  <HandCoins className="h-5 w-5 text-primary" />
+                  Owed
+                </CardTitle>
+                <CardDescription>Mark outstanding commission statements paid without generating a report.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <CommissionsOwedList />
+              </CardContent>
+            </Card>
             <CommissionSummaryGenerator />
           </TabsContent>
 

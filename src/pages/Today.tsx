@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import {
   Play,
@@ -12,8 +12,10 @@ import {
   AlertTriangle,
   Route as RouteIcon,
   Warehouse,
+  HandCoins,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CommissionsOwedList } from "@/components/commissions/CommissionsOwedList";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -102,14 +104,17 @@ const Today = () => {
     );
   }, [coords, nextStop]);
 
+  const routeLocationIds = useMemo(
+    () => stopsWithLocations.map((s) => s.location?.id).filter(Boolean) as string[],
+    [stopsWithLocations],
+  );
+
   // Cash expected today = unpaid commissions across the route's locations
   const cashExpected = useMemo(() => {
-    const routeLocationIds = new Set(
-      stopsWithLocations.map((s) => s.location?.id).filter(Boolean) as string[]
-    );
+    const routeLocationIdSet = new Set(routeLocationIds);
     let total = 0;
     locations.forEach((loc) => {
-      if (!routeLocationIds.has(loc.id)) return;
+      if (!routeLocationIdSet.has(loc.id)) return;
       (loc.commissionSummaries || []).forEach((summary: any) => {
         if (!summary.commissionPaid && !summary.commission_paid) {
           total += Number(summary.commissionAmount ?? summary.commission_amount ?? 0);
@@ -117,7 +122,7 @@ const Today = () => {
       });
     });
     return total;
-  }, [locations, stopsWithLocations]);
+  }, [locations, routeLocationIds]);
 
   const bringList = useMemo(
     () => items.filter((i) => i.minStock > 0 && i.quantity <= i.minStock).slice(0, 8),
@@ -216,7 +221,7 @@ const Today = () => {
                 </p>
               </div>
               <div className="rounded-lg bg-muted/40 p-3">
-                <p className="text-xs text-muted-foreground">Commission due</p>
+                <p className="text-xs text-muted-foreground">Owed on this route</p>
                 <p className="text-lg font-semibold tabular-nums">{formatCurrency(cashExpected)}</p>
               </div>
               <div className="rounded-lg bg-muted/40 p-3 col-span-2 sm:col-span-1">
@@ -246,6 +251,23 @@ const Today = () => {
           </CardContent>
         </Card>
       )}
+
+      <Card>
+        <CardHeader className="pb-3 flex-row items-center justify-between gap-3 space-y-0">
+          <CardTitle className="text-base flex items-center gap-2">
+            <HandCoins className="h-4 w-4 text-primary" />
+            Commissions owed
+          </CardTitle>
+          <Button asChild variant="ghost" size="sm" className="shrink-0 px-2 text-primary">
+            <Link to="/locations?tab=commissions">
+              View all <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <CommissionsOwedList compact limit={5} priorityLocationIds={routeLocationIds} />
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

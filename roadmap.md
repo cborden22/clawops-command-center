@@ -1,15 +1,8 @@
-# Front-end bug-fix roadmap
+# Quick commission payment roadmap
 
-- [x] Sync tabs to `?tab=` on Locations, Routes, Inventory, Leads, Maintenance, and Settings; update legacy redirects.
-- [x] Fix Dashboard Quick Actions for commissions and direct add-location opening.
-- [x] Default Routes to saved routes and rename Log Trip to Mileage.
-- [x] Reset mobile main and desktop window scroll on pathname changes.
-- [x] Keep Mobile Quick Add labels visible.
-- [x] Render CommandPalette only once on mobile.
-- [x] Fix Dashboard maintenance status control truncation.
-- [x] Add 60-second React Query caching to shared data hooks while preserving their APIs.
-- [x] Add shared currency formatter and apply it to Dashboard, Today, Revenue, Locations, and Reports.
-- [x] Replace Dashboard Inventory total with Low stock count and item-total hint.
-- [x] Use neutral numbered badges for all Top Locations ranks.
-- [x] Standardize link wording to “View all”.
-- [x] Verify builds, focused behavior, and central navigation/dashboard flows; commit changes.
+- [ ] Build and test the reusable CommissionsOwedList with filtering, totals, payment animation, and Undo.
+- [ ] Add Pay to Mobile Quick Add with location search.
+- [ ] Add Commissions owed to Today and prioritize today's route locations.
+- [ ] Add unpaid commissions to Location Details and the Locations Commissions tab.
+- [ ] Add Mark commission paid to the desktop command palette.
+- [ ] Verify focused tests, types, build health, and the payment flow; commit changes.

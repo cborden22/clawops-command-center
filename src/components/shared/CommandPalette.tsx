@@ -28,7 +28,10 @@ import {
   Clock,
   Sparkles,
   Command,
+  HandCoins,
 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CommissionsOwedList } from "@/components/commissions/CommissionsOwedList";
 import { useMyTeamPermissions } from "@/hooks/useMyTeamPermissions";
 import { useLocations } from "@/hooks/useLocationsDB";
 import { useLeadsDB } from "@/hooks/useLeadsDB";
@@ -117,6 +120,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const { items: inventoryItems, isLoaded: inventoryLoaded } = useInventory();
 
   const [query, setQuery] = useState("");
+  const [markPaidOpen, setMarkPaidOpen] = useState(false);
 
   // Track recent routes
   useEffect(() => {
@@ -202,7 +206,14 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
     [navigate, onOpenChange]
   );
 
+  const openMarkPaid = () => {
+    onOpenChange(false);
+    setQuery("");
+    setMarkPaidOpen(true);
+  };
+
   return (
+    <>
     <CommandDialog open={open} onOpenChange={onOpenChange}>
       <CommandInput
         placeholder="Search pages, records, or actions..."
@@ -241,6 +252,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           <>
             <CommandSeparator />
             <CommandGroup heading="Quick actions">
+              <CommandItem onSelect={openMarkPaid}>
+                <HandCoins className="mr-2 h-4 w-4 text-muted-foreground" />
+                <span>Mark commission paid</span>
+              </CommandItem>
               {actionItems.map((item) => (
                 <CommandItem key={item.id} onSelect={() => handleSelect(item.url)}>
                   <item.icon className="mr-2 h-4 w-4 text-muted-foreground" />
@@ -282,6 +297,20 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         </span>
       </div>
     </CommandDialog>
+
+    <Dialog open={markPaidOpen} onOpenChange={setMarkPaidOpen}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <HandCoins className="h-5 w-5 text-primary" />
+            Mark commission paid
+          </DialogTitle>
+          <DialogDescription>Outstanding statements are shown oldest first.</DialogDescription>
+        </DialogHeader>
+        <CommissionsOwedList />
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }
 
