@@ -50,12 +50,12 @@ type NavItem = {
 
 // Daily-use destinations, flat and always visible.
 const primaryItems: NavItem[] = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Overview", url: "/", icon: LayoutDashboard },
   { title: "Today", url: "/today", icon: Sun },
   { title: "Locations", url: "/locations", icon: MapPin },
   { title: "Revenue", url: "/revenue", icon: DollarSign },
-  { title: "Inventory", url: "/inventory", icon: Package },
   { title: "Routes", url: "/mileage", icon: Car },
+  { title: "Inventory", url: "/inventory", icon: Package },
   { title: "Leads", url: "/leads", icon: Users },
   { title: "Maintenance", url: "/maintenance", icon: Wrench },
 ]
@@ -214,7 +214,7 @@ export function AppSidebar() {
         {filteredSecondary.length > 0 && (
           <SidebarGroup className="px-2 mt-2 border-t border-sidebar-border pt-3">
             <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Insights &amp; Admin
+              More
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">

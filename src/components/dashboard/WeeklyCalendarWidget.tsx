@@ -1,234 +1,44 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Calendar, MapPin, Route, Package, Wrench, ChevronRight, Users, CalendarCheck } from "lucide-react";
-import { Link } from "react-router-dom";
-import { format, addDays, startOfDay, isSameDay } from "date-fns";
-import { cn } from "@/lib/utils";
-import { ScheduledTask, TaskType } from "@/hooks/useSmartScheduler";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
+import { format, addDays, startOfDay } from 'date-fns';
+import { cn } from '@/lib/utils';
+import type { ScheduledTask } from '@/hooks/useSmartScheduler';
 
-interface WeeklyCalendarWidgetProps {
-  tasksByDate: Map<string, ScheduledTask[]>;
-}
-
-const TASK_ICONS: Record<TaskType, React.ReactNode> = {
-  restock: <MapPin className="h-3 w-3" />,
-  route: <Route className="h-3 w-3" />,
-  maintenance: <Wrench className="h-3 w-3" />,
-  followup: <Users className="h-3 w-3" />,
-  custom: <CalendarCheck className="h-3 w-3" />,
-};
-
-const TASK_COLORS: Record<TaskType, string> = {
-  restock: "bg-info/10 text-info border-info/20",
-  route: "bg-info/10 text-info border-info/20",
-  maintenance: "bg-destructive/10 text-destructive border-destructive/20",
-  followup: "bg-warning/10 text-warning border-warning/20",
-  custom: "bg-accent text-accent-foreground border-border",
-};
-
-const STATUS_STYLES: Record<string, string> = {
-  overdue: "font-medium",
-  due_today: "font-medium",
-  due_soon: "",
-  upcoming: "",
-};
+interface WeeklyCalendarWidgetProps { tasksByDate: Map<string, ScheduledTask[]> }
 
 export function WeeklyCalendarWidget({ tasksByDate }: WeeklyCalendarWidgetProps) {
   const today = startOfDay(new Date());
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
-  const isMobile = useIsMobile();
-
-  const getDayLabel = (date: Date, index: number) => {
-    if (index === 0) return "Today";
-    if (index === 1) return "Tomorrow";
-    return format(date, "EEE");
-  };
-
-  const allEmpty = Array.from(tasksByDate.values()).every((tasks) => tasks.length === 0);
-
+  const days = Array.from({ length: 7 }, (_, index) => addDays(today, index));
   return (
-    <Card className="glass-card">
-      <CardHeader className="pb-3 flex flex-row items-center justify-between flex-wrap gap-2">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-primary" />
-          This Week
-        </CardTitle>
-        <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-xs text-muted-foreground flex-wrap">
-          <div className="flex items-center gap-1">
-            <div className="w-2 h-2 rounded-full bg-info" />
-            <span>Restock</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <div className="w-2 h-2 rounded-full bg-info" />
-            <span>Route</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <div className="w-2 h-2 rounded-full bg-destructive" />
-            <span>Maint.</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <div className="w-2 h-2 rounded-full bg-warning" />
-            <span>Follow-up</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <div className="w-2 h-2 rounded-full bg-accent-foreground" />
-            <span>Custom</span>
-          </div>
-        </div>
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+        <CardTitle>This week</CardTitle>
+        <Button asChild variant="ghost" size="sm"><Link to="/calendar">View all</Link></Button>
       </CardHeader>
       <CardContent>
-        {isMobile ? (
-          /* Mobile: Vertical stacked list */
-          <div className="space-y-2">
-            {days.map((date, index) => {
-              const dateKey = date.toISOString().split("T")[0];
-              const tasks = tasksByDate.get(dateKey) || [];
-              const isToday = isSameDay(date, today);
-              const hasUrgent = tasks.some((t) => t.status === "overdue" || t.status === "due_today");
-
-              return (
-                <div
-                  key={dateKey}
-                  className={cn(
-                    "flex items-start gap-3 rounded-lg border p-3 transition-all",
-                    isToday
-                      ? "border-primary bg-primary/5"
-                      : "border-border/50 bg-muted/20",
-                    hasUrgent && !isToday && "border-warning/50 bg-warning/5"
-                  )}
-                >
-                  {/* Day label */}
-                  <div
-                    className={cn(
-                      "flex flex-col items-center justify-center min-w-[48px] rounded-lg py-1.5 px-2",
-                      isToday
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted/50 text-foreground"
-                    )}
-                  >
-                    <span className="text-[10px] font-medium leading-tight">
-                      {getDayLabel(date, index)}
-                    </span>
-                    <span className="text-lg font-bold leading-tight">
-                      {format(date, "d")}
-                    </span>
-                  </div>
-
-                  {/* Tasks */}
-                  <div className="flex-1 flex flex-wrap gap-1.5 min-h-[36px] items-center">
-                    {tasks.length === 0 ? (
-                      <span className="text-xs text-muted-foreground">No tasks</span>
-                    ) : (
-                      tasks.map((task) => (
-                        <Link
-                          key={task.id}
-                          to={task.link}
-                          className={cn(
-                            "inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs border transition-all hover:opacity-80",
-                            TASK_COLORS[task.type],
-                            STATUS_STYLES[task.status]
-                          )}
-                          title={task.title}
-                        >
-                          {TASK_ICONS[task.type]}
-                          <span className="truncate max-w-[120px]">{task.title}</span>
-                        </Link>
-                      ))
-                    )}
-                  </div>
+        <div className="divide-y divide-border md:divide-y-0 md:grid md:grid-cols-7 md:gap-2">
+          {days.map((date, index) => {
+            const dateKey = date.toISOString().split('T')[0];
+            const tasks = tasksByDate.get(dateKey) || [];
+            return (
+              <div key={dateKey} className="grid grid-cols-[64px_minmax(0,1fr)] gap-3 py-3 md:block md:py-0 md:pr-2 md:border-r md:border-border md:last:border-0">
+                <div className={cn('md:mb-3', index === 0 ? 'text-primary' : 'text-muted-foreground')}>
+                  <p className="text-xs font-medium">{index === 0 ? 'Today' : format(date, 'EEE')}</p>
+                  <p className="text-2xl font-semibold tabular-nums">{format(date, 'd')}</p>
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          /* Desktop: 7-column grid */
-          <div className="grid grid-cols-7 gap-2">
-            {days.map((date, index) => {
-              const dateKey = date.toISOString().split("T")[0];
-              const tasks = tasksByDate.get(dateKey) || [];
-              const isToday = isSameDay(date, today);
-              const hasUrgent = tasks.some((t) => t.status === "overdue" || t.status === "due_today");
-
-              return (
-                <div
-                  key={dateKey}
-                  className={cn(
-                    "flex flex-col rounded-lg border transition-all min-h-[120px]",
-                    isToday
-                      ? "border-primary bg-primary/5"
-                      : "border-border/50 bg-muted/20",
-                    hasUrgent && !isToday && "border-warning/50 bg-warning/5"
-                  )}
-                >
-                  {/* Day Header */}
-                  <div
-                    className={cn(
-                      "text-center py-1.5 rounded-t-lg border-b",
-                      isToday
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-muted/50 border-border/50"
-                    )}
-                  >
-                    <p className="text-xs font-medium">
-                      {getDayLabel(date, index)}
-                    </p>
-                    <p className={cn(
-                      "text-base font-bold",
-                      isToday ? "text-primary-foreground" : "text-foreground"
-                    )}>
-                      {format(date, "d")}
-                    </p>
-                  </div>
-
-                  {/* Tasks */}
-                  <div className="flex-1 p-1.5 space-y-1">
-                    {tasks.length === 0 ? (
-                      <p className="text-[10px] text-muted-foreground text-center py-2">
-                        —
-                      </p>
-                    ) : (
-                      tasks.slice(0, 3).map((task) => (
-                        <Link
-                          key={task.id}
-                          to={task.link}
-                          className={cn(
-                            "block px-1.5 py-1 rounded-md text-[11px] leading-tight border truncate transition-colors hover:opacity-80",
-                            TASK_COLORS[task.type],
-                            STATUS_STYLES[task.status]
-                          )}
-                          title={task.title}
-                        >
-                          <div className="flex items-center gap-1">
-                            {TASK_ICONS[task.type]}
-                            <span className="truncate">{task.title}</span>
-                          </div>
-                        </Link>
-                      ))
-                    )}
-                    {tasks.length > 3 && (
-                      <p className="text-[10px] text-center text-muted-foreground">
-                        +{tasks.length - 3} more
-                      </p>
-                    )}
-                  </div>
+                <div className="min-w-0 space-y-1">
+                  {tasks.length === 0 ? <p className="py-2 text-xs text-muted-foreground">No tasks</p> : tasks.slice(0, 3).map(task => (
+                    <Link key={task.id} to={task.link} className="block min-h-11 rounded-md px-1 py-2 text-xs leading-4 hover:bg-muted/50 active:bg-muted" title={task.title}>
+                      <span className="line-clamp-2">{task.title}</span>
+                    </Link>
+                  ))}
+                  {tasks.length > 3 && <Link to="/calendar" className="block min-h-11 px-1 py-2 text-xs text-primary">+{tasks.length - 3} more</Link>}
                 </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Empty State */}
-        {allEmpty && (
-          <div className="text-center py-4 text-muted-foreground">
-            <Calendar className="h-8 w-8 mx-auto mb-2 opacity-30" />
-            <p className="text-sm">No scheduled tasks this week</p>
-            <p className="text-xs mt-1">
-              Set restock schedules on locations or route schedules to see them here
-            </p>
-          </div>
-        )}
+              </div>
+            );
+          })}
+        </div>
       </CardContent>
     </Card>
   );

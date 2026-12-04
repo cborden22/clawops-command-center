@@ -49,7 +49,7 @@ interface NavItem {
 
 const jumpItems: NavItem[] = [
   { id: "today", title: "Today", url: "/today", icon: Clock },
-  { id: "dashboard", title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { id: "dashboard", title: "Overview", url: "/", icon: LayoutDashboard },
   { id: "locations", title: "Locations", url: "/locations", icon: MapPin, requires: "canViewLocations" },
   { id: "revenue", title: "Revenue", url: "/revenue", icon: DollarSign, requires: "canViewRevenue" },
   { id: "inventory", title: "Inventory", url: "/inventory", icon: Package, requires: "canViewInventory" },
@@ -199,7 +199,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const handleSelect = useCallback(
     (url: string) => {
       onOpenChange(false);
-      navigate(url);
+      navigate(url, url === "/" ? { state: { showOverview: true } } : undefined);
       setQuery("");
     },
     [navigate, onOpenChange]

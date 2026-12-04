@@ -1,56 +1,30 @@
-import { useState, useMemo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Sun,
-  DollarSign,
-  Package,
-  Plus,
-  MoreHorizontal,
-  MapPin,
-  Car,
-  Settings,
-  LogOut,
-  Receipt,
-  BarChart3,
-  Wrench,
-  Users,
-  MessageSquare,
-  Calendar,
-  UsersRound,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { useAuth } from "@/contexts/AuthContext";
-import { FeedbackDialog } from "@/components/shared/FeedbackDialog";
-import { useMyTeamPermissions } from "@/hooks/useMyTeamPermissions";
+import { useState, useMemo } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { LayoutDashboard, Sun, DollarSign, Package, Plus, MoreHorizontal, MapPin, Car, Settings, LogOut, Receipt, BarChart3, Wrench, Users, MessageSquare, Calendar, UsersRound, ChevronRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
+import { FeedbackDialog } from '@/components/shared/FeedbackDialog';
+import { useMyTeamPermissions } from '@/hooks/useMyTeamPermissions';
 
-interface MobileBottomNavProps {
-  onQuickAddOpen: () => void;
-}
-
+interface MobileBottomNavProps { onQuickAddOpen: () => void }
 type NavItem = { path: string; icon: React.ComponentType<{ className?: string }>; label: string };
-
 const operationsItems: NavItem[] = [
-  { path: "/today", icon: Sun, label: "Today" },
-  { path: "/leads", icon: Users, label: "Leads" },
-  { path: "/locations", icon: MapPin, label: "Locations" },
-  { path: "/maintenance", icon: Wrench, label: "Maintenance" },
-  { path: "/mileage", icon: Car, label: "Routes" },
-  { path: "/inventory", icon: Package, label: "Inventory" },
+  { path: '/', icon: LayoutDashboard, label: 'Overview' },
+  { path: '/mileage', icon: Car, label: 'Routes' },
+  { path: '/inventory', icon: Package, label: 'Inventory' },
+  { path: '/leads', icon: Users, label: 'Leads' },
+  { path: '/maintenance', icon: Wrench, label: 'Maintenance' },
 ];
-
-const financialsItems: NavItem[] = [
-  { path: "/revenue", icon: DollarSign, label: "Revenue" },
-  { path: "/reports", icon: BarChart3, label: "Reports" },
-  { path: "/receipts", icon: Receipt, label: "Receipts" },
+const moneyItems: NavItem[] = [
+  { path: '/reports', icon: BarChart3, label: 'Reports' },
+  { path: '/receipts', icon: Receipt, label: 'Receipts' },
 ];
-
-const managementItems: NavItem[] = [
-  { path: "/calendar", icon: Calendar, label: "Calendar" },
-  { path: "/team", icon: UsersRound, label: "Team" },
+const manageItems: NavItem[] = [
+  { path: '/calendar', icon: Calendar, label: 'Calendar' },
+  { path: '/team', icon: UsersRound, label: 'Team' },
+  { path: '/settings', icon: Settings, label: 'Settings' },
 ];
 
 export function MobileBottomNav({ onQuickAddOpen }: MobileBottomNavProps) {
@@ -60,203 +34,77 @@ export function MobileBottomNav({ onQuickAddOpen }: MobileBottomNavProps) {
   const permissions = useMyTeamPermissions();
   const [moreOpen, setMoreOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-
-  const allMainTabs = [
-    { path: "/", icon: LayoutDashboard, label: "Home" },
-    { path: "/locations", icon: MapPin, label: "Locations" },
-    { path: "quick-add", icon: Plus, label: "Add", isAction: true },
-    { path: "/revenue", icon: DollarSign, label: "Revenue" },
-    { path: "more", icon: MoreHorizontal, label: "More", isMenu: true },
-  ];
-
-  const mainTabs = useMemo(() => {
-    if (permissions.isLoading) return allMainTabs;
-    return allMainTabs.filter(tab => {
-      if (tab.path === "/locations") return permissions.isOwner || permissions.canViewLocations;
-      if (tab.path === "/revenue") return permissions.isOwner || permissions.canViewRevenue;
-      return true;
-    });
-  }, [permissions]);
-
-  const filteredOperationsItems = useMemo(() => {
-    if (permissions.isLoading) return operationsItems;
-    return operationsItems.filter(item => {
-      if (item.path === "/leads") return permissions.isOwner || permissions.canViewLeads;
-      if (item.path === "/locations") return permissions.isOwner || permissions.canViewLocations;
-      if (item.path === "/maintenance") return permissions.isOwner || permissions.canViewMaintenance;
-      if (item.path === "/inventory") return permissions.isOwner || permissions.canViewInventory;
-      if (item.path === "/mileage") return permissions.isOwner || permissions.canViewMileage;
-      return true;
-    });
-  }, [permissions]);
-
-  const filteredFinancialsItems = useMemo(() => {
-    if (permissions.isLoading) return financialsItems;
-    return financialsItems.filter(item => {
-      if (item.path === "/revenue") return permissions.isOwner || permissions.canViewRevenue;
-      if (item.path === "/reports") return permissions.isOwner || permissions.canViewReports;
-      if (item.path === "/receipts") return permissions.isOwner || permissions.canViewRevenue;
-      return true;
-    });
-  }, [permissions]);
-
-  const filteredManagementItems = useMemo(
-    () => (permissions.isOwner ? managementItems : []),
-    [permissions]
-  );
-
-  const handleTabClick = (tab: typeof mainTabs[0]) => {
-    if (tab.isAction) {
-      onQuickAddOpen();
-    } else if (!tab.isMenu) {
-      navigate(tab.path);
+  const canSee = (path: string) => {
+    if (permissions.isLoading || permissions.isOwner) return true;
+    switch (path) {
+      case '/locations': return permissions.canViewLocations;
+      case '/revenue': case '/receipts': return permissions.canViewRevenue;
+      case '/mileage': return permissions.canViewMileage;
+      case '/inventory': return permissions.canViewInventory;
+      case '/leads': return permissions.canViewLeads;
+      case '/maintenance': return permissions.canViewMaintenance;
+      case '/reports': return permissions.canViewReports;
+      case '/calendar': case '/team': return false;
+      default: return true;
     }
   };
-
-  const handleMoreItemClick = (item: { path: string }) => {
-    navigate(item.path);
+  const mainTabs = [
+    { path: '/today', icon: Sun, label: 'Today' },
+    { path: '/locations', icon: MapPin, label: 'Locations' },
+    { path: 'quick-add', icon: Plus, label: 'Add' },
+    { path: '/revenue', icon: DollarSign, label: 'Revenue' },
+    { path: 'more', icon: MoreHorizontal, label: 'More' },
+  ].filter(tab => canSee(tab.path));
+  const groups = useMemo(() => [
+    { title: 'Operations', items: operationsItems.filter(item => canSee(item.path)) },
+    { title: 'Money', items: moneyItems.filter(item => canSee(item.path)) },
+    { title: 'Manage', items: manageItems.filter(item => canSee(item.path)) },
+  ], [permissions]);
+  const openPage = (path: string) => {
     setMoreOpen(false);
+    navigate(path, path === '/' ? { state: { showOverview: true } } : undefined);
   };
-
-  const handleSignOut = async () => {
-    await signOut();
-    setMoreOpen(false);
-  };
-
-  const renderMoreSection = (title: string, items: NavItem[]) => {
-    if (items.length === 0) return null;
-    return (
-      <div className="space-y-2">
-        <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide px-1">
-          {title}
-        </h3>
-        <div className="grid grid-cols-3 gap-2">
-          {items.map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname === item.path;
-            return (
-              <button
-                key={item.path}
-                onClick={() => handleMoreItemClick(item)}
-                className={cn(
-                  "min-h-[72px] rounded-lg border flex flex-col items-center justify-center gap-1.5 px-2 transition-colors",
-                  isActive
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-card text-foreground hover:bg-accent/10"
-                )}
-              >
-                <Icon className="h-5 w-5" />
-                <span className="text-xs font-medium text-center leading-tight">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
+  const moreActive = !mainTabs.some(tab => tab.path === location.pathname);
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border mobile-safe-bottom">
-      <div className="flex items-center justify-around h-16 max-w-lg mx-auto px-2">
-        {mainTabs.map((tab) => {
-          const isActive = !tab.isAction && !tab.isMenu && location.pathname === tab.path;
+    <nav aria-label="Main navigation" className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/85 backdrop-blur-xl mobile-safe-bottom">
+      <div className="mx-auto flex h-[49px] max-w-lg items-center px-2">
+        {mainTabs.map(tab => {
           const Icon = tab.icon;
-
-          if (tab.isMenu) {
-            return (
-              <Sheet key={tab.path} open={moreOpen} onOpenChange={setMoreOpen}>
-                <SheetTrigger asChild>
-                  <button
-                    className="flex flex-col items-center justify-center flex-1 py-2 min-w-0 min-h-[44px]"
-                    aria-label="More navigation"
-                  >
-                    <Icon className="h-5 w-5 text-muted-foreground" />
-                    <span className="text-[10px] mt-1 text-muted-foreground truncate">
-                      {tab.label}
-                    </span>
-                  </button>
-                </SheetTrigger>
-                <SheetContent side="bottom" className="rounded-t-2xl overflow-hidden px-4 pb-6">
-                  <SheetHeader className="text-left pb-3">
-                    <SheetTitle className="text-base">All sections</SheetTitle>
-                  </SheetHeader>
-                  <div className="mobile-sheet-scroll max-h-[65vh] space-y-4">
-                    {renderMoreSection("Operations", filteredOperationsItems)}
-                    {renderMoreSection("Financials & Reports", filteredFinancialsItems)}
-                    {renderMoreSection("Management", filteredManagementItems)}
-
-                    <Separator />
-
-                    <div className="space-y-2">
-                      <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide px-1">
-                        Account
-                      </h3>
-                      <Button
-                        variant="outline"
-                        className="w-full justify-start min-h-[44px]"
-                        onClick={() => handleMoreItemClick({ path: "/settings" })}
-                      >
-                        <Settings className="h-4 w-4 mr-2" />
-                        Settings
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className="w-full justify-start min-h-[44px]"
-                        onClick={() => {
-                          setMoreOpen(false);
-                          setFeedbackOpen(true);
-                        }}
-                      >
-                        <MessageSquare className="h-4 w-4 mr-2" />
-                        Report Issue
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-start min-h-[44px] text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={handleSignOut}
-                      >
-                        <LogOut className="h-4 w-4 mr-2" />
-                        Sign Out
-                      </Button>
-                    </div>
-                  </div>
-                </SheetContent>
-              </Sheet>
-            );
-          }
-
-          if (tab.isAction) {
-            return (
-              <button
-                key={tab.path}
-                onClick={() => handleTabClick(tab)}
-                className="flex flex-col items-center justify-center flex-1 py-2 min-w-0"
-                aria-label="Quick add"
-              >
-                <div className="p-2.5 rounded-full bg-primary text-primary-foreground shadow-md -mt-4 transition-transform active:scale-95">
-                  <Icon className="h-6 w-6" />
-                </div>
-              </button>
-            );
-          }
-
-          return (
-            <button
-              key={tab.path}
-              onClick={() => handleTabClick(tab)}
-              className="flex flex-col items-center justify-center flex-1 py-2 min-w-0 min-h-[44px]"
-            >
-              <Icon className={cn("h-5 w-5", isActive ? "text-primary" : "text-muted-foreground")} />
-              <span
-                className={cn(
-                  "text-[10px] mt-1 truncate",
-                  isActive ? "text-primary font-semibold" : "text-muted-foreground"
-                )}
-              >
-                {tab.label}
-              </span>
-            </button>
+          const active = tab.path === location.pathname || (tab.path === 'more' && moreActive);
+          const tabClass = cn('h-[49px] min-h-11 flex-1 min-w-0 flex-col gap-0.5 rounded-none p-0 [&_svg]:size-6', active ? 'text-primary' : 'text-muted-foreground');
+          if (tab.path === 'quick-add') return (
+            <Button key={tab.path} variant="ghost" className="h-[49px] flex-1 rounded-none p-0" onClick={onQuickAddOpen} aria-label="Quick add">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground [&_svg]:size-6"><Plus /></span>
+            </Button>
           );
+          if (tab.path === 'more') return (
+            <Sheet key={tab.path} open={moreOpen} onOpenChange={setMoreOpen}>
+              <SheetTrigger asChild><Button variant="ghost" className={tabClass} aria-label="More navigation" aria-current={active ? 'page' : undefined}><Icon strokeWidth={active ? 2.5 : 1.75} /><span className="text-[10px] leading-3">More</span></Button></SheetTrigger>
+              <SheetContent side="bottom" className="rounded-t-xl overflow-hidden px-4 pb-6">
+                <SheetHeader className="text-left pb-4"><SheetTitle>More</SheetTitle></SheetHeader>
+                <div className="mobile-sheet-scroll max-h-[70dvh] space-y-5">
+                  {groups.filter(group => group.items.length > 0).map(group => (
+                    <section key={group.title} className="space-y-2">
+                      <h3 className="px-3 text-sm text-muted-foreground">{group.title}</h3>
+                      <div className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border">
+                        {group.items.map(item => (
+                          <Button key={item.path} variant="ghost" className="w-full min-h-12 h-auto justify-start rounded-none px-3 py-3" onClick={() => openPage(item.path)}>
+                            <item.icon className="text-muted-foreground" /><span className="flex-1 text-left">{item.label}</span><ChevronRight className="text-muted-foreground" />
+                          </Button>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                  <div className="overflow-hidden rounded-xl border border-border divide-y divide-border">
+                    <Button variant="ghost" className="w-full min-h-12 justify-start rounded-none px-3" onClick={() => { setMoreOpen(false); setFeedbackOpen(true); }}><MessageSquare className="text-muted-foreground" /><span className="flex-1 text-left">Report a problem</span><ChevronRight className="text-muted-foreground" /></Button>
+                    <Button variant="ghost" className="w-full min-h-12 justify-start rounded-none px-3 text-destructive hover:text-destructive" onClick={() => { setMoreOpen(false); void signOut(); }}><LogOut />Sign out</Button>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          );
+          return <Button key={tab.path} variant="ghost" className={tabClass} onClick={() => openPage(tab.path)} aria-current={active ? 'page' : undefined}><Icon strokeWidth={active ? 2.5 : 1.75} /><span className="text-[10px] leading-3">{tab.label}</span></Button>;
         })}
       </div>
       <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />

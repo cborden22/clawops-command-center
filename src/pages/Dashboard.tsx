@@ -28,18 +28,17 @@ import {
   Activity,
   BarChart3,
   Wallet,
-  Settings2,
   ExternalLink,
 } from "lucide-react";
 import { MaintenanceWidget } from "@/components/maintenance/MaintenanceWidget";
 import { WeeklyCalendarWidget } from "@/components/dashboard/WeeklyCalendarWidget";
 import { RestockDueWidget } from "@/components/dashboard/RestockDueWidget";
-import { CustomizerFAB, DashboardCustomizerDrawer } from "@/components/dashboard/DashboardCustomizer";
+import { DashboardCustomizerDrawer } from "@/components/dashboard/DashboardCustomizer";
 import { OnboardingChecklist } from "@/components/dashboard/OnboardingChecklist";
 
 
-import { Link } from "react-router-dom";
-import { format, startOfMonth, endOfMonth, isWithinInterval, startOfDay, addDays } from "date-fns";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { format, startOfDay, addDays, subMonths } from "date-fns";
 import { StatCard } from "@/components/shared/StatCard";
 import { SkeletonGrid, SkeletonWidget } from "@/components/shared/SkeletonGrid";
 import { cn, formatCurrency } from "@/lib/utils";
@@ -52,32 +51,12 @@ import { useMachineCollections } from "@/hooks/useMachineCollections";
 
 import { RemindersWidget } from "@/components/dashboard/RemindersWidget";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CommissionsOwedList } from "@/components/commissions/CommissionsOwedList";
+import { getOwedCommissionRows, getOwedCommissionTotal } from "@/components/commissions/commissionOwed";
+import { DEFAULT_OVERVIEW_WIDGETS, OVERVIEW_LAYOUT_KEY, getMonthMetrics, getPreviousMonthMetrics, getMonthComparison, sortAttentionRows, getVisibleAttentionRows, shouldOpenToday, type AttentionRow, type WidgetId, type WidgetConfig } from "@/lib/overview";
 
-type WidgetId = 'primaryStats' | 'weeklyCalendar' | 'collectionDue' | 'allTimeSummary' | 'topLocations' | 'lowStockAlerts' | 'recentTransactions' | 'quickActions' | 'maintenance' | 'leads' | 'businessHealth' | 'budgetTracking' | 'reminders';
-
-
-interface WidgetConfig {
-  id: WidgetId;
-  label: string;
-  visible: boolean;
-  size: WidgetSize;
-}
-
-const DEFAULT_WIDGET_ORDER: WidgetConfig[] = [
-  { id: 'primaryStats', label: 'Primary Stats', visible: true, size: 'full' },
-  { id: 'weeklyCalendar', label: 'Weekly Calendar', visible: true, size: 'full' },
-  { id: 'businessHealth', label: 'Business Health', visible: true, size: 'md' },
-  { id: 'budgetTracking', label: 'Expense Budgets', visible: true, size: 'md' },
-  { id: 'collectionDue', label: 'Restock Reminders', visible: true, size: 'md' },
-  { id: 'maintenance', label: 'Maintenance', visible: true, size: 'md' },
-  { id: 'leads', label: 'Leads Pipeline', visible: true, size: 'md' },
-  { id: 'reminders', label: 'Upcoming & Overdue', visible: true, size: 'md' },
-  { id: 'allTimeSummary', label: 'All-time summary', visible: true, size: 'sm' },
-  { id: 'topLocations', label: 'Top locations', visible: true, size: 'sm' },
-  { id: 'lowStockAlerts', label: 'Low Stock Alerts', visible: true, size: 'sm' },
-  { id: 'recentTransactions', label: 'Recent Transactions', visible: true, size: 'md' },
-  { id: 'quickActions', label: 'Quick Actions', visible: true, size: 'full' },
-];
+const DEFAULT_WIDGET_ORDER = DEFAULT_OVERVIEW_WIDGETS;
 
 const SIZE_TO_COLS: Record<WidgetSize, string> = {
   sm: 'md:col-span-4',
@@ -86,7 +65,7 @@ const SIZE_TO_COLS: Record<WidgetSize, string> = {
   full: 'md:col-span-12',
 };
 
-const DASHBOARD_LAYOUT_KEY = "clawops-dashboard-layout-v2";
+const DASHBOARD_LAYOUT_KEY = OVERVIEW_LAYOUT_KEY;
 
 export default function Dashboard() {
   const { locations, activeLocations, isLoaded: locationsLoaded, refetch: refetchLocations } = useLocations();
@@ -136,7 +115,18 @@ export default function Dashboard() {
     const merged = new Map<string, ScheduledTask[]>();
     // Copy scheduler tasks
     schedulerTasksByDate.forEach((tasks, dateKey) => {
-      merged.set(dateKey, [...tasks]);
+      merged.set(dateKey, tasks.filter(task => {
+        if (permissions.isOwner) return true;
+        if (task.type === 'maintenance') return permissions.canViewMaintenance;
+        if (task.type === 'followup') return permissions.canViewLeads;
+        if (task.type === 'restock') return permissions.canViewLocations;
+        if (task.type === 'route') return permissions.canViewMileage;
+        return true;
+      }).map(task => {
+        if (task.type !== 'maintenance') return task;
+        const report = maintenanceReports.find(report => task.id === `maintenance-${report.id}`);
+        return report ? { ...task, title: `Fix: ${report.machine_label || report.machine_type || 'Machine'} – ${report.location_name || 'Location'}` } : task;
+      }));
     });
     // Add custom calendar tasks for the current week
     const today = startOfDay(new Date());
@@ -164,11 +154,14 @@ export default function Dashboard() {
         }
       });
     return merged;
-  }, [schedulerTasksByDate, calendarTasks]);
+  }, [schedulerTasksByDate, calendarTasks, maintenanceReports, permissions]);
 
   const [widgets, setWidgets] = useState<WidgetConfig[]>(DEFAULT_WIDGET_ORDER);
   const [layoutLoaded, setLayoutLoaded] = useState(false);
   const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
+  const [owedOpen, setOwedOpen] = useState(false);
+  const [attentionOpen, setAttentionOpen] = useState(false);
+  const navigation = useLocation();
   const [highlightedWidgetId, setHighlightedWidgetId] = useState<WidgetId | null>(null);
   
   const isMobile = useIsMobile();
@@ -230,11 +223,12 @@ export default function Dashboard() {
         // Preserve order from saved
         const orderedWidgets = savedWidgets
           .filter((w: WidgetConfig) => DEFAULT_WIDGET_ORDER.some(d => d.id === w.id))
-          .map((w: WidgetConfig) => mergedWidgets.find(m => m.id === w.id)!);
+          .flatMap((w: WidgetConfig) => { const found = mergedWidgets.find(m => m.id === w.id); return found ? [found] : []; });
         // Add any new widgets at the end
         DEFAULT_WIDGET_ORDER.forEach(d => {
           if (!orderedWidgets.find((o: WidgetConfig) => o.id === d.id)) {
-            orderedWidgets.push(mergedWidgets.find(m => m.id === d.id)!);
+            const found = mergedWidgets.find(m => m.id === d.id);
+            if (found) orderedWidgets.push(found);
           }
         });
         setWidgets(orderedWidgets);
@@ -284,24 +278,37 @@ export default function Dashboard() {
 
   const isLoaded = locationsLoaded && entriesLoaded && inventoryLoaded && layoutLoaded && routesLoaded && schedulesLoaded && maintenanceLoaded;
 
-  // Calculate this month's revenue data
-  const now = new Date();
-  const monthStart = startOfMonth(now);
-  const monthEnd = endOfMonth(now);
-
-  const thisMonthEntries = entries.filter(entry => 
-    isWithinInterval(new Date(entry.date), { start: monthStart, end: monthEnd })
-  );
-
-  const totalIncome = thisMonthEntries
-    .filter(e => e.type === "income")
-    .reduce((sum, e) => sum + e.amount, 0);
-
-  const totalExpenses = thisMonthEntries
-    .filter(e => e.type === "expense")
-    .reduce((sum, e) => sum + e.amount, 0);
-
-  const netProfit = totalIncome - totalExpenses;
+  const now = useMemo(() => new Date(), []);
+  const currentMonth = useMemo(() => getMonthMetrics(entries, now), [entries, now]);
+  const previousMonth = useMemo(() => getPreviousMonthMetrics(entries, now), [entries, now]);
+  const thisMonthEntries = currentMonth.entries;
+  const totalIncome = currentMonth.income;
+  const totalExpenses = currentMonth.expenses;
+  const netProfit = currentMonth.profit;
+  const owedRows = useMemo(() => getOwedCommissionRows(locations), [locations]);
+  const commissionOwed = getOwedCommissionTotal(owedRows);
+  const attentionRows = useMemo(() => {
+    const rows: AttentionRow[] = [];
+    if (permissions.isOwner || permissions.canViewMaintenance) maintenanceReports
+      .filter(report => report.status === 'open' || report.status === 'in_progress')
+      .forEach(report => rows.push({ id: `maintenance-${report.id}`, kind: 'maintenance',
+        title: `Fix: ${report.machine_label || report.machine_type || 'Machine'} – ${report.location_name || 'Location'}`,
+        detail: report.description, link: '/maintenance',
+        priority: ['high', 'critical', 'urgent'].includes(report.severity) ? 0 : 2 }));
+    if (permissions.isOwner || permissions.canViewLocations) overdueRestocks.forEach(restock => rows.push({
+      id: `restock-${restock.locationId}`, kind: 'restock', title: `Restock: ${restock.locationName}`,
+      detail: `${restock.daysOverdue} days overdue`, link: '/locations?tab=locations', priority: 1,
+    }));
+    if (permissions.isOwner || permissions.canViewLeads) leads.filter(lead => {
+      if (!lead.next_follow_up || lead.status === 'won' || lead.status === 'lost') return false;
+      return startOfDay(new Date(lead.next_follow_up)) < startOfDay(now);
+    }).forEach(lead => rows.push({ id: `followup-${lead.id}`, kind: 'followup', title: `Follow up: ${lead.business_name}`,
+      detail: `Due ${format(new Date(lead.next_follow_up || ''), 'MMM d')}`, link: '/leads', priority: 3 }));
+    if (permissions.isOwner || permissions.canViewInventory) inventoryItems.filter(item => item.quantity <= item.minStock)
+      .forEach(item => rows.push({ id: `stock-${item.id}`, kind: 'stock', title: `Low stock: ${item.name}`,
+        detail: `${item.quantity} remaining · minimum ${item.minStock}`, link: '/inventory', priority: 4 }));
+    return sortAttentionRows(rows);
+  }, [maintenanceReports, overdueRestocks, leads, inventoryItems, permissions, now]);
 
   // All-time totals
   const allTimeIncome = entries
@@ -315,94 +322,51 @@ export default function Dashboard() {
   // Inventory stats
   const lowStockItems = inventoryItems.filter(item => item.quantity <= item.minStock);
 
-  // Machine count across all active locations
-  const totalMachines = activeLocations.reduce((sum, loc) => {
-    return sum + (loc.machines?.reduce((mSum, m) => mSum + m.count, 0) || 0);
-  }, 0);
-
   // Recent entries
-  const recentEntries = entries.slice(0, 5);
+  const recentEntries = useMemo(() => [...entries].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 5), [entries]);
 
   // Top performing locations (by income)
-  const locationIncomes = activeLocations.map(loc => {
-    const income = entries
+  const locationIncomes = useMemo(() => activeLocations.map(loc => {
+    const income = thisMonthEntries
       .filter(e => e.type === "income" && e.locationId === loc.id)
       .reduce((sum, e) => sum + e.amount, 0);
     return { ...loc, totalIncome: income };
-  }).sort((a, b) => b.totalIncome - a.totalIncome).slice(0, 3);
+  }).sort((a, b) => b.totalIncome - a.totalIncome).slice(0, 3), [activeLocations, thisMonthEntries]);
 
   // Widget render functions
   const renderPrimaryStats = () => {
-    const showLocations = permissions.isOwner || permissions.canViewLocations;
     const showRevenue = permissions.isOwner || permissions.canViewRevenue;
-    const showInventory = permissions.isOwner || permissions.canViewInventory;
-    
-    const cards = [];
-    
-    if (showLocations) {
-      cards.push(
-        <StatCard
-          key="locations"
-          label="Active locations"
-          value={activeLocations.length}
-          hint={`${totalMachines} machines`}
-          icon={MapPin}
-        />
-      );
-    }
-
-    if (showRevenue) {
-      cards.push(
-        <StatCard
-          key="income"
-          label="Month income"
-          value={formatCurrency(totalIncome, { cents: false })}
-          hint={format(now, "MMMM")}
-          icon={TrendingUp}
-          tone="success"
-        />
-      );
-      cards.push(
-        <StatCard
-          key="profit"
-          label="Net profit"
-          value={formatCurrency(netProfit, { cents: false })}
-          hint={netProfit >= 0 ? "Profit this month" : "Loss this month"}
-          icon={Wallet}
-          tone={netProfit >= 0 ? "default" : "destructive"}
-          className={cn(netProfit < 0 && "border-destructive/40")}
-        />
-      );
-    }
-
-    if (showInventory) {
-      cards.push(
-        <StatCard
-          key="inventory"
-          label="Low stock"
-          value={lowStockItems.length}
-          hint={`of ${inventoryItems.length} items`}
-          icon={Package}
-          tone={lowStockItems.length > 0 ? "warning" : "default"}
-          className={cn(lowStockItems.length > 0 && "border-warning/40")}
-        />
-      );
-    }
-
-    if (cards.length === 0) return null;
-    
-    return (
-      <div className={cn(
-        "grid gap-3 sm:gap-4",
-        cards.length === 1 && "grid-cols-1",
-        cards.length === 2 && "grid-cols-2",
-        cards.length === 3 && "grid-cols-2 lg:grid-cols-3",
-        cards.length >= 4 && "grid-cols-2 lg:grid-cols-4",
-      )}>
-        {cards}
-      </div>
-    );
+    const showCommissions = permissions.isOwner || permissions.canViewDocuments;
+    const comparisonHint = (value: number, previous: number) => {
+      const comparison = getMonthComparison(value, previous);
+      return comparison ? `${comparison} vs ${format(subMonths(now, 1), 'MMM')}` : undefined;
+    };
+    return <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {showRevenue && <>
+        <StatCard label="Income" value={formatCurrency(totalIncome, { cents: false })} hint={comparisonHint(totalIncome, previousMonth.income)} />
+        <StatCard label="Expenses" value={formatCurrency(totalExpenses, { cents: false })} hint={comparisonHint(totalExpenses, previousMonth.expenses)} />
+        <StatCard label="Net profit" value={formatCurrency(netProfit, { cents: false })} hint={comparisonHint(netProfit, previousMonth.profit)} />
+      </>}
+      {showCommissions && <StatCard label="Commissions owed" value={formatCurrency(commissionOwed, { cents: false })} hint={`${owedRows.length} unpaid statements`}>
+        <Button variant="link" size="sm" className="mt-1 h-auto min-h-11 justify-start p-0 text-xs" onClick={() => setOwedOpen(true)}>View owed</Button>
+      </StatCard>}
+    </div>;
   };
+
+  const renderAttentionRows = (expanded = false) => <div className="divide-y divide-border">
+    {getVisibleAttentionRows(attentionRows, expanded).map(row => <Button asChild key={row.id} variant="ghost" className="h-auto min-h-14 w-full justify-start rounded-none px-0 py-3 hover:bg-muted/50">
+      <Link to={row.link} onClick={() => setAttentionOpen(false)}>
+        <span className="min-w-0 flex-1 text-left whitespace-normal"><span className="block text-sm font-medium line-clamp-2">{row.title}</span><span className="block text-xs text-muted-foreground line-clamp-1">{row.detail}</span></span>
+        <ArrowRight className="text-muted-foreground" />
+      </Link>
+    </Button>)}
+    {attentionRows.length === 0 && <p className="py-4 text-sm text-muted-foreground">Nothing needs attention.</p>}
+  </div>;
+
+  const renderNeedsAttention = () => <Card>
+    <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"><CardTitle>Needs attention</CardTitle><Button variant="ghost" size="sm" onClick={() => setAttentionOpen(true)}>View all</Button></CardHeader>
+    <CardContent>{renderAttentionRows()}</CardContent>
+  </Card>;
 
   const renderAllTimeSummary = () => (
     <Card className="glass-card h-full">
@@ -448,7 +412,7 @@ export default function Dashboard() {
       <CardHeader className="pb-3 flex flex-row items-center justify-between">
         <CardTitle className="text-lg flex items-center gap-2">
           <Activity className="h-5 w-5 text-primary" />
-          Top locations
+          Top locations this month
         </CardTitle>
         <Link to="/locations">
           <Button variant="ghost" size="sm" className="gap-1 text-xs">
@@ -467,16 +431,16 @@ export default function Dashboard() {
               key={loc.id} 
               className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border border-border/50 hover:bg-muted/50 transition-colors"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="w-8 h-8 shrink-0 rounded-full bg-muted text-muted-foreground flex items-center justify-center font-bold text-sm">
                   #{index + 1}
                 </div>
-                <div>
-                  <p className="font-medium text-sm">{loc.name}</p>
-                  <p className="text-xs text-muted-foreground truncate max-w-[120px]">{loc.address}</p>
+                <div className="min-w-0">
+                  <p className="font-medium text-sm line-clamp-2">{loc.name}</p>
+                  <p className="text-xs text-muted-foreground truncate max-w-[120px]">{loc.machines.reduce((sum, machine) => sum + machine.count, 0) || loc.machineCount} machines</p>
                 </div>
               </div>
-              <span className="font-bold text-success">{formatCurrency(loc.totalIncome)}</span>
+              <span className="shrink-0 ml-2 font-semibold tabular-nums">{formatCurrency(loc.totalIncome)}</span>
             </div>
           ))
         )}
@@ -572,7 +536,7 @@ export default function Dashboard() {
       <CardHeader className="pb-3 flex flex-row items-center justify-between">
         <CardTitle className="text-lg flex items-center gap-2">
           <DollarSign className="h-5 w-5 text-primary" />
-          Recent Transactions
+          Recent activity
         </CardTitle>
         <Link to="/revenue">
           <Button variant="ghost" size="sm" className="gap-1 text-xs">
@@ -600,7 +564,7 @@ export default function Dashboard() {
                   key={entry.id}
                   className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <div className={cn(
                       "p-2 rounded-lg",
                       entry.type === "income" 
@@ -613,16 +577,16 @@ export default function Dashboard() {
                         <TrendingDown className="h-4 w-4" />
                       )}
                     </div>
-                    <div>
-                      <p className="font-medium text-sm">
+                    <div className="min-w-0">
+                      <p className="font-medium text-sm line-clamp-2">
                         {location?.name || "Unknown Location"}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-muted-foreground line-clamp-1">
                         {entry.notes || entry.category || entry.type}
                       </p>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0 ml-2">
                     <p className={cn(
                       "font-bold",
                       entry.type === "income" ? "text-success" : "text-destructive"
@@ -743,6 +707,7 @@ export default function Dashboard() {
 
   const widgetRenderers: Record<WidgetId, () => JSX.Element> = {
     primaryStats: renderPrimaryStats,
+    needsAttention: renderNeedsAttention,
     weeklyCalendar: renderWeeklyCalendar,
     businessHealth: renderBusinessHealth,
     budgetTracking: renderBudgetTracking,
@@ -756,6 +721,8 @@ export default function Dashboard() {
     recentTransactions: renderRecentTransactions,
     quickActions: renderQuickActions,
   };
+
+  if (shouldOpenToday(isMobile, navigation.state?.showOverview === true)) return <Navigate to="/today" replace />;
 
   if (!isLoaded) {
     return (
@@ -778,13 +745,15 @@ export default function Dashboard() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <PageHeader title="Dashboard" />
+        <PageHeader title="Overview" className="flex-row items-start justify-between" actions={<Button variant="ghost" className="min-h-11 -mr-3" onClick={() => setIsCustomizerOpen(true)}>Customize</Button>} />
+        <p className="text-sm text-muted-foreground">{permissions.isOwner || permissions.canViewRevenue ? `${formatCurrency(totalIncome, { cents: false })} this month · ` : ''}{attentionRows.length} {attentionRows.length === 1 ? 'thing needs' : 'things need'} attention</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {format(now, "EEEE, MMMM d")}
         </p>
       </div>
 
-      <OnboardingChecklist />
+      {/* First-time setup remains available when no locations exist. */}
+      {locations.length === 0 && <OnboardingChecklist />}
 
       {/* Widgets Grid */}
 
@@ -818,7 +787,8 @@ export default function Dashboard() {
       </div>
 
       {/* Customizer FAB + Drawer */}
-      <CustomizerFAB onOpen={() => setIsCustomizerOpen(true)} />
+      <Dialog open={owedOpen} onOpenChange={setOwedOpen}><DialogContent className="max-h-[85dvh] overflow-y-auto"><DialogHeader><DialogTitle>Commissions owed</DialogTitle></DialogHeader><CommissionsOwedList /></DialogContent></Dialog>
+      <Dialog open={attentionOpen} onOpenChange={setAttentionOpen}><DialogContent className="max-h-[85dvh] overflow-y-auto"><DialogHeader><DialogTitle>Needs attention</DialogTitle></DialogHeader>{renderAttentionRows(true)}</DialogContent></Dialog>
       <DashboardCustomizerDrawer
         open={isCustomizerOpen}
         onOpenChange={(open) => {

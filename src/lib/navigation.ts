@@ -1,5 +1,5 @@
 export const pageTitles: Record<string, string> = {
-  "/": "Dashboard",
+  "/": "Overview",
   "/today": "Today",
   "/revenue": "Revenue",
   "/inventory": "Inventory",

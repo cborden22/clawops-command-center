@@ -3,7 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerClose } from "@/components/ui/drawer";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { Pencil, RotateCcw, ChevronUp, ChevronDown, GripVertical } from "lucide-react";
+import { RotateCcw, ChevronUp, ChevronDown, GripVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { WidgetSize } from "@/hooks/useUserPreferences";
 import { triggerHaptic, hapticPatterns } from "@/utils/haptics";
@@ -11,14 +11,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 
-type WidgetId = 'primaryStats' | 'weeklyCalendar' | 'collectionDue' | 'allTimeSummary' | 'topLocations' | 'lowStockAlerts' | 'recentTransactions' | 'quickActions' | 'maintenance' | 'leads' | 'businessHealth' | 'budgetTracking' | 'reminders';
-
-export interface WidgetConfig {
-  id: WidgetId;
-  label: string;
-  visible: boolean;
-  size: WidgetSize;
-}
+import type { WidgetId, WidgetConfig } from '@/lib/overview';
+export type { WidgetConfig } from '@/lib/overview';
 
 const SIZE_OPTIONS: { value: WidgetSize; label: string }[] = [
   { value: 'sm', label: '⅓ width' },
@@ -29,7 +23,7 @@ const SIZE_OPTIONS: { value: WidgetSize; label: string }[] = [
 
 const SIZE_TO_COLS: Record<WidgetSize, number> = { sm: 4, md: 6, lg: 8, full: 12 };
 
-// --- Layout Preview ---
+// --- Layout preview ---
 interface LayoutPreviewProps {
   widgets: WidgetConfig[];
   highlightedWidgetId: WidgetId | null;
@@ -60,7 +54,7 @@ function LayoutPreview({ widgets, highlightedWidgetId, onHighlight }: LayoutPrev
 
   return (
     <div className="px-4 pb-3">
-      <p className="text-xs font-medium text-muted-foreground mb-2">Layout Preview</p>
+      <p className="text-xs font-medium text-muted-foreground mb-2">Layout preview</p>
       <div className="space-y-1">
         {rows.map((row, ri) => (
           <div key={ri} className="flex gap-1">
@@ -87,37 +81,6 @@ function LayoutPreview({ widgets, highlightedWidgetId, onHighlight }: LayoutPrev
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-
-// --- FAB to open customizer ---
-interface CustomizerFABProps {
-  onOpen: () => void;
-}
-
-export function CustomizerFAB({ onOpen }: CustomizerFABProps) {
-  const isMobile = useIsMobile();
-
-  return (
-    <div className={cn(
-      "fixed z-50",
-      isMobile ? "bottom-24 right-4" : "bottom-6 right-6"
-    )}>
-      <Button
-        size="icon"
-        className={cn(
-          "rounded-full shadow-xl bg-primary hover:bg-primary/90 text-primary-foreground",
-          isMobile ? "h-14 w-14" : "h-12 w-12"
-        )}
-        onClick={() => {
-          triggerHaptic(hapticPatterns.medium);
-          onOpen();
-        }}
-        title="Customize dashboard"
-      >
-        <Pencil className={cn(isMobile ? "h-6 w-6" : "h-5 w-5")} />
-      </Button>
     </div>
   );
 }
@@ -284,7 +247,7 @@ export function DashboardCustomizerDrawer({
           }}
         >
           <RotateCcw className="h-4 w-4" />
-          Reset to Default
+          Reset to default
         </Button>
       </div>
     </div>
@@ -295,7 +258,7 @@ export function DashboardCustomizerDrawer({
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent className="max-h-[85vh]">
           <DrawerHeader>
-            <DrawerTitle>Customize Dashboard</DrawerTitle>
+            <DrawerTitle>Customize Overview</DrawerTitle>
             <DrawerDescription>Toggle, resize, and reorder your widgets.</DrawerDescription>
           </DrawerHeader>
           {content}
@@ -308,7 +271,7 @@ export function DashboardCustomizerDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-[380px] p-0 flex flex-col">
         <SheetHeader className="p-6 pb-2">
-          <SheetTitle>Customize Dashboard</SheetTitle>
+          <SheetTitle>Customize Overview</SheetTitle>
           <SheetDescription>Toggle, resize, and reorder your widgets.</SheetDescription>
         </SheetHeader>
         {content}
