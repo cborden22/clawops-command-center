@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/shared/PageSkeleton";
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -426,7 +427,7 @@ export function CommissionSummaryGenerator() {
   const isFormValid = !!locationData.name && !!locationData.startDate && !!locationData.endDate
 
   if (!isLoaded) {
-    return <div className="flex items-center justify-center py-12">Loading...</div>
+    return <ListSkeleton rows={6} />
   }
 
   return (

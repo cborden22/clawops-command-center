@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/shared/PageSkeleton";
 import { useState } from "react";
 import { format } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -217,7 +218,7 @@ export function MachinesManager() {
   };
 
   if (!isLoaded) {
-    return <div className="flex items-center justify-center py-12">Loading...</div>;
+    return <ListSkeleton rows={6} />;
   }
 
   return (

@@ -173,7 +173,7 @@ export function RouteManager({
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => onRunRoute(route)}>
                         <Play className="h-4 w-4 mr-2" />
-                        Run route
+                        Start route
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => handleEdit(route)}>
                         <Pencil className="h-4 w-4 mr-2" />
@@ -195,6 +195,9 @@ export function RouteManager({
                     <MapPin className="h-3.5 w-3.5" />
                     <span>{route.stops.length} stops</span>
                   </div>
+                  {route.nextScheduledDate && (
+                    <span className="text-muted-foreground text-xs tabular-nums">Next {format(new Date(route.nextScheduledDate), "MMM d")}</span>
+                  )}
                   <Badge variant="secondary" className="text-xs">
                     {route.totalMiles.toFixed(1)} mi
                   </Badge>
@@ -214,11 +217,6 @@ export function RouteManager({
                        route.scheduleFrequencyDays === 30 ? "Monthly" : 
                        `Every ${route.scheduleFrequencyDays} days`} on {DAY_NAMES[route.scheduleDayOfWeek]}
                     </span>
-                    {route.nextScheduledDate && (
-                      <Badge variant="outline" className="text-[10px]">
-                        Next: {format(new Date(route.nextScheduledDate), "MMM d")}
-                      </Badge>
-                    )}
                   </div>
                 )}
 
@@ -226,13 +224,12 @@ export function RouteManager({
 
                 <Button
                   variant="default"
-                  size="sm"
-                  className="w-full mt-3 gap-2"
+                  className="w-full mt-3 gap-2 h-11"
                   onClick={() => onRunRoute(route)}
                   disabled={hasActiveRun}
                 >
-                  <Play className="h-3.5 w-3.5" />
-                  Run route
+                  <Play className="h-4 w-4" />
+                  Start route
                 </Button>
               </CardContent>
             </Card>
@@ -252,7 +249,7 @@ export function RouteManager({
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Route?</AlertDialogTitle>
+            <AlertDialogTitle>Delete route?</AlertDialogTitle>
             <AlertDialogDescription>
               This will permanently delete "{routeToDelete?.name}". This action cannot be undone.
             </AlertDialogDescription>

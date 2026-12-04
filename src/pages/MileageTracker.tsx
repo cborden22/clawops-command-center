@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { useState, useCallback, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -572,7 +573,15 @@ const MileageTracker = () => {
   };
 
   if (!locationsLoaded || !mileageLoaded || !routesLoaded || !vehiclesLoaded) {
-    return <div className="flex items-center justify-center py-12">Loading...</div>;
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Routes" />
+        <Skeleton className="h-11 w-full max-w-md rounded-lg" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-44 rounded-xl" />)}
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -580,24 +589,18 @@ const MileageTracker = () => {
         <PageHeader title="Routes" />
 
         <div className="space-y-6 animate-fade-in">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
-            <StatCard label="Total miles" value={`${totalMiles.toFixed(1)} mi`} icon={Route} />
-            <StatCard label="Tax deduction" value={`~${formatCurrency(taxDeduction, { cents: false })}`} icon={DollarSign} />
-            <StatCard label="Trips" value={tripCount} icon={Car} />
-          </div>
-
           {/* Main Tabs */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
             <TabsList className="grid w-full max-w-md grid-cols-3">
-              <TabsTrigger value="log" className="gap-2">
-                <Plus className="h-4 w-4" />
-                Mileage
-              </TabsTrigger>
               <TabsTrigger value="routes" className="gap-2">
                 <Route className="h-4 w-4" />
                 Routes
               </TabsTrigger>
-              <TabsTrigger value="history" className="gap-2">
+              <TabsTrigger value="log" className="gap-2">
+                <Plus className="h-4 w-4" />
+                Mileage
+              </TabsTrigger>
+                            <TabsTrigger value="history" className="gap-2">
                 <TrendingUp className="h-4 w-4" />
                 History
               </TabsTrigger>
@@ -605,6 +608,11 @@ const MileageTracker = () => {
 
             {/* Log Trip Tab */}
             <TabsContent value="log" className="space-y-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+                <StatCard label="Total miles" value={`${totalMiles.toFixed(1)} mi`} icon={Route} />
+                <StatCard label="Tax deduction" value={`~${formatCurrency(taxDeduction, { cents: false })}`} icon={DollarSign} />
+                <StatCard label="Trips" value={tripCount} icon={Car} />
+              </div>
               {/* Active Trip Card - shown if there's an in-progress trip */}
               {activeTrip && (
                 <ActiveTripCard

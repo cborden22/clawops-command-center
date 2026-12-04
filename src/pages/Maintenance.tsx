@@ -1,3 +1,6 @@
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { sortByPriorityThenAge } from "@/lib/maintenanceSort";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,10 +51,10 @@ import { useSyncedTab } from "@/hooks/useSyncedTab";
 import { StatCard } from "@/components/shared/StatCard";
 
 const ISSUE_TYPE_LABELS: Record<string, string> = {
-  not_working: "Not Working",
-  stuck_prize: "Stuck Prize",
-  coin_jam: "Coin Jam",
-  display_issue: "Display Issue",
+  not_working: "Not working",
+  stuck_prize: "Stuck prize",
+  coin_jam: "Coin jam",
+  display_issue: "Display issue",
   other: "Other",
 };
 
@@ -63,7 +66,7 @@ const SEVERITY_CONFIG: Record<string, { label: string; className: string }> = {
 
 const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; className: string }> = {
   open: { label: "Open", icon: AlertTriangle, className: "text-warning" },
-  in_progress: { label: "In Progress", icon: Wrench, className: "text-info" },
+  in_progress: { label: "In progress", icon: Wrench, className: "text-info" },
   resolved: { label: "Resolved", icon: CheckCircle2, className: "text-success" },
 };
 
@@ -187,7 +190,7 @@ function ReportCard({ report, onStatusChange, onResolutionNotesChange, onDelete 
                 onClick={handleSaveNotes}
                 disabled={isSaving || resolutionNotes === (report.resolution_notes || "")}
               >
-                {isSaving ? "Saving..." : "Save Notes"}
+                {isSaving ? "Saving..." : "Save notes"}
               </Button>
             </div>
           )}
@@ -195,19 +198,30 @@ function ReportCard({ report, onStatusChange, onResolutionNotesChange, onDelete 
 
         {/* Actions */}
         <div className="flex items-center justify-between pt-2 border-t border-border/50">
-          <Select
-            value={report.status}
-            onValueChange={(value) => onStatusChange(report, value)}
-          >
-            <SelectTrigger className="w-[140px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-background">
-              <SelectItem value="open">Open</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="resolved">Resolved</SelectItem>
-            </SelectContent>
-          </Select>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={`Status: ${STATUS_CONFIG[report.status]?.label}. Change status`}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3 min-h-[36px] text-[13px] font-medium",
+                  report.status === "open" && "border-warning/30 bg-warning/10 text-warning",
+                  report.status === "in_progress" && "border-info/30 bg-info/10 text-info",
+                  report.status === "resolved" && "border-success/30 bg-success/10 text-success",
+                )}
+              >
+                {STATUS_CONFIG[report.status]?.label}
+                <ChevronDown className="h-3.5 w-3.5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {(["open", "in_progress", "resolved"] as const).map((st) => (
+                <DropdownMenuItem key={st} onClick={() => st !== report.status && onStatusChange(report, st)}>
+                  {STATUS_CONFIG[st].label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -298,12 +312,12 @@ export default function Maintenance() {
     const success = await deleteReport(report.id);
     if (success) {
       toast({
-        title: "Report Deleted",
+        title: "Report deleted",
         description: "The maintenance report has been removed.",
       });
     } else {
       toast({
-        title: "Delete Failed",
+        title: "Delete failed",
         description: "Could not delete the report.",
         variant: "destructive",
       });
@@ -312,8 +326,13 @@ export default function Maintenance() {
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Loading maintenance reports...</div>
+      <div className="space-y-6">
+        <PageHeader title="Maintenance" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-[76px] rounded-xl" />)}
+        </div>
+        <Skeleton className="h-10 w-full rounded-lg" />
+        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-40 rounded-xl" />)}
       </div>
     );
   }
@@ -325,10 +344,10 @@ export default function Maintenance() {
         <Card className="glass-card border-destructive/30">
           <CardContent className="py-12 text-center">
             <AlertTriangle className="h-12 w-12 mx-auto mb-3 text-destructive" />
-            <p className="font-medium text-destructive">Failed to Load Reports</p>
+            <p className="font-medium text-destructive">Couldn't load reports</p>
             <p className="text-sm text-muted-foreground mb-4">{error}</p>
             <Button onClick={refetch} variant="outline">
-              Try Again
+              Try again
             </Button>
           </CardContent>
         </Card>
@@ -344,6 +363,7 @@ export default function Maintenance() {
     <div className="space-y-6 pb-24 md:pb-6">
       <PageHeader
         title="Maintenance"
+        className="flex-row items-center justify-between"
         actions={
           <Button onClick={() => setShowAddDialog(true)} className="gap-2">
             <Plus className="h-4 w-4" />
@@ -377,7 +397,7 @@ export default function Maintenance() {
             )}
           </TabsTrigger>
           <TabsTrigger value="in_progress" className="flex items-center gap-2">
-            In Progress
+            In progress
             {totalInProgress > 0 && (
               <Badge variant="secondary" className="h-5 px-1.5 text-xs">
                 {totalInProgress}
@@ -399,12 +419,12 @@ export default function Maintenance() {
             <Card className="glass-card">
               <CardContent className="py-12 text-center">
                 <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-success/50" />
-                <p className="font-medium text-success">All Clear!</p>
+                <p className="font-medium text-success">All clear</p>
                 <p className="text-sm text-muted-foreground">No open issues to address</p>
               </CardContent>
             </Card>
           ) : (
-            openReports.map((report) => (
+            sortByPriorityThenAge(openReports).map((report) => (
               <ReportCard
                 key={report.id}
                 report={report}
@@ -428,7 +448,7 @@ export default function Maintenance() {
               </CardContent>
             </Card>
           ) : (
-            inProgressReports.map((report) => (
+            sortByPriorityThenAge(inProgressReports).map((report) => (
               <ReportCard
                 key={report.id}
                 report={report}
@@ -452,7 +472,7 @@ export default function Maintenance() {
               </CardContent>
             </Card>
           ) : (
-            resolvedReports.map((report) => (
+            sortByPriorityThenAge(resolvedReports).map((report) => (
               <ReportCard
                 key={report.id}
                 report={report}

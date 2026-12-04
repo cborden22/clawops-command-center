@@ -8,8 +8,10 @@ import { useRoutes } from "@/hooks/useRoutesDB";
 import { exportBulkLocationsCSV } from "@/utils/locationExport";
 import { toast } from "@/hooks/use-toast";
 
-export function BulkLocationExportDialog() {
-  const [open, setOpen] = useState(false);
+export function BulkLocationExportDialog({ open: controlledOpen, onOpenChange, hideTrigger }: { open?: boolean; onOpenChange?: (open: boolean) => void; hideTrigger?: boolean } = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = (o: boolean) => { setInternalOpen(o); onOpenChange?.(o); };
   const [scope, setScope] = useState("all");
   const { locations } = useLocations();
   const { routes } = useRoutes();
@@ -41,9 +43,11 @@ export function BulkLocationExportDialog() {
 
   return (
     <>
-      <Button variant="outline" size="sm" className="gap-2" onClick={() => setOpen(true)}>
-        <Download className="h-4 w-4" /> Bulk export
-      </Button>
+      {!hideTrigger && (
+        <Button variant="outline" size="sm" className="gap-2" onClick={() => setOpen(true)}>
+          <Download className="h-4 w-4" /> Bulk export
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

@@ -21,7 +21,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { BulkTab } from "@/components/bulk/BulkTab";
-import { Candy } from "lucide-react";
+import { Candy, Navigation, MoreHorizontal } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -76,13 +77,18 @@ interface LocationDetailDialogProps {
   location: Location | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onEdit?: (location: Location) => void;
+  onDelete?: (location: Location) => void;
 }
 
 export function LocationDetailDialog({
   location,
   open,
   onOpenChange,
+  onEdit,
+  onDelete,
 }: LocationDetailDialogProps) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const { toast } = useToast();
   const { deleteCommissionSummary, toggleCommissionPaid } = useLocations();
   const [deletingCommissionId, setDeletingCommissionId] = useState<string | null>(null);
@@ -573,25 +579,25 @@ export function LocationDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <MapPin className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <span>{location.name}</span>
-              <Badge
-                variant={location.isActive ? "default" : "secondary"}
-                className="ml-3"
-              >
-                {location.isActive ? "Active" : "Inactive"}
-              </Badge>
-            </div>
+      <DialogContent className="flex flex-col gap-3 h-[100dvh] max-h-[100dvh] w-full max-w-full rounded-none p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:h-auto sm:max-h-[85vh] sm:max-w-2xl sm:rounded-xl sm:p-6">
+        <DialogHeader className="text-left space-y-1 pr-8">
+          <DialogTitle className="text-[22px] leading-7 font-semibold flex items-center gap-2 flex-wrap">
+            <span className="min-w-0 break-words">{location.name}</span>
+            {!location.isActive && <Badge variant="secondary">Inactive</Badge>}
+          </DialogTitle>
+          {location.address && <p className="text-[13px] text-muted-foreground">{location.address}</p>}
+          <div className="flex items-center gap-2 pt-2">
+            {location.address && (
+              <Button asChild size="sm" className="h-10 gap-1.5">
+                <a href={`https://maps.google.com/?daddr=${encodeURIComponent(location.address)}`} target="_blank" rel="noopener noreferrer">
+                  <Navigation className="h-4 w-4" />Navigate
+                </a>
+              </Button>
+            )}
             <Button
               variant="outline"
               size="sm"
-              className="ml-auto mr-6 gap-1.5"
+              className="h-10 gap-1.5"
               onClick={() => {
                 exportLocationCSV(location, locationCollections);
                 toast({ title: "Export ready", description: `${location.name} data downloaded.` });
@@ -600,8 +606,33 @@ export function LocationDetailDialog({
               <Download className="h-4 w-4" />
               Export
             </Button>
-          </DialogTitle>
+            {(onEdit || onDelete) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon" className="h-10 w-10" aria-label="More actions">
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="z-[110]">
+                  {onEdit && <DropdownMenuItem onClick={() => onEdit(location)}>Edit location</DropdownMenuItem>}
+                  {onDelete && <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setConfirmDelete(true)}>Delete location</DropdownMenuItem>}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
         </DialogHeader>
+        <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+          <AlertDialogContent className="z-[120]">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete {location.name}?</AlertDialogTitle>
+              <AlertDialogDescription>Its machines and history are removed. You'll have a few seconds to undo.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { setConfirmDelete(false); onDelete?.(location); }}>Delete</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
           <TabsList className={`grid w-full ${

@@ -1,5 +1,11 @@
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useRevenueEntries } from "@/hooks/useRevenueEntriesDB";
+import { getOwedCommissionRows } from "@/components/commissions/commissionOwed";
+import { MoreHorizontal, ChevronRight } from "lucide-react";
 import { fetchLowBulkLocationIds } from "@/hooks/useBulkRacks";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +48,7 @@ import { deleteWithUndo } from "@/lib/undoToast";
 import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { SkeletonGrid, SkeletonList } from "@/components/shared/SkeletonGrid";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import { useLocations, Location, MachineType } from "@/hooks/useLocationsDB";
 import { StatCard } from "@/components/shared/StatCard";
 import { useAppSettings } from "@/contexts/AppSettingsContext";
@@ -60,7 +66,7 @@ import { PaginationControls } from "@/components/shared/PaginationControls";
 import { HelpTooltip } from "@/components/shared/HelpTooltip";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { format } from "date-fns";
+import { format, startOfMonth } from "date-fns";
 import { useSearchParams } from "react-router-dom";
 
 const RESTOCK_FREQUENCY_OPTIONS = [
@@ -115,6 +121,9 @@ export function LocationTrackerComponent() {
   const [editingLocation, setEditingLocation] = useState<Location | null>(null);
   const [formData, setFormData] = useState({ ...emptyFormData, commissionRate: appSettings.defaultCommissionRate });
   const [viewLocation, setViewLocation] = useState<Location | null>(null);
+  const [confirmDeleteLocation, setConfirmDeleteLocation] = useState<Location | null>(null);
+  const isMobile = useIsMobile();
+  const { entries: revenueEntries } = useRevenueEntries();
   const [locationsListSize, setLocationsListSize] = useListSize("locations-list-size", 20);
   const [locationsPage, setLocationsPage] = useState(1);
 
@@ -298,6 +307,19 @@ export function LocationTrackerComponent() {
   };
 
   const totalMachines = locations.reduce((sum, loc) => sum + loc.machineCount, 0);
+  const owedByLocation = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of getOwedCommissionRows(locations)) m.set(r.locationId, (m.get(r.locationId) || 0) + r.summary.commissionAmount);
+    return m;
+  }, [locations]);
+  const incomeThisMonth = useMemo(() => {
+    const m = new Map<string, number>();
+    const start = startOfMonth(new Date());
+    for (const e of revenueEntries) {
+      if (e.type === "income" && e.locationId && e.date >= start) m.set(e.locationId, (m.get(e.locationId) || 0) + e.amount);
+    }
+    return m;
+  }, [revenueEntries]);
 
   if (!isLoaded) {
     return (
@@ -310,11 +332,9 @@ export function LocationTrackerComponent() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        <StatCard label="Total locations" value={locations.length} icon={Building2} />
-        <StatCard label="Active locations" value={activeLocations.length} icon={MapPin} />
-        <StatCard label="Total machines" value={totalMachines} icon={Gamepad2} />
-      </div>
+      <p className="text-[13px] text-muted-foreground tabular-nums -mt-2">
+        {locations.length} location{locations.length === 1 ? "" : "s"} · {totalMachines} machine{totalMachines === 1 ? "" : "s"}
+      </p>
 
       {/* Locations Table Card */}
       <Card className="glass-card overflow-hidden">
@@ -322,7 +342,7 @@ export function LocationTrackerComponent() {
           <CardTitle>All locations</CardTitle>
           <Dialog open={showAddDialog} onOpenChange={(open) => !open && handleDialogClose()}>
             <DialogTrigger asChild>
-              <Button className="premium-button" onClick={() => setShowAddDialog(true)}>
+              <Button variant="outline" size="sm" className="hidden" aria-hidden="true" tabIndex={-1} onClick={() => setShowAddDialog(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add location
               </Button>
@@ -811,7 +831,8 @@ export function LocationTrackerComponent() {
             <EmptyState
               icon={MapPin}
               title="No locations yet"
-              description={'Click "Add location" to get started.'}
+              description="Add your first location to start tracking machines and collections."
+              action={<Button size="sm" onClick={() => setShowAddDialog(true)}><Plus className="h-4 w-4 mr-1.5" />Add location</Button>}
             />
           ) : filteredLocations.length === 0 ? (
             <EmptyState
@@ -823,6 +844,45 @@ export function LocationTrackerComponent() {
             />
           ) : (
             <>
+            {isMobile ? (
+              <div className="-mx-6 divide-y divide-border border-y">
+                {(() => {
+                    if (locationsListSize === "all") return filteredLocations;
+                    const start = (locationsPage - 1) * locationsListSize;
+                    return filteredLocations.slice(start, start + locationsListSize);
+                  })().map((location) => {
+                  const owed = owedByLocation.get(location.id) || 0;
+                  const income = incomeThisMonth.get(location.id) || 0;
+                  return (
+                    <button
+                      key={location.id}
+                      type="button"
+                      onClick={() => setViewLocation(location)}
+                      className="w-full flex items-center gap-3 px-4 py-3 min-h-[64px] text-left active:bg-muted/60"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[15px] font-medium truncate">{location.name}</p>
+                        {location.address && <p className="text-[13px] text-muted-foreground truncate">{location.address}</p>}
+                        <p className="text-[12px] text-muted-foreground tabular-nums">
+                          {location.machineCount} machine{location.machineCount === 1 ? "" : "s"}
+                          {location.commissionRate > 0 ? ` · ${location.commissionRate}%` : ""}
+                          {!location.isActive ? " · Inactive" : ""}
+                        </p>
+                      </div>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <span className="text-[15px] font-semibold tabular-nums">{formatCurrency(income, { cents: false })}</span>
+                        {owed > 0 && (
+                          <Badge variant="outline" className="border-warning/40 text-warning text-[11px] px-1.5 py-0 tabular-nums">
+                            Owed {formatCurrency(owed)}
+                          </Badge>
+                        )}
+                      </div>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground/60 shrink-0" />
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
             <div className="rounded-xl border overflow-hidden">
               <Table>
                 <TableHeader>
@@ -843,7 +903,7 @@ export function LocationTrackerComponent() {
                     const start = (locationsPage - 1) * locationsListSize;
                     return filteredLocations.slice(start, start + locationsListSize);
                   })().map((location) => (
-                    <TableRow key={location.id} className="group transition-colors">
+                    <TableRow key={location.id} className="group transition-colors cursor-pointer" onClick={() => setViewLocation(location)}>
                       <TableCell>
                         <div>
                           <p className="font-medium">{location.name}</p>
@@ -898,38 +958,26 @@ export function LocationTrackerComponent() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex flex-col sm:flex-row items-center justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                            onClick={() => setViewLocation(location)}
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                            onClick={() => handleEdit(location)}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                            onClick={() => handleDelete(location)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-9 w-9" aria-label={`Actions for ${location.name}`} onClick={(e) => e.stopPropagation()}>
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                            <DropdownMenuItem onClick={() => setViewLocation(location)}><Eye className="h-4 w-4 mr-2" />Open</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleEdit(location)}><Edit className="h-4 w-4 mr-2" />Edit</DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setConfirmDeleteLocation(location)}><Trash2 className="h-4 w-4 mr-2" />Delete</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             </div>
+            )}
               {locationsListSize !== "all" && filteredLocations.length > (locationsListSize as number) && (
                 <PaginationControls
                   currentPage={locationsPage}
@@ -950,7 +998,25 @@ export function LocationTrackerComponent() {
         location={viewLocation}
         open={!!viewLocation}
         onOpenChange={(open) => !open && setViewLocation(null)}
+        onEdit={(loc) => { setViewLocation(null); handleEdit(loc); }}
+        onDelete={(loc) => { setViewLocation(null); handleDelete(loc); }}
       />
+
+      <AlertDialog open={!!confirmDeleteLocation} onOpenChange={(o) => !o && setConfirmDeleteLocation(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {confirmDeleteLocation?.name}?</AlertDialogTitle>
+            <AlertDialogDescription>Its machines and history are removed. You'll have a few seconds to undo.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => { const loc = confirmDeleteLocation; setConfirmDeleteLocation(null); if (loc) handleDelete(loc); }}
+            >Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

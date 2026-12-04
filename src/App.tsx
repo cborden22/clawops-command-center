@@ -1,3 +1,4 @@
+import { AppLoadingScreen } from "@/components/shared/PageSkeleton";
 import * as React from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -57,9 +58,7 @@ function ProtectedRoute({ children, allowDuringTrial }: { children: React.ReactN
 
   if (isLoading || subLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
-      </div>
+      <AppLoadingScreen />
     );
   }
 
@@ -79,9 +78,7 @@ function AuthRoute({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
-      </div>
+      <AppLoadingScreen />
     );
   }
 

@@ -470,7 +470,7 @@ export default function Dashboard() {
       <CardContent className="space-y-3">
         {lowStockItems.length === 0 ? (
           <div className="text-center py-6 text-success text-sm font-medium">
-            ✓ All inventory items are well-stocked
+            All inventory items are well stocked
           </div>
         ) : (
           lowStockItems.slice(0, 4).map(item => {

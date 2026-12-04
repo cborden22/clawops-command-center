@@ -26,7 +26,7 @@ export function LeadCard({ lead, onClick, isDragging }: LeadCardProps) {
     const date = new Date(lead.next_follow_up);
     
     if (isPast(date) && !isToday(date)) {
-      return { label: 'Overdue', className: 'text-destructive' };
+      return { label: `Overdue · ${format(date, 'MMM d')}`, className: 'text-destructive font-medium' };
     }
     if (isToday(date)) {
       return { label: 'Today', className: 'text-warning' };
@@ -80,7 +80,7 @@ export function LeadCard({ lead, onClick, isDragging }: LeadCardProps) {
         <div className="flex items-center justify-between pt-1 border-t border-border/30">
           {lead.estimated_machines && (
             <span className="text-xs text-muted-foreground">
-              {lead.estimated_machines} machine{lead.estimated_machines !== 1 ? 's' : ''}
+              Est. {lead.estimated_machines} machine{lead.estimated_machines !== 1 ? 's' : ''}
             </span>
           )}
           {!lead.estimated_machines && <span />}
@@ -88,7 +88,7 @@ export function LeadCard({ lead, onClick, isDragging }: LeadCardProps) {
           {followUpStatus && (
             <div className={cn('flex items-center gap-1 text-xs', followUpStatus.className)}>
               <Calendar className="h-3 w-3" />
-              <span>{followUpStatus.label}</span>
+              <span>{followUpStatus.label.startsWith('Overdue') ? followUpStatus.label : `Follow up ${followUpStatus.label.toLowerCase().replace(/^([a-z]{3}) /, (m) => m.charAt(0).toUpperCase() + m.slice(1))}`}</span>
             </div>
           )}
         </div>

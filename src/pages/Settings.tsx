@@ -1,3 +1,4 @@
+import type React from "react";
 import { useState, useEffect, useRef } from "react";
 import { useReminderPreferences } from "@/hooks/useReminderPreferences";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PrivacyDataSection } from "@/components/settings/PrivacyDataSection";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -29,8 +29,17 @@ import {
   MessageSquare,
   QrCode,
   Upload,
-  Trash2
+  Trash2,
+  ChevronRight,
+  ChevronLeft,
+  CreditCard,
+  Car,
+  Warehouse,
+  Gamepad2,
+  Plug,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { VehicleManager } from "@/components/settings/VehicleManager";
 import { MachineTypeManager } from "@/components/settings/MachineTypeManager";
@@ -46,7 +55,9 @@ import { useSyncedTab } from "@/hooks/useSyncedTab";
 
 
 export default function Settings() {
-  const [activeTab, setActiveTab] = useSyncedTab("app", ["app", "profile", "security"]);
+  const [activeTab, setActiveTab] = useSyncedTab("home", ["home", "account", "business", "preferences", "vehicles", "machine-types", "integrations", "subscription", "privacy", "app", "profile", "security"]);
+  const navigate = useNavigate();
+  const activeSection = activeTab === "profile" || activeTab === "security" ? "account" : activeTab === "app" ? "preferences" : activeTab;
   const { user } = useAuth();
   const { settings: appSettings, updateSetting, isLoaded } = useAppSettings();
   
@@ -331,7 +342,7 @@ export default function Settings() {
     }
 
     toast({
-      title: "Account Deletion",
+      title: "Account deletion",
       description: "Please contact support to delete your account.",
     });
   };
@@ -340,29 +351,184 @@ export default function Settings() {
     <div className="space-y-6 animate-fade-in">
       <PageHeader title="Settings" />
 
-      <SubscriptionManager />
+      {(() => {
+        const sections: Record<string, { title: string; content: React.ReactNode }> = {
+          account: { title: "Account", content: <>
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="h-5 w-5 text-primary" />
+                Profile Information
+              </CardTitle>
+              <CardDescription>
+                Update your personal information
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={user?.email || ""}
+                  disabled
+                  className="bg-muted/50"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Email cannot be changed
+                </p>
+              </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col lg:flex-row gap-6">
-        <TabsList className="flex w-full flex-row items-stretch lg:w-56 lg:flex-col lg:items-stretch lg:h-fit lg:sticky lg:top-20 gap-1.5 p-0 lg:p-2 bg-transparent lg:bg-muted/40 rounded-lg">
-          <TabsTrigger value="app" className="flex-1 lg:flex-none gap-2 justify-center lg:justify-start lg:px-4">
-            <SettingsIcon className="h-4 w-4 shrink-0" />
-            <span>App</span>
-          </TabsTrigger>
-          <TabsTrigger value="profile" className="flex-1 lg:flex-none gap-2 justify-center lg:justify-start lg:px-4">
-            <User className="h-4 w-4 shrink-0" />
-            <span>Profile</span>
-          </TabsTrigger>
-          <TabsTrigger value="security" className="flex-1 lg:flex-none gap-2 justify-center lg:justify-start lg:px-4">
-            <Shield className="h-4 w-4 shrink-0" />
-            <span>Security</span>
-          </TabsTrigger>
-        </TabsList>
+              <div className="space-y-2">
+                <Label htmlFor="fullName">Full Name</Label>
+                <Input
+                  id="fullName"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Enter your full name"
+                  maxLength={100}
+                />
+              </div>
 
-        <div className="flex-1 min-w-0 space-y-6">
+              <Button 
+                onClick={handleSaveProfile} 
+                disabled={isUpdatingProfile}
+                className="gap-2"
+              >
+                <Save className="h-4 w-4" />
+                {isUpdatingProfile ? "Saving..." : "Save Changes"}
+              </Button>
+            </CardContent>
+          </Card>
 
-        {/* App Settings Tab */}
-        <TabsContent value="app" className="space-y-6">
-          {/* Business information */}
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Key className="h-5 w-5 text-primary" />
+                Password
+              </CardTitle>
+              <CardDescription>
+                Update your password using email verification
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Step 1: New Password Fields */}
+              <div className="space-y-2">
+                <Label htmlFor="newPassword">New Password</Label>
+                <div className="relative">
+                  <Input
+                    id="newPassword"
+                    type={showNewPassword ? "text" : "password"}
+                    placeholder="Enter new password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="pr-10"
+                    disabled={otpSent}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label={showNewPassword ? "Hide password" : "Show password"}
+                  >
+                    {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                <div className="relative">
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Confirm new password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="pr-10"
+                    disabled={otpSent}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Step 2: Request Code Button */}
+              {!otpSent && (
+                <Button 
+                  className="gap-2 w-full" 
+                  onClick={handleRequestOtp}
+                  disabled={isSendingOtp || !newPassword || !confirmPassword}
+                >
+                  <Key className="h-4 w-4" />
+                  {isSendingOtp ? "Sending Code..." : "Request Verification Code"}
+                </Button>
+              )}
+
+              {/* Step 3: OTP Input (shown after code is sent) */}
+              {otpSent && (
+                <>
+                  <Separator />
+                  <div className="space-y-2">
+                    <Label htmlFor="otpCode">Verification Code</Label>
+                    <Input
+                      id="otpCode"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={8}
+                      placeholder="Enter 8-digit code from email"
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                      className="text-center text-lg tracking-widest"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Check your email ({user?.email}) for the code
+                    </p>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => {
+                        setOtpSent(false);
+                        setOtpCode("");
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      className="flex-1 gap-2" 
+                      onClick={handleUpdatePassword}
+                      disabled={isUpdatingPassword || otpCode.length < 8}
+                    >
+                      <Shield className="h-4 w-4" />
+                      {isUpdatingPassword ? "Updating..." : "Update password"}
+                    </Button>
+                  </div>
+
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="w-full text-muted-foreground"
+                    onClick={handleRequestOtp}
+                    disabled={isSendingOtp}
+                  >
+                    {isSendingOtp ? "Sending..." : "Resend code"}
+                  </Button>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+</> },
+          business: { title: "Business", content: <>          {/* Business information */}
           <Card className="glass-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -489,7 +655,8 @@ export default function Settings() {
 
 
 
-          {/* Defaults, Display & Notifications - Consolidated */}
+</> },
+          preferences: { title: "Preferences", content: <>          {/* Defaults, Display & Notifications - Consolidated */}
           <Card className="glass-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -745,12 +912,6 @@ export default function Settings() {
             </CardContent>
           </Card>
 
-          {/* Machine Types */}
-          <MachineTypeManager />
-
-          {/* Vehicles */}
-          <VehicleManager />
-
           {/* Budget Management */}
           <BudgetManager />
 
@@ -759,203 +920,102 @@ export default function Settings() {
             <div className="flex items-center gap-3">
               <MessageSquare className="h-5 w-5 text-primary" />
               <div>
-                <p className="text-sm font-medium">Feedback & Support</p>
+                <p className="text-sm font-medium">Feedback and support</p>
                 <p className="text-xs text-muted-foreground">Report bugs, request features, or share feedback</p>
               </div>
             </div>
             <Button variant="outline" size="sm" className="gap-2" onClick={() => setFeedbackOpen(true)}>
-              <MessageSquare className="h-4 w-4" /> Report an Issue
+              <MessageSquare className="h-4 w-4" /> Report an issue
             </Button>
           </div>
 
-          <NayaxSyncCard />
-
-          <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
-        </TabsContent>
-
-        {/* Profile Tab */}
-        <TabsContent value="profile" className="space-y-6">
-          <Card className="glass-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5 text-primary" />
-                Profile Information
-              </CardTitle>
-              <CardDescription>
-                Update your personal information
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={user?.email || ""}
-                  disabled
-                  className="bg-muted/50"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Email cannot be changed
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  id="fullName"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Enter your full name"
-                  maxLength={100}
-                />
-              </div>
-
-              <Button 
-                onClick={handleSaveProfile} 
-                disabled={isUpdatingProfile}
-                className="gap-2"
-              >
-                <Save className="h-4 w-4" />
-                {isUpdatingProfile ? "Saving..." : "Save Changes"}
-              </Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-
-        {/* Security Tab */}
-        <TabsContent value="security" className="space-y-6">
-          <Card className="glass-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Key className="h-5 w-5 text-primary" />
-                Password
-              </CardTitle>
-              <CardDescription>
-                Update your password using email verification
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Step 1: New Password Fields */}
-              <div className="space-y-2">
-                <Label htmlFor="newPassword">New Password</Label>
-                <div className="relative">
-                  <Input
-                    id="newPassword"
-                    type={showNewPassword ? "text" : "password"}
-                    placeholder="Enter new password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="pr-10"
-                    disabled={otpSent}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                    aria-label={showNewPassword ? "Hide password" : "Show password"}
-                  >
-                    {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+</> },
+          vehicles: { title: "Vehicles", content: <VehicleManager /> },
+          "machine-types": { title: "Machine types", content: <MachineTypeManager /> },
+          integrations: { title: "Integrations", content: <NayaxSyncCard /> },
+          subscription: { title: "Subscription", content: <SubscriptionManager /> },
+          privacy: { title: "Privacy", content: <PrivacyDataSection /> },
+        };
+        const groups: { label: string; rows: { key: string; label: string; icon: React.ElementType; hint?: string; to?: string }[] }[] = [
+          { label: "Account", rows: [
+            { key: "account", label: "Account", icon: User, hint: "Profile and password" },
+            { key: "subscription", label: "Subscription", icon: CreditCard },
+          ] },
+          { label: "Business", rows: [
+            { key: "business", label: "Business", icon: Building2, hint: "Details and referral promo" },
+            { key: "preferences", label: "Preferences", icon: SettingsIcon, hint: "Defaults, display, notifications" },
+            { key: "vehicles", label: "Vehicles", icon: Car },
+            { key: "warehouses", label: "Warehouses", icon: Warehouse, to: "/inventory?tab=warehouses" },
+            { key: "machine-types", label: "Machine types", icon: Gamepad2 },
+          ] },
+          { label: "Connections", rows: [
+            { key: "integrations", label: "Integrations", icon: Plug, hint: "Nayax" },
+          ] },
+          { label: "Privacy", rows: [
+            { key: "privacy", label: "Privacy", icon: Shield, hint: "Data export and deletion" },
+            { key: "feedback", label: "Feedback and support", icon: MessageSquare },
+          ] },
+        ];
+        const current = sections[activeSection];
+        const list = (
+          <nav className="space-y-6" aria-label="Settings sections">
+            {groups.map((g) => (
+              <div key={g.label}>
+                <p className="px-4 pb-1.5 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{g.label}</p>
+                <div className="rounded-xl border bg-card divide-y divide-border overflow-hidden">
+                  {g.rows.map((r) => {
+                    const Icon = r.icon;
+                    const selected = r.key === activeSection;
+                    return (
+                      <button
+                        key={r.key}
+                        type="button"
+                        onClick={() => {
+                          if (r.to) navigate(r.to);
+                          else if (r.key === "feedback") setFeedbackOpen(true);
+                          else setActiveTab(r.key);
+                        }}
+                        className={cn("w-full flex items-center gap-3 px-4 min-h-[48px] text-left active:bg-muted/60 hover:bg-muted/40", selected && "lg:bg-muted/60")}
+                      >
+                        <Icon className="h-[18px] w-[18px] text-muted-foreground shrink-0" />
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-[15px] truncate">{r.label}</span>
+                          {r.hint && <span className="block text-[12px] text-muted-foreground truncate">{r.hint}</span>}
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground/60 shrink-0" />
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                <div className="relative">
-                  <Input
-                    id="confirmPassword"
-                    type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Confirm new password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="pr-10"
-                    disabled={otpSent}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                  >
-                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Step 2: Request Code Button */}
-              {!otpSent && (
-                <Button 
-                  className="gap-2 w-full" 
-                  onClick={handleRequestOtp}
-                  disabled={isSendingOtp || !newPassword || !confirmPassword}
-                >
-                  <Key className="h-4 w-4" />
-                  {isSendingOtp ? "Sending Code..." : "Request Verification Code"}
-                </Button>
-              )}
-
-              {/* Step 3: OTP Input (shown after code is sent) */}
-              {otpSent && (
+            ))}
+          </nav>
+        );
+        return (
+          <div className="lg:grid lg:grid-cols-[18rem_1fr] lg:gap-8">
+            <div className={cn(current && "hidden lg:block")}>{list}</div>
+            <div className={cn("min-w-0 space-y-6", !current && "hidden lg:block")}>
+              {current ? (
                 <>
-                  <Separator />
-                  <div className="space-y-2">
-                    <Label htmlFor="otpCode">Verification Code</Label>
-                    <Input
-                      id="otpCode"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={8}
-                      placeholder="Enter 8-digit code from email"
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                      className="text-center text-lg tracking-widest"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Check your email ({user?.email}) for the code
-                    </p>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Button 
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() => {
-                        setOtpSent(false);
-                        setOtpCode("");
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                    <Button 
-                      className="flex-1 gap-2" 
-                      onClick={handleUpdatePassword}
-                      disabled={isUpdatingPassword || otpCode.length < 8}
-                    >
-                      <Shield className="h-4 w-4" />
-                      {isUpdatingPassword ? "Updating..." : "Update Password"}
+                  <div className="flex items-center gap-1 lg:hidden -ml-2">
+                    <Button variant="ghost" className="h-11 gap-1 px-2 text-primary" onClick={() => setActiveTab("home")}>
+                      <ChevronLeft className="h-5 w-5" />Settings
                     </Button>
                   </div>
-
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="w-full text-muted-foreground"
-                    onClick={handleRequestOtp}
-                    disabled={isSendingOtp}
-                  >
-                    {isSendingOtp ? "Sending..." : "Resend Code"}
-                  </Button>
+                  <h2 className="text-[22px] font-semibold">{current.title}</h2>
+                  {current.content}
+                </>
+              ) : (
+                <>
+                  <h2 className="text-[22px] font-semibold">Account</h2>
+                  {sections.account.content}
                 </>
               )}
-            </CardContent>
-          </Card>
-
-          <PrivacyDataSection />
-        </TabsContent>
-        </div>
-      </Tabs>
+            </div>
+          </div>
+        );
+      })()}
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
     </div>
   );
 }

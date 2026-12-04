@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/shared/PageSkeleton";
 import { Navigate } from "react-router-dom";
 import { useMyTeamPermissions, MyPermissions } from "@/hooks/useMyTeamPermissions";
 
@@ -16,9 +17,7 @@ export function PermissionGuard({ children, requiredPermission }: PermissionGuar
 
   if (permissions.isLoading) {
     return (
-      <div className="min-h-[400px] flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Loading...</div>
-      </div>
+      <PageSkeleton />
     );
   }
 

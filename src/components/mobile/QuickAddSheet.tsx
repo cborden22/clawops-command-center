@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/shared/PageSkeleton";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -103,7 +104,7 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">Select a route to start a guided run.</p>
                 {!routesLoaded ? (
-                  <p className="text-sm text-muted-foreground text-center py-4">Loading routes...</p>
+                  <ListSkeleton rows={3} />
                 ) : routes.length === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-4">No saved routes yet.</p>
                 ) : (

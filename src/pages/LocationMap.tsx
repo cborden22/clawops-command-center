@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -237,7 +238,7 @@ const LocationMap = () => {
   if (!isLoaded) {
     return (
       <div className="bg-background min-h-[60vh] flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Loading map...</div>
+        <Skeleton className="h-[60vh] w-full rounded-xl" />
       </div>
     );
   }

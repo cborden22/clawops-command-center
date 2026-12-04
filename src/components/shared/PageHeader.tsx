@@ -28,7 +28,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3",
+        "flex flex-wrap items-center justify-between gap-x-3 gap-y-3",
         className
       )}
     >
@@ -45,7 +45,7 @@ export function PageHeader({
               <ArrowLeft className="h-4 w-4" />
             </Button>
           )}
-          <h1 className="text-page text-foreground">
+          <h1 className="text-page text-foreground truncate">
             {title}
           </h1>
         </div>
@@ -56,7 +56,7 @@ export function PageHeader({
         )}
       </div>
       {actions && (
-        <div className="flex items-center gap-2 shrink-0 sm:pt-1">
+        <div className="flex items-center gap-2 flex-wrap">
           {actions}
         </div>
       )}

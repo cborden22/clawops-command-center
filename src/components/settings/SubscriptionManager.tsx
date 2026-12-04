@@ -195,11 +195,11 @@ export function SubscriptionManager() {
                   ~$15.83/mo — 2 months free
                 </p>
               )}
-              <ul className="text-sm text-muted-foreground space-y-1">
-                <li>✓ 7-day free trial with card required</li>
-                <li>✓ Unlimited locations</li>
-                <li>✓ Up to 5 team members</li>
-                <li>✓ All features included</li>
+              <ul className="text-sm text-muted-foreground space-y-1 list-disc pl-5">
+                <li>7-day free trial with card required</li>
+                <li>Unlimited locations</li>
+                <li>Up to 5 team members</li>
+                <li>All features included</li>
               </ul>
             </div>
 

@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/shared/PageSkeleton";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -73,8 +74,8 @@ export function MaintenanceWidget() {
   if (!isLoaded) {
     return (
       <Card className="glass-card">
-        <CardContent className="flex items-center justify-center py-12">
-          <div className="animate-pulse text-muted-foreground">Loading...</div>
+        <CardContent className="py-4">
+          <ListSkeleton rows={3} />
         </CardContent>
       </Card>
     );

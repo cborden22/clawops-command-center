@@ -1,3 +1,6 @@
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -45,6 +48,7 @@ import { spreadEntryAcrossDateRange } from "@/utils/revenueAccrual";
 
 type FilterPeriod = 
   | "past7days" 
+  | "past30days" 
   | "lastWeek" 
   | "thisWeek" 
   | "lastMonth" 
@@ -79,7 +83,14 @@ const BUSINESS_EXPENSE_CATEGORIES = [
   "Other Business Expense",
 ];
 
-export function RevenueTrackerComponent() {
+interface RevenueTrackerComponentProps {
+  logOpen?: boolean;
+  onLogOpenChange?: (open: boolean) => void;
+}
+
+export function RevenueTrackerComponent({ logOpen = false, onLogOpenChange }: RevenueTrackerComponentProps = {}) {
+  const isMobile = useIsMobile();
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const { user } = useAuth();
   const { activeLocations, getLocationById, isLoaded } = useLocations();
   const { machineTypeOptions } = useMachineTypesDB();
@@ -127,7 +138,7 @@ export function RevenueTrackerComponent() {
   const [isEditSaving, setIsEditSaving] = useState(false);
   
   // Filter state
-  const [filterPeriod, setFilterPeriod] = useState<FilterPeriod>("thisMonth");
+  const [filterPeriod, setFilterPeriod] = useState<FilterPeriod>("past30days");
   const [filterLocation, setFilterLocation] = useState<string>("all");
   const [filterType, setFilterType] = useState<"all" | EntryType | "business">("all");
   const [customStartDate, setCustomStartDate] = useState<Date | undefined>();
@@ -299,6 +310,7 @@ export function RevenueTrackerComponent() {
     }
     
     setAmount("");
+    onLogOpenChange?.(false);
     setNotes("");
     setCategory("");
     setSelectedMachine("all");
@@ -421,6 +433,8 @@ export function RevenueTrackerComponent() {
     switch (period) {
       case "past7days":
         return { start: subDays(now, 7), end: now };
+      case "past30days":
+        return { start: subDays(now, 30), end: now };
       case "lastWeek":
         const lastWeekEnd = endOfWeek(subWeeks(now, 1), { weekStartsOn: 0 });
         return { start: startOfWeek(subWeeks(now, 1), { weekStartsOn: 0 }), end: lastWeekEnd };
@@ -571,14 +585,11 @@ export function RevenueTrackerComponent() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column - Entry Form */}
-        <div className="space-y-6">
-          <Card className="glass-card overflow-hidden">
-            <CardHeader className="border-b border-border">
-              <CardTitle>Log entry</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 pt-6">
+      {isMobile ? (
+        <Sheet open={logOpen} onOpenChange={(o) => onLogOpenChange?.(o)}>
+          <SheetContent side="bottom" className="h-[92dvh] p-0 flex flex-col rounded-t-2xl">
+            <SheetHeader className="px-4 pt-4 pb-2 text-left"><SheetTitle>Log entry</SheetTitle></SheetHeader>
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-8 space-y-4">
               {activeLocations.length === 0 ? (
                 <div className="text-center py-6 px-4 rounded-xl bg-muted/30 border border-dashed border-muted-foreground/20">
                   <AlertCircle className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
@@ -904,18 +915,358 @@ export function RevenueTrackerComponent() {
                     ) : (
                       <>
                         <Plus className="h-4 w-4 mr-2" />
-                        Add {entryType === "income" ? "Income" : isBusinessExpense ? "Business Expense" : "Expense"}
+                        Add {entryType === "income" ? "income" : isBusinessExpense ? "business expense" : "expense"}
                       </>
                     )}
                   </Button>
                 </>
               )}
-            </CardContent>
-          </Card>
-        </div>
+</div>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog open={logOpen} onOpenChange={(o) => onLogOpenChange?.(o)}>
+          <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col">
+            <DialogHeader><DialogTitle>Log entry</DialogTitle></DialogHeader>
+            <div className="flex-1 min-h-0 overflow-y-auto space-y-4 pr-1">
+              {activeLocations.length === 0 ? (
+                <div className="text-center py-6 px-4 rounded-xl bg-muted/30 border border-dashed border-muted-foreground/20">
+                  <AlertCircle className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground font-medium">No locations yet</p>
+                  <p className="text-xs text-muted-foreground/70 mt-1 mb-4">Add locations in the Location Tracker first</p>
+                  <Button asChild variant="outline" size="sm">
+                    <Link to="/locations">Go to locations</Link>
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  {/* Entry Type Toggle */}
+                  <Tabs value={entryType} onValueChange={(v) => setEntryType(v as EntryType)} className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="income" className="gap-2">
+                        <ArrowUpCircle className="h-4 w-4" />
+                        Income
+                      </TabsTrigger>
+                      <TabsTrigger value="expense" className="gap-2">
+                        <ArrowDownCircle className="h-4 w-4" />
+                        Expense
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
 
-        {/* Right Column - Charts & History */}
-        <div className="lg:col-span-2 space-y-6">
+                  {/* Business Expense Toggle - Only for expenses */}
+                  {entryType === "expense" && (
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border border-border/50">
+                      <div className="flex items-center gap-2">
+                        <Building2 className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm font-medium">Business Expense</span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant={isBusinessExpense ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => {
+                          setIsBusinessExpense(!isBusinessExpense);
+                          setCategory(""); // Reset category when toggling
+                          if (!isBusinessExpense) {
+                            setSelectedLocation("");
+                            setSelectedMachine("all");
+                          }
+                        }}
+                      >
+                        {isBusinessExpense ? "Yes" : "No"}
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* Location Select - Hide for business expenses */}
+                  {(!isBusinessExpense || entryType === "income") && (
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Location</Label>
+                      <Select value={selectedLocation} onValueChange={(v) => { setSelectedLocation(v); setSelectedMachine("all"); }}>
+                        <SelectTrigger className="h-11 bg-background/50 hover:bg-background transition-colors">
+                          <SelectValue placeholder="Select location" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {activeLocations.map(loc => (
+                            <SelectItem key={loc.id} value={loc.id}>
+                              <span className="flex items-center gap-2">
+                                <MapPin className="h-3 w-3 text-muted-foreground" />
+                                {loc.name}
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
+                  {/* Coins Entry - Show when machine is selected */}
+                  {entryType === "income" && selectedMachine !== "all" && selectedMachineData ? (
+                    <div className="space-y-3">
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium flex items-center gap-2">
+                          <Coins className="h-4 w-4" />
+                          Coins Inserted
+                        </Label>
+                        <NumberInput
+                          min="0"
+                          value={coinsInserted}
+                          onChange={(e) => setCoinsInserted(e.target.value)}
+                          placeholder="0"
+                          className="h-11 text-lg font-semibold text-center bg-background/50"
+                        />
+                        {calculatedAmount !== null && calculatedAmount > 0 && (
+                          <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="text-muted-foreground">{coinsInserted} × {formatCurrency(QUARTER_VALUE)}</span>
+                              <span className="text-lg font-bold text-primary">{formatCurrency(calculatedAmount)}</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {/* Prizes Won */}
+                      <div className="space-y-1">
+                        <Label className="text-xs text-muted-foreground">Prizes Won (optional)</Label>
+                        <NumberInput
+                          min="0"
+                          value={prizesWon}
+                          onChange={(e) => setPrizesWon(e.target.value)}
+                          placeholder="0"
+                          className="h-10 bg-background/50"
+                        />
+                      </div>
+                      
+                      {currentCollectionStats && currentCollectionStats.trueWinRate > 0 && (
+                        <div className="text-xs space-y-1 pt-1">
+                          <p className="text-muted-foreground">
+                            True Win Rate: <span className="font-medium text-foreground">{formatOdds(currentCollectionStats.trueOdds)} ({formatWinRate(currentCollectionStats.trueWinRate)})</span>
+                          </p>
+                          <p className="text-muted-foreground">
+                            {formatPlays(currentCollectionStats.totalPlays)} plays → {prizesWon} prizes
+                          </p>
+                          {selectedMachineData.winProbability && (
+                            <p className={cn(
+                              "font-medium",
+                              compareToExpected(currentCollectionStats.trueWinRate, selectedMachineData.winProbability).status === "over" ? "text-warning" :
+                              compareToExpected(currentCollectionStats.trueWinRate, selectedMachineData.winProbability).status === "under" ? "text-success" :
+                              "text-muted-foreground"
+                            )}>
+                              Expected: 1 in {selectedMachineData.winProbability} • {compareToExpected(currentCollectionStats.trueWinRate, selectedMachineData.winProbability).message}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+
+                  {/* Machine Type (optional) - Hide for business expenses */}
+                  {locationMachines.length > 0 && !isBusinessExpense && (
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium text-muted-foreground">Machine (optional)</Label>
+                      <Select value={selectedMachine} onValueChange={setSelectedMachine}>
+                        <SelectTrigger className="h-11 bg-background/50 hover:bg-background transition-colors">
+                          <SelectValue placeholder="All machines" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Machines</SelectItem>
+                          {locationMachines.map(m => (
+                            <SelectItem key={m.type} value={m.type}>
+                              {m.label} ({m.count})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                  
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Date</Label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button variant="outline" className="w-full justify-start text-left font-normal h-11 bg-background/50 hover:bg-background">
+                          <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
+                          {format(entryDate, "PPP")}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={entryDate}
+                          onSelect={(date) => date && setEntryDate(date)}
+                          initialFocus
+                          className="pointer-events-auto"
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+
+                  {/* Expense Category - Dynamic based on business expense toggle */}
+                  {entryType === "expense" && (
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Category</Label>
+                      <Select value={category} onValueChange={setCategory}>
+                        <SelectTrigger className="h-11 bg-background/50 hover:bg-background transition-colors">
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {expenseCategories.map(cat => (
+                            <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                  
+                  {(entryType === "expense" || selectedMachine === "all" || !selectedMachineData) && (
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Amount</Label>
+                      <div className="relative">
+                        <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <NumberInput
+                          step="0.01"
+                          min="0"
+                          value={amount}
+                          onChange={(e) => setAmount(e.target.value)}
+                          placeholder="0.00"
+                          className="pl-9 h-11 bg-background/50 hover:bg-background transition-colors"
+                        />
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium text-muted-foreground">Notes (optional)</Label>
+                    <Input
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder={entryType === "income" ? "e.g., Weekend collection" : "e.g., New prizes for claw"}
+                      className="h-11 bg-background/50 hover:bg-background transition-colors"
+                    />
+                  </div>
+
+                  {/* Spread Revenue Toggle - Only for income */}
+                  {entryType === "income" && selectedLocation && (
+                    <div className="p-3 rounded-lg bg-muted/30 border border-border/50 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <CalendarRange className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm font-medium">Spread across service period</span>
+                        </div>
+                        <Switch
+                          checked={spreadRevenue}
+                          onCheckedChange={setSpreadRevenue}
+                        />
+                      </div>
+                      {spreadRevenue && (
+                        <p className="text-xs text-muted-foreground">
+                          {selectedLocationLastCollection 
+                            ? `Revenue will be spread from ${format(selectedLocationLastCollection, "MMM d")} to ${format(entryDate, "MMM d")} (${Math.max(1, Math.round((entryDate.getTime() - selectedLocationLastCollection.getTime()) / (1000 * 60 * 60 * 24)))} days)`
+                            : "No previous collection date found — revenue will be assigned to the entry date only"}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Receipt Upload - Only for expenses */}
+                  {entryType === "expense" && (
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium text-muted-foreground">Receipt (optional)</Label>
+                      {receiptFile ? (
+                        <div className="flex items-center gap-2 p-3 rounded-lg bg-muted/30 border border-border/50">
+                          <FileImage className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm truncate flex-1">{receiptFile.name}</span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6"
+                            onClick={() => setReceiptFile(null)}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <label className="flex items-center gap-2 p-3 rounded-lg bg-muted/30 border border-dashed border-border hover:bg-muted/50 transition-colors cursor-pointer">
+                          <Paperclip className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm text-muted-foreground">Attach receipt image or PDF</span>
+                          <input
+                            type="file"
+                            accept="image/*,.pdf"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) setReceiptFile(file);
+                            }}
+                          />
+                        </label>
+                      )}
+                    </div>
+                    )}
+                  
+                  {/* Recurring Checkbox */}
+                  <div className="p-3 rounded-lg bg-muted/30 border border-border/50 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id="recurring-desktop"
+                        checked={isRecurring}
+                        onCheckedChange={(checked) => setIsRecurring(checked === true)}
+                      />
+                      <label htmlFor="recurring-desktop" className="text-sm font-medium flex items-center gap-1.5 cursor-pointer">
+                        <RefreshCw className="h-3.5 w-3.5 text-muted-foreground" />
+                        Make this recurring
+                      </label>
+                    </div>
+                    {isRecurring && (
+                      <Select value={recurringFrequency} onValueChange={setRecurringFrequency}>
+                        <SelectTrigger className="h-9 w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="weekly">Weekly</SelectItem>
+                          <SelectItem value="biweekly">Biweekly</SelectItem>
+                          <SelectItem value="monthly">Monthly</SelectItem>
+                          <SelectItem value="yearly">Yearly</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </div>
+                  
+                  <Button 
+                    onClick={handleAddEntry}
+                    className={cn(
+                      "w-full h-11",
+                      entryType === "income" 
+                        ? "bg-success hover:bg-success text-primary-foreground" 
+                        : "bg-destructive hover:bg-destructive text-primary-foreground"
+                    )}
+                    disabled={
+                      isUploadingReceipt ||
+                      (entryType === "income" && selectedMachine !== "all" ? !coinsInserted : !amount) || 
+                      (entryType === "income" && !selectedLocation) ||
+                      (entryType === "expense" && !category) ||
+                      (entryType === "expense" && !isBusinessExpense && !selectedLocation)
+                    }
+                  >
+                    {isUploadingReceipt ? (
+                      <>Uploading...</>
+                    ) : (
+                      <>
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add {entryType === "income" ? "income" : isBusinessExpense ? "business expense" : "expense"}
+                      </>
+                    )}
+                  </Button>
+                </>
+              )}
+</div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      <div className="space-y-6">
+        <div className="space-y-6">
           {/* Filters */}
           <Card className="glass-card">
             <CardHeader className="py-3 flex flex-row items-center justify-between space-y-0">
@@ -976,23 +1327,24 @@ export function RevenueTrackerComponent() {
             <CardContent className="pt-2">
               <div className="flex flex-wrap gap-4">
                 <div className="flex-1 min-w-[140px]">
-                  <Label className="text-xs font-medium text-muted-foreground mb-2 block">Time Period</Label>
+                  <Label className="text-xs font-medium text-muted-foreground mb-2 block">Time period</Label>
                   <Select value={filterPeriod} onValueChange={(v: FilterPeriod) => { setFilterPeriod(v); setEntriesPage(1); }}>
                     <SelectTrigger className="h-10 bg-background/50">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="past7days">Past 7 Days</SelectItem>
-                      <SelectItem value="lastWeek">Last Week</SelectItem>
-                      <SelectItem value="thisWeek">This Week</SelectItem>
-                      <SelectItem value="lastMonth">Last Month</SelectItem>
-                      <SelectItem value="thisMonth">This Month</SelectItem>
-                      <SelectItem value="lastQuarter">Last Quarter</SelectItem>
-                      <SelectItem value="thisQuarter">This Quarter</SelectItem>
-                      <SelectItem value="lastYear">Last Year</SelectItem>
-                      <SelectItem value="thisYear">This Year</SelectItem>
-                      <SelectItem value="custom">Custom Range</SelectItem>
-                      <SelectItem value="all">All Time</SelectItem>
+                      <SelectItem value="past7days">Past 7 days</SelectItem>
+                      <SelectItem value="past30days">Last 30 days</SelectItem>
+                      <SelectItem value="lastWeek">Last week</SelectItem>
+                      <SelectItem value="thisWeek">This week</SelectItem>
+                      <SelectItem value="lastMonth">Last month</SelectItem>
+                      <SelectItem value="thisMonth">This month</SelectItem>
+                      <SelectItem value="lastQuarter">Last quarter</SelectItem>
+                      <SelectItem value="thisQuarter">This quarter</SelectItem>
+                      <SelectItem value="lastYear">Last year</SelectItem>
+                      <SelectItem value="thisYear">This year</SelectItem>
+                      <SelectItem value="custom">Custom range</SelectItem>
+                      <SelectItem value="all">All time</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1003,8 +1355,8 @@ export function RevenueTrackerComponent() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Locations</SelectItem>
-                      <SelectItem value="business">Business Expenses Only</SelectItem>
+                      <SelectItem value="all">All locations</SelectItem>
+                      <SelectItem value="business">Business expenses only</SelectItem>
                       {activeLocations.map(loc => (
                         <SelectItem key={loc.id} value={loc.id}>{loc.name}</SelectItem>
                       ))}
@@ -1018,10 +1370,10 @@ export function RevenueTrackerComponent() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Types</SelectItem>
-                      <SelectItem value="income">Income Only</SelectItem>
-                      <SelectItem value="expense">Expenses Only</SelectItem>
-                      <SelectItem value="business">Business Expenses</SelectItem>
+                      <SelectItem value="all">All types</SelectItem>
+                      <SelectItem value="income">Income only</SelectItem>
+                      <SelectItem value="expense">Expenses only</SelectItem>
+                      <SelectItem value="business">Business expenses</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1031,7 +1383,7 @@ export function RevenueTrackerComponent() {
               {filterPeriod === "custom" && (
                 <div className="flex flex-wrap gap-4 mt-4 pt-4 border-t border-border/50">
                   <div className="flex-1 min-w-[150px]">
-                    <Label className="text-xs font-medium text-muted-foreground mb-2 block">Start Date</Label>
+                    <Label className="text-xs font-medium text-muted-foreground mb-2 block">Start date</Label>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button variant="outline" className="w-full justify-start text-left font-normal h-10 bg-background/50">
@@ -1051,7 +1403,7 @@ export function RevenueTrackerComponent() {
                     </Popover>
                   </div>
                   <div className="flex-1 min-w-[150px]">
-                    <Label className="text-xs font-medium text-muted-foreground mb-2 block">End Date</Label>
+                    <Label className="text-xs font-medium text-muted-foreground mb-2 block">End date</Label>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button variant="outline" className="w-full justify-start text-left font-normal h-10 bg-background/50">
@@ -1203,10 +1555,7 @@ export function RevenueTrackerComponent() {
           <Card className="glass-card overflow-hidden">
             <CardHeader className="border-b border-border">
               <CardTitle className="text-lg flex items-center gap-2 flex-wrap">
-                <div className="p-2 rounded-lg bg-muted">
-                  <DollarSign className="h-4 w-4 text-muted-foreground" />
-                </div>
-                Entry History
+                Entry history
                 <div className="ml-auto flex items-center gap-3">
                   <ListSizeSelector
                     storageKey="revenue-entries-list-size"
@@ -1224,14 +1573,18 @@ export function RevenueTrackerComponent() {
                     icon={DollarSign}
                     title="No entries recorded yet"
                     description="Log your first collection or expense to start tracking revenue."
+                    action={<Button size="sm" onClick={() => onLogOpenChange?.(true)}>Log entry</Button>}
                   />
                 ) : (
                   <EmptyState
                     icon={DollarSign}
-                    title="No entries match these filters"
-                    description="Try a different period, location, or entry type."
-                    onClear={() => {
-                      setFilterPeriod("thisMonth");
+                    title={filterPeriod !== "all" ? "No entries in this period" : "No entries match these filters"}
+                    description={filterPeriod !== "all" ? "Older entries are still available." : "Try a different location or entry type."}
+                    action={filterPeriod !== "all" ? (
+                      <Button size="sm" onClick={() => { setFilterPeriod("all"); setEntriesPage(1); }}>Show all time</Button>
+                    ) : undefined}
+                    onClear={filterPeriod !== "all" ? undefined : () => {
+                      setFilterPeriod("past30days");
                       setFilterLocation("all");
                       setFilterType("all");
                       setEntriesPage(1);
@@ -1240,6 +1593,32 @@ export function RevenueTrackerComponent() {
                 )
               ) : (
                 <>
+                {isMobile ? (
+                  <div className="-mx-6 divide-y divide-border border-y">
+                    {(() => {
+                        if (entriesListSize === "all") return filteredEntries;
+                        const start = (entriesPage - 1) * entriesListSize;
+                        return filteredEntries.slice(start, start + entriesListSize);
+                      })().map((entry) => (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        onClick={() => handleOpenEditDialog(entry)}
+                        className="w-full flex items-center gap-3 px-4 py-3 min-h-[56px] text-left active:bg-muted/60"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[15px] font-medium truncate">{entry.locationId ? getLocationName(entry.locationId) : "Business"}</p>
+                          <p className="text-[13px] text-muted-foreground truncate">
+                            {[entry.category, entry.notes].filter(Boolean).join(" · ") || (entry.type === "income" ? "Income" : "Expense")} · {format(entry.date, "MMM d")}
+                          </p>
+                        </div>
+                        <span className={cn("tabular-nums text-[15px] font-semibold shrink-0", entry.type === "income" ? "text-success" : "text-destructive")}>
+                          {formatCurrency(entry.type === "expense" ? -entry.amount : entry.amount)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
                 <div className="rounded-xl border overflow-hidden">
                   <Table>
                     <TableHeader>
@@ -1258,7 +1637,7 @@ export function RevenueTrackerComponent() {
                         const start = (entriesPage - 1) * entriesListSize;
                         return filteredEntries.slice(start, start + entriesListSize);
                       })().map((entry) => (
-                        <TableRow key={entry.id} className="group">
+                        <TableRow key={entry.id} className="group cursor-pointer" onClick={() => handleOpenEditDialog(entry)}>
                           <TableCell className="text-muted-foreground">{format(entry.date, "MMM d, yyyy")}</TableCell>
                           <TableCell>
                             <Badge variant={entry.type === "income" ? "default" : "destructive"} className="gap-1">
@@ -1294,7 +1673,7 @@ export function RevenueTrackerComponent() {
                               {entry.category ? <Badge variant="outline">{entry.category}</Badge> : null}
                               {entry.receiptUrl && (
                                 <button 
-                                  onClick={() => handleViewReceipt(entry.id, entry.receiptUrl!)}
+                                  onClick={(e) => { e.stopPropagation(); handleViewReceipt(entry.id, entry.receiptUrl!); }}
                                   disabled={loadingReceiptId === entry.id}
                                   className="text-primary hover:text-primary/80 disabled:opacity-50"
                                   title="View receipt"
@@ -1320,15 +1699,7 @@ export function RevenueTrackerComponent() {
                               >
                                 <Pencil className="h-4 w-4" />
                               </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 opacity-0 group-hover:opacity-100 text-destructive hover:text-destructive hover:bg-destructive/10 transition-all"
-                                onClick={() => handleDeleteEntry(entry.id)}
-                                title="Delete entry"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
+
                             </div>
                           </TableCell>
                         </TableRow>
@@ -1336,6 +1707,7 @@ export function RevenueTrackerComponent() {
                     </TableBody>
                   </Table>
                 </div>
+                )}
                   {entriesListSize !== "all" && filteredEntries.length > (entriesListSize as number) && (
                     <PaginationControls
                       currentPage={entriesPage}
@@ -1511,7 +1883,10 @@ export function RevenueTrackerComponent() {
             </div>
           </div>
           
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:justify-between">
+            <Button variant="ghost" className="text-destructive hover:text-destructive sm:mr-auto" onClick={() => setDeleteConfirmOpen(true)} disabled={isEditSaving}>
+              <Trash2 className="h-4 w-4 mr-2" />Delete
+            </Button>
             <Button variant="outline" onClick={() => setIsEditDialogOpen(false)} disabled={isEditSaving}>
               Cancel
             </Button>
@@ -1522,12 +1897,35 @@ export function RevenueTrackerComponent() {
                   Saving...
                 </>
               ) : (
-                "Save Changes"
+                "Save changes"
               )}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this entry?</AlertDialogTitle>
+            <AlertDialogDescription>This removes it from your revenue history. You can't undo this.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                const id = editingEntry?.id;
+                setDeleteConfirmOpen(false);
+                setIsEditDialogOpen(false);
+                if (id) handleDeleteEntry(id);
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

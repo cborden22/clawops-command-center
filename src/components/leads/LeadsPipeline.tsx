@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Lead, LeadStatus } from '@/hooks/useLeadsDB';
 import { LeadCard } from './LeadCard';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -41,6 +41,7 @@ export function LeadsPipeline({ leads, onLeadClick, onStatusChange }: LeadsPipel
   const [draggedLead, setDraggedLead] = useState<Lead | null>(null);
   const [dragOverStatus, setDragOverStatus] = useState<LeadStatus | null>(null);
   const [activeStatus, setActiveStatus] = useState<LeadStatus>('new');
+  const columnsRef = useRef<HTMLDivElement>(null);
 
   const handleDragStart = (e: React.DragEvent, lead: Lead) => {
     setDraggedLead(lead);
@@ -79,9 +80,6 @@ export function LeadsPipeline({ leads, onLeadClick, onStatusChange }: LeadsPipel
 
   // Mobile view with tab-based layout
   if (isTabletOrMobile) {
-    const activeLeads = getLeadsForStatus(activeStatus);
-    const activeColumn = statusColumns.find(c => c.status === activeStatus);
-    const ActiveIcon = activeColumn?.icon || CircleDot;
 
     return (
       <div className="space-y-4">
@@ -94,11 +92,15 @@ export function LeadsPipeline({ leads, onLeadClick, onStatusChange }: LeadsPipel
             return (
               <button
                 key={status}
-                onClick={() => setActiveStatus(status)}
+                onClick={() => {
+                  setActiveStatus(status);
+                  const col = columnsRef.current?.querySelector<HTMLElement>(`[data-status="${status}"]`);
+                  if (col && columnsRef.current) columnsRef.current.scrollTo({ left: col.offsetLeft - 16, behavior: "smooth" });
+                }}
                 className={cn(
-                  "flex items-center gap-2 px-3 py-2 rounded-lg whitespace-nowrap transition-all duration-200 shrink-0",
+                  "flex items-center gap-2 px-3 py-2 rounded-lg whitespace-nowrap transition-colors shrink-0 min-h-[40px]",
                   isActive
-                    ? "bg-primary text-primary-foreground shadow-md"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-muted/50 hover:bg-muted text-muted-foreground"
                 )}
               >
@@ -118,24 +120,34 @@ export function LeadsPipeline({ leads, onLeadClick, onStatusChange }: LeadsPipel
           })}
         </div>
 
-        {/* Cards for active status */}
-        <div className="space-y-3">
-          {activeLeads.length === 0 ? (
-            <div className="py-12 text-center rounded-xl border-2 border-dashed border-border/50 bg-muted/20">
-              <ActiveIcon className={cn("h-8 w-8 mx-auto mb-2", activeColumn?.color)} />
-              <p className="text-sm text-muted-foreground">
-                No {activeColumn?.label.toLowerCase()} leads
-              </p>
-            </div>
-          ) : (
-            activeLeads.map((lead) => (
-              <LeadCard
-                key={lead.id}
-                lead={lead}
-                onClick={() => onLeadClick(lead)}
-              />
-            ))
-          )}
+        {/* Columns scroll horizontally with snap */}
+        <div
+          className="flex gap-3 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 pb-2 scrollbar-hide"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const idx = Math.round(el.scrollLeft / (el.clientWidth * 0.85 + 12));
+            const st = statusColumns[Math.min(Math.max(idx, 0), statusColumns.length - 1)]?.status;
+            if (st && st !== activeStatus) setActiveStatus(st);
+          }}
+          ref={columnsRef}
+        >
+          {statusColumns.map(({ status, label, icon: Icon, color }) => {
+            const columnLeads = getLeadsForStatus(status);
+            return (
+              <div key={status} data-status={status} className="snap-start shrink-0 w-[85%] space-y-2">
+                {columnLeads.length === 0 ? (
+                  <div className="py-12 text-center rounded-xl border border-dashed border-border bg-muted/20">
+                    <Icon className={cn("h-6 w-6 mx-auto mb-2", color)} />
+                    <p className="text-sm text-muted-foreground">No {label.toLowerCase()} leads</p>
+                  </div>
+                ) : (
+                  columnLeads.map((lead) => (
+                    <LeadCard key={lead.id} lead={lead} onClick={() => onLeadClick(lead)} />
+                  ))
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     );

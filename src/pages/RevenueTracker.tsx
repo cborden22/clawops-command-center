@@ -6,7 +6,7 @@ import { useMobileRefresh } from "@/contexts/MobileRefreshContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Zap } from "lucide-react";
+import { Plus, Zap } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { PageHeader } from "@/components/shared/PageHeader";
 
@@ -16,6 +16,7 @@ const RevenueTracker = () => {
   const isMobile = useIsMobile();
   const { registerRefresh, unregisterRefresh } = useMobileRefresh();
   const [isGenerating, setIsGenerating] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
 
   // Register mobile refresh callback
   useEffect(() => {
@@ -30,16 +31,20 @@ const RevenueTracker = () => {
     const count = await generateDueEntries();
     setIsGenerating(false);
     if (count > 0) {
-      toast({ title: "Entries Generated", description: `${count} revenue entries created.` });
+      toast({ title: "Entries generated", description: `${count} revenue entries created.` });
       refetch();
     } else {
-      toast({ title: "No Due Entries", description: "All recurring entries are up to date." });
+      toast({ title: "No due entries", description: "All recurring entries are up to date." });
     }
   };
 
   return (
     <div className="space-y-6">
-        <PageHeader title="Revenue" />
+        <PageHeader
+          title="Revenue"
+          className="flex-row items-center justify-between"
+          actions={<Button onClick={() => setLogOpen(true)} className="h-11"><Plus className="h-4 w-4 mr-1.5" />Log entry</Button>}
+        />
 
         {dueCount > 0 && (
           <Alert className="mb-4 border-primary/30 bg-primary/5">
@@ -55,7 +60,7 @@ const RevenueTracker = () => {
           </Alert>
         )}
 
-        <RevenueTrackerComponent />
+        <RevenueTrackerComponent logOpen={logOpen} onLogOpenChange={setLogOpen} />
     </div>
   );
 };
