@@ -126,7 +126,7 @@ export function RouteManager({
         </p>
         <Button onClick={handleCreate} className="gap-2">
           <Plus className="h-4 w-4" />
-          Create Route
+          Create route
         </Button>
       </div>
 
@@ -141,7 +141,7 @@ export function RouteManager({
               action={
                 <Button onClick={handleCreate} variant="outline" className="gap-2">
                   <Plus className="h-4 w-4" />
-                  Create Your First Route
+                  Create your first route
                 </Button>
               }
             />
@@ -152,7 +152,7 @@ export function RouteManager({
           {routes.map(route => (
             <Card 
               key={route.id} 
-              className="glass-card hover:shadow-hover transition-all duration-300"
+              className="glass-card"
             >
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-2 mb-3">
@@ -173,7 +173,7 @@ export function RouteManager({
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => onRunRoute(route)}>
                         <Play className="h-4 w-4 mr-2" />
-                        Run Route
+                        Run route
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => handleEdit(route)}>
                         <Pencil className="h-4 w-4 mr-2" />
@@ -232,7 +232,7 @@ export function RouteManager({
                   disabled={hasActiveRun}
                 >
                   <Play className="h-3.5 w-3.5" />
-                  Run Route
+                  Run route
                 </Button>
               </CardContent>
             </Card>

@@ -47,23 +47,23 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
           <TabsList className="grid grid-cols-5 w-full flex-shrink-0 h-auto">
-            <TabsTrigger value="revenue" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
+            <TabsTrigger value="revenue" className="flex flex-col items-center gap-0.5 px-1 py-2 text-xs sm:flex-row sm:gap-1.5 sm:text-sm">
               <DollarSign className="h-4 w-4" />
               <span>Sale</span>
             </TabsTrigger>
-            <TabsTrigger value="pay" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
+            <TabsTrigger value="pay" className="flex flex-col items-center gap-0.5 px-1 py-2 text-xs sm:flex-row sm:gap-1.5 sm:text-sm">
               <HandCoins className="h-4 w-4" />
               <span>Pay</span>
             </TabsTrigger>
-            <TabsTrigger value="inventory" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
+            <TabsTrigger value="inventory" className="flex flex-col items-center gap-0.5 px-1 py-2 text-xs sm:flex-row sm:gap-1.5 sm:text-sm">
               <Package className="h-4 w-4" />
               <span>Stock</span>
             </TabsTrigger>
-            <TabsTrigger value="mileage" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
+            <TabsTrigger value="mileage" className="flex flex-col items-center gap-0.5 px-1 py-2 text-xs sm:flex-row sm:gap-1.5 sm:text-sm">
               <Car className="h-4 w-4" />
               <span>Mileage</span>
             </TabsTrigger>
-            <TabsTrigger value="route" className="flex flex-col items-center gap-0.5 px-1 py-2 text-[11px] sm:flex-row sm:gap-1.5 sm:text-xs">
+            <TabsTrigger value="route" className="flex flex-col items-center gap-0.5 px-1 py-2 text-xs sm:flex-row sm:gap-1.5 sm:text-sm">
               <Route className="h-4 w-4" />
               <span>Route</span>
             </TabsTrigger>

@@ -157,7 +157,7 @@ export function GpsTracker({
       </div>
 
       {/* Main Stats */}
-      <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+      <Card>
         <CardContent className="pt-6">
           <div className="text-center space-y-2">
             <p className="text-sm text-muted-foreground font-medium">Distance</p>

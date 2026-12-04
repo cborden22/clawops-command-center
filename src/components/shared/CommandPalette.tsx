@@ -26,7 +26,6 @@ import {
   Plus,
   Search,
   Clock,
-  Sparkles,
   Command,
   HandCoins,
 } from "lucide-react";
@@ -292,7 +291,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           <span>esc close</span>
         </div>
         <span className="flex items-center gap-1">
-          <Sparkles className="h-3 w-3" />
+          <Search className="h-3 w-3" />
           ClawOps
         </span>
       </div>

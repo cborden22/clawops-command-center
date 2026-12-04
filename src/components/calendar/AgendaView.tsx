@@ -128,7 +128,7 @@ export function AgendaView({ scheduledTasks, onToggleCustomTask, onEditTask, onD
                   <Card 
                     key={item.id} 
                     className={cn(
-                      "border transition-all hover:shadow-md",
+                      "border transition-colors",
                       config.color,
                       item.completed && "opacity-50"
                     )}

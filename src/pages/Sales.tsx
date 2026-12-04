@@ -126,7 +126,7 @@ export default function Sales() {
               <a href="#pricing">Pricing</a>
             </Button>
             <Button asChild>
-              <Link to="/auth?tab=signup&trial=true">Start Free Trial</Link>
+              <Link to="/auth?tab=signup&trial=true">Start free trial</Link>
             </Button>
           </div>
         </div>
@@ -206,7 +206,7 @@ export default function Sales() {
           </div>
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((f) => (
-              <Card key={f.title} className="group border-border/60 transition-shadow hover:shadow-hover">
+              <Card key={f.title} className="border-border">
                 <CardHeader className="pb-2">
                   <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                     <f.icon className="h-5 w-5" />
@@ -260,7 +260,7 @@ export default function Sales() {
           </div>
 
           <div className="mx-auto mt-12 max-w-md">
-            <Card className="relative flex flex-col border-primary shadow-glow">
+            <Card className="relative flex flex-col border-primary">
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                 <Badge>7-Day Free Trial</Badge>
               </div>
@@ -282,7 +282,7 @@ export default function Sales() {
                   ))}
                 </ul>
                 <Button className="w-full" asChild>
-                  <Link to="/auth?tab=signup&trial=true">Start 7-Day Free Trial</Link>
+                  <Link to="/auth?tab=signup&trial=true">Start 7-day free trial</Link>
                 </Button>
                 <p className="mt-3 text-xs text-center text-muted-foreground">
                   Card required. No charge during your trial. Cancel anytime.

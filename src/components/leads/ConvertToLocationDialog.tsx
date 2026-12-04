@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowRight, Building2, MapPin, User, Phone, Mail, CheckCircle2, Loader2, Sparkles, Calendar, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, Building2, MapPin, User, Phone, Mail, CheckCircle2, Loader2, Gamepad2, Calendar, Plus, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -359,7 +359,7 @@ export function ConvertToLocationDialog({ lead, open, onOpenChange, onSuccess }:
             {/* Machine & Commission Info */}
             <div className="space-y-4">
               <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                <Sparkles className="h-4 w-4" />
+                <Gamepad2 className="h-4 w-4" />
                 Machine & Commission Details
               </h3>
               

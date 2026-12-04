@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Sparkles, Lock, Eye, EyeOff, CheckCircle2 } from "lucide-react";
+import { Lock, Eye, EyeOff, CheckCircle2 } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
 import { toast } from "@/hooks/use-toast";
 import { z } from "zod";
 import PasswordRequirements from "@/components/shared/PasswordRequirements";
@@ -129,7 +130,7 @@ export default function ResetPassword() {
 
   if (isCheckingSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted p-4">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="animate-pulse text-muted-foreground">Verifying reset link...</div>
       </div>
     );
@@ -137,11 +138,11 @@ export default function ResetPassword() {
 
   if (!isValidSession) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted p-4">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md">
           <Card className="glass-card border-border/50">
             <CardHeader className="text-center">
-              <CardTitle className="text-xl text-destructive">Invalid or Expired Link</CardTitle>
+              <CardTitle className="text-xl text-destructive">Invalid or expired link</CardTitle>
               <CardDescription>
                 This password reset link is invalid or has expired. Please request a new one.
               </CardDescription>
@@ -151,7 +152,7 @@ export default function ResetPassword() {
                 onClick={() => navigate("/auth")} 
                 className="w-full"
               >
-                Back to Login
+                Back to sign in
               </Button>
             </CardContent>
           </Card>
@@ -162,14 +163,14 @@ export default function ResetPassword() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted p-4">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="w-full max-w-md">
           <Card className="glass-card border-border/50">
             <CardHeader className="text-center">
               <div className="mx-auto mb-4 w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
                 <CheckCircle2 className="h-6 w-6 text-primary" />
               </div>
-              <CardTitle className="text-xl">Password Reset Successful</CardTitle>
+              <CardTitle className="text-xl">Password reset successful</CardTitle>
               <CardDescription>
                 Your password has been updated. You can now log in with your new password.
               </CardDescription>
@@ -179,7 +180,7 @@ export default function ResetPassword() {
                 onClick={() => navigate("/")} 
                 className="w-full premium-button"
               >
-                Go to Dashboard
+                Go to dashboard
               </Button>
             </CardContent>
           </Card>
@@ -189,27 +190,15 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted p-4">
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="relative">
-            <div className="w-12 h-12 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl flex items-center justify-center shadow-lg">
-              <Sparkles className="h-6 w-6 text-primary-foreground" />
-            </div>
-            <div className="absolute -inset-1 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl opacity-20 blur animate-glow" />
-          </div>
-          <div>
-            <h1 className="font-bold text-2xl bg-gradient-to-r from-brand-500 to-brand-600 bg-clip-text text-transparent">
-              ClawOps
-            </h1>
-            <p className="text-xs text-muted-foreground font-medium">Professional Suite</p>
-          </div>
+        <div className="mb-8 flex justify-center">
+          <Logo label="ClawOps" className="h-12 w-12" />
         </div>
 
         <Card className="glass-card border-border/50">
           <CardHeader className="text-center pb-2">
-            <CardTitle className="text-xl">Reset Your Password</CardTitle>
+            <CardTitle className="text-xl">Reset your password</CardTitle>
             <CardDescription>
               Enter your new password below
             </CardDescription>
@@ -217,7 +206,7 @@ export default function ResetPassword() {
           <CardContent>
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="new-password">New Password</Label>
+                <Label htmlFor="new-password">New password</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -242,7 +231,7 @@ export default function ResetPassword() {
               <PasswordRequirements password={newPassword} />
 
               <div className="space-y-2">
-                <Label htmlFor="confirm-password">Confirm New Password</Label>
+                <Label htmlFor="confirm-password">Confirm new password</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -266,7 +255,7 @@ export default function ResetPassword() {
               </div>
 
               <Button type="submit" className="w-full premium-button" disabled={isLoading}>
-                {isLoading ? "Updating..." : "Reset Password"}
+                {isLoading ? "Updating..." : "Reset password"}
               </Button>
             </form>
           </CardContent>

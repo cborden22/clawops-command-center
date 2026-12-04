@@ -27,13 +27,9 @@ const InventoryTracker = () => {
   }, [isMobile, registerRefresh, unregisterRefresh, refetch]);
 
   return (
-    <div className="bg-background">
-      <div className="container mx-auto py-4 sm:py-8 px-4">
-        <PageHeader
-          title="Inventory Tracker"
-          description="Track your claw machine inventory, prizes, and supplies"
-        />
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+    <div className="space-y-6">
+        <PageHeader title="Inventory" />
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList>
             <TabsTrigger value="inventory" className="gap-1.5">
               <Package className="h-4 w-4" />
@@ -58,7 +54,6 @@ const InventoryTracker = () => {
             <WarehouseManager />
           </TabsContent>
         </Tabs>
-      </div>
     </div>
   );
 };

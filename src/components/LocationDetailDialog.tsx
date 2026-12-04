@@ -38,7 +38,7 @@ import {
   User,
   Phone,
   Mail,
-  Sparkles,
+  Gamepad2,
   FileText,
   DollarSign,
   Calendar,
@@ -705,7 +705,7 @@ export function LocationDetailDialog({
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-sm text-muted-foreground flex items-center gap-1">
-                        <Sparkles className="h-3 w-3" /> Total Machines
+                        <Gamepad2 className="h-3 w-3" /> Total machines
                       </p>
                       <p className="font-medium">{location.machineCount}</p>
                     </div>
@@ -928,7 +928,7 @@ export function LocationDetailDialog({
                 </div>
               ) : (
                 location.agreements.map((agreement) => (
-                  <Card key={agreement.id} className="hover:shadow-md transition-shadow">
+                  <Card key={agreement.id} className="transition-colors">
                     <CardContent className="pt-4">
                       <div className="flex items-start justify-between mb-3">
                         <div>
@@ -1006,7 +1006,7 @@ export function LocationDetailDialog({
                 </div>
               ) : (
                 localCommissionSummaries.map((summary) => (
-                  <Card key={summary.id} className={`hover:shadow-md transition-shadow ${summary.commissionPaid ? 'border-l-4 border-l-success' : ''}`}>
+                  <Card key={summary.id} className={summary.commissionPaid ? 'border-l-4 border-l-success' : ''}>
                     <CardContent className="pt-4">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-3">

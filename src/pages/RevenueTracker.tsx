@@ -38,12 +38,8 @@ const RevenueTracker = () => {
   };
 
   return (
-    <div className="bg-background">
-      <div className="container mx-auto py-4 sm:py-8 px-4">
-        <PageHeader
-          title="Revenue Tracker"
-          description="Track collections and revenue across your claw machine locations"
-        />
+    <div className="space-y-6">
+        <PageHeader title="Revenue" />
 
         {dueCount > 0 && (
           <Alert className="mb-4 border-primary/30 bg-primary/5">
@@ -60,7 +56,6 @@ const RevenueTracker = () => {
         )}
 
         <RevenueTrackerComponent />
-      </div>
     </div>
   );
 };

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { format, parseISO } from "date-fns";
-import { MapPin, FileText, Wrench, Sparkles, ShieldCheck } from "lucide-react";
+import { MapPin, FileText, Wrench, Gamepad2, ShieldCheck } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { StatCard } from "@/components/shared/StatCard";
 
 interface PortalMachine {
   id: string;
@@ -114,8 +116,8 @@ const OwnerPortal = () => {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
         <div className="mx-auto max-w-2xl px-4 py-5">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Owner portal</p>
-          <h1 className="text-2xl font-bold text-foreground">{location.location_name}</h1>
+          <Logo label="ClawOps" className="h-8 w-8 rounded-[10px]" />
+          <h1 className="mt-3 text-page text-foreground">{location.location_name}</h1>
           {location.address && (
             <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
               <MapPin className="h-3.5 w-3.5" />
@@ -126,25 +128,10 @@ const OwnerPortal = () => {
       </header>
 
       <main className="mx-auto max-w-2xl px-4 py-5 space-y-4">
-        <div className="grid grid-cols-3 gap-3">
-          <Card>
-            <CardContent className="p-3">
-              <p className="text-xs text-muted-foreground">Lifetime</p>
-              <p className="text-lg font-semibold tabular-nums">${totals.lifetime.toFixed(2)}</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-3">
-              <p className="text-xs text-muted-foreground">Paid</p>
-              <p className="text-lg font-semibold tabular-nums">${totals.paid.toFixed(2)}</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-3">
-              <p className="text-xs text-muted-foreground">Outstanding</p>
-              <p className="text-lg font-semibold tabular-nums">${totals.outstanding.toFixed(2)}</p>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 gap-3">
+          <StatCard label="Lifetime" value={`$${totals.lifetime.toFixed(2)}`} />
+          <StatCard label="Paid" value={`$${totals.paid.toFixed(2)}`} />
+          <StatCard label="Outstanding" value={`$${totals.outstanding.toFixed(2)}`} />
         </div>
 
         <Card>
@@ -192,7 +179,7 @@ const OwnerPortal = () => {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" />
+              <Gamepad2 className="h-4 w-4 text-muted-foreground" />
               Machines at this location
             </CardTitle>
           </CardHeader>

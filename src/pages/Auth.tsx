@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Sparkles, Mail, Lock, User, Eye, EyeOff, ArrowLeft, RefreshCw } from "lucide-react";
+import { Mail, Lock, User, Eye, EyeOff, ArrowLeft, RefreshCw } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
 import { toast } from "@/hooks/use-toast";
 import { z } from "zod";
 import PasswordRequirements from "@/components/shared/PasswordRequirements";
@@ -256,27 +257,20 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted p-4">
+    <div className="min-h-screen flex items-center justify-start bg-background p-4 pt-12 pb-56 sm:justify-center sm:p-4">
       <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center">
-            <Sparkles className="h-6 w-6 text-primary-foreground" />
-          </div>
-          <div>
-            <h1 className="font-bold text-2xl text-foreground">ClawOps</h1>
-            <p className="text-xs text-muted-foreground font-medium">Operations suite</p>
-          </div>
+        <div className="mb-8 flex justify-center">
+          <Logo label="ClawOps" className="h-12 w-12" />
         </div>
 
-        <Card className="glass-card border-border/50">
+        <Card>
           <CardHeader className="text-center pb-2">
-            <CardTitle className="text-xl">{isTrial ? "Start Your Free Trial" : "Welcome"}</CardTitle>
-            <CardDescription>
-              {isTrial 
-                ? "Create your account, verify your email, then enter payment details in Stripe. No charge during the 7-day trial." 
-                : "Sign in to your account or create a new one"}
-            </CardDescription>
+            <CardTitle className="text-page">Sign in</CardTitle>
+            {isTrial && (
+              <CardDescription>
+                Create your account, verify your email, then enter payment details. No charge during the 7-day trial.
+              </CardDescription>
+            )}
           </CardHeader>
           <CardContent>
             {showResendVerification ? (
@@ -287,7 +281,7 @@ export default function Auth() {
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
                 >
                   <ArrowLeft className="h-4 w-4" />
-                  Back to login
+                  Back to sign in
                 </button>
                 
                 <div className="space-y-2">
@@ -315,7 +309,7 @@ export default function Auth() {
 
                 <Button type="submit" className="w-full premium-button" disabled={isResendingVerification}>
                   <RefreshCw className={`h-4 w-4 ${isResendingVerification ? 'animate-spin' : ''}`} />
-                  {isResendingVerification ? "Sending..." : "Resend Verification Email"}
+                  {isResendingVerification ? "Sending..." : "Resend verification email"}
                 </Button>
               </form>
             ) : showForgotPassword ? (
@@ -326,7 +320,7 @@ export default function Auth() {
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4"
                 >
                   <ArrowLeft className="h-4 w-4" />
-                  Back to login
+                  Back to sign in
                 </button>
                 
                 <div className="space-y-2">
@@ -353,14 +347,14 @@ export default function Auth() {
                 </div>
 
                 <Button type="submit" className="w-full premium-button" disabled={isResettingPassword}>
-                  {isResettingPassword ? "Sending..." : "Send Reset Link"}
+                  {isResettingPassword ? "Sending..." : "Send reset link"}
                 </Button>
               </form>
             ) : (
             <Tabs defaultValue={defaultTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="login">Login</TabsTrigger>
-                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+                <TabsTrigger value="login">Sign in</TabsTrigger>
+                <TabsTrigger value="signup">Create account</TabsTrigger>
               </TabsList>
 
               <TabsContent value="login">
@@ -414,7 +408,7 @@ export default function Auth() {
                    </button>
  
                   <Button type="submit" className="w-full premium-button" disabled={isLoading}>
-                    {isLoading ? "Signing in..." : "Sign In"}
+                    {isLoading ? "Signing in..." : "Sign in"}
                   </Button>
                 </form>
               </TabsContent>
@@ -422,7 +416,7 @@ export default function Auth() {
               <TabsContent value="signup">
                 <form onSubmit={handleSignup} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-name">Full Name</Label>
+                    <Label htmlFor="signup-name">Full name</Label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
@@ -478,7 +472,7 @@ export default function Auth() {
                   <PasswordRequirements password={signupPassword} />
 
                   <div className="space-y-2">
-                    <Label htmlFor="signup-confirm-password">Confirm Password</Label>
+                    <Label htmlFor="signup-confirm-password">Confirm password</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
@@ -517,7 +511,7 @@ export default function Auth() {
                   </div>
 
                   <Button type="submit" className="w-full premium-button" disabled={isLoading || !acceptedTerms}>
-                    {isLoading ? "Creating account..." : isTrial ? "Create Account & Continue" : "Create Account"}
+                    {isLoading ? "Creating account..." : isTrial ? "Create account & continue" : "Create account"}
                   </Button>
                 </form>
               </TabsContent>

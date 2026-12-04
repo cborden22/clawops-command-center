@@ -45,6 +45,7 @@ import { useMaintenanceReports, MaintenanceReport } from "@/hooks/useMaintenance
 import { toast } from "@/hooks/use-toast";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useSyncedTab } from "@/hooks/useSyncedTab";
+import { StatCard } from "@/components/shared/StatCard";
 
 const ISSUE_TYPE_LABELS: Record<string, string> = {
   not_working: "Not Working",
@@ -216,7 +217,7 @@ function ReportCard({ report, onStatusChange, onResolutionNotesChange, onDelete 
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete Report</AlertDialogTitle>
+                <AlertDialogTitle>Delete report</AlertDialogTitle>
                 <AlertDialogDescription>
                   Are you sure you want to delete this maintenance report? This action cannot be undone.
                 </AlertDialogDescription>
@@ -320,10 +321,7 @@ export default function Maintenance() {
   if (error) {
     return (
       <div className="space-y-6 pb-24 md:pb-6">
-        <PageHeader
-          title="Maintenance Reports"
-          description="Manage and track machine issues reported by customers"
-        />
+        <PageHeader title="Maintenance" />
         <Card className="glass-card border-destructive/30">
           <CardContent className="py-12 text-center">
             <AlertTriangle className="h-12 w-12 mx-auto mb-3 text-destructive" />
@@ -345,12 +343,11 @@ export default function Maintenance() {
   return (
     <div className="space-y-6 pb-24 md:pb-6">
       <PageHeader
-        title="Maintenance Reports"
-        description="Manage and track machine issues reported by customers"
+        title="Maintenance"
         actions={
           <Button onClick={() => setShowAddDialog(true)} className="gap-2">
             <Plus className="h-4 w-4" />
-            Report Issue
+            Report issue
           </Button>
         }
       />
@@ -362,47 +359,10 @@ export default function Maintenance() {
         onSuccess={refetch}
       />
 
-      {/* Stats Summary */}
-      <div className="grid grid-cols-3 gap-4">
-        <Card className="glass-card">
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-warning/10">
-                <AlertTriangle className="h-5 w-5 text-warning" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{totalOpen}</p>
-                <p className="text-xs text-muted-foreground">Open</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="glass-card">
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-info/10">
-                <Wrench className="h-5 w-5 text-info" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{totalInProgress}</p>
-                <p className="text-xs text-muted-foreground">In Progress</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="glass-card">
-          <CardContent className="pt-4 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-success/10">
-                <CheckCircle2 className="h-5 w-5 text-success" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{totalResolved}</p>
-                <p className="text-xs text-muted-foreground">Resolved</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <StatCard label="Open" value={totalOpen} icon={AlertTriangle} />
+        <StatCard label="In progress" value={totalInProgress} icon={Wrench} />
+        <StatCard label="Resolved" value={totalResolved} icon={CheckCircle2} />
       </div>
 
       {/* Tabbed Interface */}

@@ -8,7 +8,7 @@ import { CommissionsOwedList } from "@/components/commissions/CommissionsOwedLis
 import { AgreementGenerator } from "@/components/AgreementGenerator";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MapPin, Sparkles, Map, Receipt, FileText, HandCoins } from "lucide-react";
+import { MapPin, Gamepad2, Map, Receipt, FileText, HandCoins } from "lucide-react";
 import { useLocations } from "@/hooks/useLocationsDB";
 import { useMobileRefresh } from "@/contexts/MobileRefreshContext";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -52,20 +52,10 @@ const Locations = () => {
   }, [isMobile, registerRefresh, unregisterRefresh, refetch]);
 
   return (
-    <div className="bg-background">
-      <div className="container mx-auto py-4 sm:py-8 px-4">
-        <div className="hidden sm:block">
-          <PageHeader
-            title="Locations"
-            description="Manage locations, machines, map view, commissions, and agreements"
-            actions={<BulkLocationExportDialog />}
-          />
-        </div>
-        <div className="sm:hidden flex justify-end mb-3">
-          <BulkLocationExportDialog />
-        </div>
+    <div className="space-y-6">
+        <PageHeader title="Locations" actions={<BulkLocationExportDialog />} />
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 sm:space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
             <TabsList className="bg-muted/50 inline-flex w-auto min-w-full sm:w-full gap-0.5 p-1">
               <TabsTrigger value="locations" className="flex items-center gap-1.5 text-xs sm:text-sm whitespace-nowrap px-3 sm:px-4 flex-1">
@@ -73,7 +63,7 @@ const Locations = () => {
                 <span>Locations</span>
               </TabsTrigger>
               <TabsTrigger value="machines" className="flex items-center gap-1.5 text-xs sm:text-sm whitespace-nowrap px-3 sm:px-4 flex-1">
-                <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                <Gamepad2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                 <span>Machines</span>
               </TabsTrigger>
               <TabsTrigger value="map" className="flex items-center gap-1.5 text-xs sm:text-sm whitespace-nowrap px-3 sm:px-4 flex-1">
@@ -131,7 +121,6 @@ const Locations = () => {
             <AgreementGenerator />
           </TabsContent>
         </Tabs>
-      </div>
     </div>
   );
 };

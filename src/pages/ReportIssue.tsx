@@ -13,7 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AlertTriangle, CheckCircle2, Loader2, Sparkles, MapPin, Calendar, Clock } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, MapPin, Calendar, Clock } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
 import { format } from "date-fns";
 import { z } from "zod";
 import { getMachinePublicInfo, getMachineBySlug, submitMaintenanceReport } from "@/hooks/useMaintenanceReports";
@@ -193,7 +194,7 @@ export default function ReportIssue() {
               Your report has been submitted. The operator will be notified and address the issue as soon as possible.
             </p>
             <Button variant="outline" onClick={() => setIsSubmitted(false)}>
-              Report Another Issue
+              Report another issue
             </Button>
           </CardContent>
         </Card>
@@ -207,12 +208,10 @@ export default function ReportIssue() {
     <div className="min-h-screen bg-background p-4">
       <div className="max-w-md mx-auto space-y-6">
         {/* Machine Info Header */}
-        <Card className="bg-primary/5 border-primary/20">
+        <Card>
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-xl bg-primary/10">
-                <Sparkles className="h-6 w-6 text-primary" />
-              </div>
+              <Logo className="h-10 w-10" />
               <div>
                 <p className="font-semibold text-lg">{machineName}</p>
                 <div className="flex items-center gap-1 text-muted-foreground text-sm">
@@ -222,7 +221,7 @@ export default function ReportIssue() {
               </div>
             </div>
             {/* Read-only date/time display */}
-            <div className="flex items-center gap-4 mt-4 pt-4 border-t border-primary/20 text-sm text-muted-foreground">
+            <div className="flex items-center gap-4 mt-4 pt-4 border-t border-border text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Calendar className="h-3 w-3" />
                 <span>{format(new Date(), "MMMM d, yyyy")}</span>
@@ -238,10 +237,7 @@ export default function ReportIssue() {
         {/* Report Form */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-warning" />
-              Report an Issue
-            </CardTitle>
+            <CardTitle>Report an issue</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -361,7 +357,7 @@ export default function ReportIssue() {
                     Submitting...
                   </>
                 ) : (
-                  "Submit Report"
+                  "Submit report"
                 )}
               </Button>
             </form>

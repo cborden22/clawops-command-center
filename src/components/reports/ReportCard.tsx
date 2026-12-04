@@ -29,8 +29,8 @@ export function ReportCard({
   return (
     <Card 
       className={cn(
-        "transition-all duration-200 hover:shadow-md",
-        onClick && "cursor-pointer hover:border-primary/30",
+        "transition-colors",
+        onClick && "cursor-pointer hover:bg-muted/30 active:bg-muted/50",
         className
       )}
       onClick={onClick}
@@ -91,13 +91,7 @@ export function ReportListItem({
     <div className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
       <div className="flex items-center gap-3">
         {rank !== undefined && (
-          <span className={cn(
-            "w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold",
-            rank === 1 && "bg-warning/20 text-warning",
-            rank === 2 && "bg-muted text-muted-foreground",
-            rank === 3 && "bg-brand-200 text-brand-800",
-            rank > 3 && "bg-muted text-muted-foreground"
-          )}>
+          <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold bg-muted text-muted-foreground">
             {rank}
           </span>
         )}

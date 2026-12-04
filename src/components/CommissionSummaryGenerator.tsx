@@ -432,10 +432,7 @@ export function CommissionSummaryGenerator() {
   return (
     <Card className="border-0 shadow-none bg-transparent">
       <CardHeader className="pb-2">
-        <CardTitle className="flex items-center gap-2 text-xl">
-          <FileText className="h-5 w-5 text-primary" />
-          Generate Report
-        </CardTitle>
+        <CardTitle>Generate report</CardTitle>
         <CardDescription>
           Enter one revenue total, or break it down machine by machine when rates differ
         </CardDescription>
@@ -541,13 +538,13 @@ export function CommissionSummaryGenerator() {
           {/* Quick Date Presets */}
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={setLastWeek}>
-              Last 7 Days
+              Last 7 days
             </Button>
             <Button variant="outline" size="sm" onClick={setThisMonth}>
-              This Month
+              This month
             </Button>
             <Button variant="outline" size="sm" onClick={setLastMonth}>
-              Last Month
+              Last month
             </Button>
           </div>
 
@@ -770,7 +767,7 @@ export function CommissionSummaryGenerator() {
           )}
 
           {/* Live Commission Preview */}
-          <div className="rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 p-6">
+          <div className="rounded-xl bg-card border border-border p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-primary/20 rounded-lg">
@@ -821,7 +818,7 @@ export function CommissionSummaryGenerator() {
           disabled={!isFormValid}
         >
           <Download className="h-5 w-5 mr-2" />
-          Generate Commission Summary PDF
+          Generate commission summary PDF
         </Button>
       </CardContent>
     </Card>

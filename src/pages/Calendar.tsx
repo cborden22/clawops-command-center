@@ -305,7 +305,6 @@ export default function Calendar() {
     <div className="space-y-6">
       <PageHeader
         title="Calendar"
-        description="View and manage your scheduled tasks"
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             <Button variant="outline" size="sm" onClick={handleToday}>
@@ -539,7 +538,7 @@ export default function Calendar() {
                           <div
                             key={task.id}
                             className={cn(
-                              "p-3 rounded-lg border transition-all hover:shadow-md group",
+                              "p-3 rounded-lg border transition-colors group",
                               config.color,
                               isCompleted && "opacity-50"
                             )}

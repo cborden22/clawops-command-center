@@ -1,8 +1,11 @@
-# Quick commission payment roadmap
+# Design foundation roadmap
 
-- [x] Build and test the reusable CommissionsOwedList with filtering, totals, payment animation, and Undo.
-- [x] Add Pay to Mobile Quick Add with location search.
-- [x] Add Commissions owed to Today and prioritize today's route locations.
-- [x] Add unpaid commissions to Location Details and the Locations Commissions tab.
-- [x] Add Mark commission paid to the desktop command palette.
-- [x] Verify focused tests, types, build health, and the payment flow; commit changes.
+- [x] Replace typography, shared type scale, colors, card treatment, and template effects.
+- [x] Create and reuse the claw logo; update favicon and PWA icons.
+- [x] Replace generic Sparkles icons and standardize sentence case.
+- [x] Consolidate page titles, mobile large-title behavior, and PageContainer layouts.
+- [x] Use shared StatCard grids on Dashboard, Revenue, Routes, and Locations.
+- [x] Reflow mobile commission rows with full-width names and compact Paid actions.
+- [x] Make deployed updates activate and reload reliably.
+- [x] Simplify the auth and reset-password presentation.
+- [x] Verify tests, types, builds, and key pages at 375px and 1440px; commit changes.

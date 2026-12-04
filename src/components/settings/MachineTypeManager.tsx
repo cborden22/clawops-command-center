@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sparkles, Plus, Trash2, Loader2 } from "lucide-react";
+import { Gamepad2, Plus, Trash2, Loader2 } from "lucide-react";
 import { useMachineTypesDB } from "@/hooks/useMachineTypesDB";
 import { toast } from "@/hooks/use-toast";
 
@@ -55,7 +55,7 @@ export function MachineTypeManager() {
     <Card className="glass-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-primary" />
+          <Gamepad2 className="h-4 w-4 text-muted-foreground" />
           Machine Types
         </CardTitle>
         <CardDescription>

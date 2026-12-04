@@ -51,6 +51,7 @@ import { useExpenseBudgets } from "@/hooks/useExpenseBudgets";
 import { useMachineCollections } from "@/hooks/useMachineCollections";
 
 import { RemindersWidget } from "@/components/dashboard/RemindersWidget";
+import { PageHeader } from "@/components/shared/PageHeader";
 
 type WidgetId = 'primaryStats' | 'weeklyCalendar' | 'collectionDue' | 'allTimeSummary' | 'topLocations' | 'lowStockAlerts' | 'recentTransactions' | 'quickActions' | 'maintenance' | 'leads' | 'businessHealth' | 'budgetTracking' | 'reminders';
 
@@ -71,8 +72,8 @@ const DEFAULT_WIDGET_ORDER: WidgetConfig[] = [
   { id: 'maintenance', label: 'Maintenance', visible: true, size: 'md' },
   { id: 'leads', label: 'Leads Pipeline', visible: true, size: 'md' },
   { id: 'reminders', label: 'Upcoming & Overdue', visible: true, size: 'md' },
-  { id: 'allTimeSummary', label: 'All-Time Summary', visible: true, size: 'sm' },
-  { id: 'topLocations', label: 'Top Locations', visible: true, size: 'sm' },
+  { id: 'allTimeSummary', label: 'All-time summary', visible: true, size: 'sm' },
+  { id: 'topLocations', label: 'Top locations', visible: true, size: 'sm' },
   { id: 'lowStockAlerts', label: 'Low Stock Alerts', visible: true, size: 'sm' },
   { id: 'recentTransactions', label: 'Recent Transactions', visible: true, size: 'md' },
   { id: 'quickActions', label: 'Quick Actions', visible: true, size: 'full' },
@@ -342,7 +343,7 @@ export default function Dashboard() {
       cards.push(
         <StatCard
           key="locations"
-          label="Active Locations"
+          label="Active locations"
           value={activeLocations.length}
           hint={`${totalMachines} machines`}
           icon={MapPin}
@@ -354,7 +355,7 @@ export default function Dashboard() {
       cards.push(
         <StatCard
           key="income"
-          label="Month Income"
+          label="Month income"
           value={formatCurrency(totalIncome, { cents: false })}
           hint={format(now, "MMMM")}
           icon={TrendingUp}
@@ -364,7 +365,7 @@ export default function Dashboard() {
       cards.push(
         <StatCard
           key="profit"
-          label="Net Profit"
+          label="Net profit"
           value={formatCurrency(netProfit, { cents: false })}
           hint={netProfit >= 0 ? "Profit this month" : "Loss this month"}
           icon={Wallet}
@@ -408,25 +409,25 @@ export default function Dashboard() {
       <CardHeader className="pb-3">
         <CardTitle className="text-lg flex items-center gap-2">
           <BarChart3 className="h-5 w-5 text-primary" />
-          All-Time Summary
+          All-time summary
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex justify-between items-center p-3 rounded-lg bg-success/5 border border-success/10">
+        <div className="flex justify-between items-center p-3 rounded-lg border border-border">
           <div className="flex items-center gap-3">
             <TrendingUp className="h-5 w-5 text-success" />
             <span className="text-sm font-medium">Total Revenue</span>
           </div>
           <span className="text-lg font-bold text-success">{formatCurrency(allTimeIncome)}</span>
         </div>
-        <div className="flex justify-between items-center p-3 rounded-lg bg-destructive/5 border border-destructive/10">
+        <div className="flex justify-between items-center p-3 rounded-lg border border-border">
           <div className="flex items-center gap-3">
             <TrendingDown className="h-5 w-5 text-destructive" />
             <span className="text-sm font-medium">Total Expenses</span>
           </div>
           <span className="text-lg font-bold text-destructive">{formatCurrency(allTimeExpenses)}</span>
         </div>
-        <div className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/10">
+        <div className="flex justify-between items-center p-3 rounded-lg border border-border">
           <div className="flex items-center gap-3">
             <Wallet className="h-5 w-5 text-primary" />
             <span className="text-sm font-medium">All-Time Profit</span>
@@ -447,7 +448,7 @@ export default function Dashboard() {
       <CardHeader className="pb-3 flex flex-row items-center justify-between">
         <CardTitle className="text-lg flex items-center gap-2">
           <Activity className="h-5 w-5 text-primary" />
-          Top Locations
+          Top locations
         </CardTitle>
         <Link to="/locations">
           <Button variant="ghost" size="sm" className="gap-1 text-xs">
@@ -647,12 +648,10 @@ export default function Dashboard() {
     if (permissions.isOwner || permissions.canViewLocations) {
       actions.push(
         <Link key="locations" to="/locations?tab=locations&new=1">
-          <Card className="glass-card hover:shadow-hover transition-all duration-300 cursor-pointer group">
+          <Card className="cursor-pointer transition-colors hover:bg-muted/30 active:bg-muted/50">
             <CardContent className="p-3 sm:p-4 flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                <MapPin className="h-5 w-5 text-primary" />
-              </div>
-              <span className="font-medium text-sm">Add Location</span>
+              <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="font-medium text-sm">Add location</span>
             </CardContent>
           </Card>
         </Link>
@@ -662,12 +661,10 @@ export default function Dashboard() {
     if (permissions.isOwner || permissions.canViewRevenue) {
       actions.push(
         <Link key="revenue" to="/revenue">
-          <Card className="glass-card hover:shadow-hover transition-all duration-300 cursor-pointer group">
+          <Card className="cursor-pointer transition-colors hover:bg-muted/30 active:bg-muted/50">
             <CardContent className="p-3 sm:p-4 flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-success/10 group-hover:bg-success/20 transition-colors">
-                <DollarSign className="h-5 w-5 text-success" />
-              </div>
-              <span className="font-medium text-sm">Log Revenue</span>
+              <DollarSign className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="font-medium text-sm">Log revenue</span>
             </CardContent>
           </Card>
         </Link>
@@ -677,11 +674,9 @@ export default function Dashboard() {
     if (permissions.isOwner || permissions.canViewDocuments) {
       actions.push(
         <Link key="commission" to="/locations?tab=commissions">
-          <Card className="glass-card hover:shadow-hover transition-all duration-300 cursor-pointer group">
+          <Card className="cursor-pointer transition-colors hover:bg-muted/30 active:bg-muted/50">
             <CardContent className="p-3 sm:p-4 flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-warning/10 group-hover:bg-warning/20 transition-colors">
-                <BarChart3 className="h-5 w-5 text-warning" />
-              </div>
+              <BarChart3 className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="font-medium text-sm">Commission</span>
             </CardContent>
           </Card>
@@ -692,11 +687,9 @@ export default function Dashboard() {
     if (permissions.isOwner || permissions.canViewInventory) {
       actions.push(
         <Link key="inventory" to="/inventory">
-          <Card className="glass-card hover:shadow-hover transition-all duration-300 cursor-pointer group">
+          <Card className="cursor-pointer transition-colors hover:bg-muted/30 active:bg-muted/50">
             <CardContent className="p-3 sm:p-4 flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-info/10 group-hover:bg-info/20 transition-colors">
-                <Package className="h-5 w-5 text-info" />
-              </div>
+              <Package className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="font-medium text-sm">Inventory</span>
             </CardContent>
           </Card>
@@ -766,7 +759,7 @@ export default function Dashboard() {
 
   if (!isLoaded) {
     return (
-      <div className="space-y-4 sm:space-y-6 px-4 sm:px-0 animate-fade-in">
+      <div className="space-y-6 animate-fade-in">
         <div className="space-y-1">
           <Skeleton className="h-8 w-48" />
           <Skeleton className="h-4 w-72" />
@@ -783,20 +776,12 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-fade-in px-4 sm:px-0">
-      {/* Welcome Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-border pb-5">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            {format(now, "EEEE, MMMM d")}
-          </p>
-          <h1 className="mt-1 text-3xl sm:text-4xl text-foreground">
-            {now.getHours() < 12 ? "Good morning" : now.getHours() < 17 ? "Good afternoon" : "Good evening"}
-          </h1>
-          <p className="mt-1 text-muted-foreground text-sm sm:text-base">
-            Here's how the route is doing this month.
-          </p>
-        </div>
+    <div className="space-y-6 animate-fade-in">
+      <div>
+        <PageHeader title="Dashboard" />
+        <p className="mt-1 text-sm text-muted-foreground">
+          {format(now, "EEEE, MMMM d")}
+        </p>
       </div>
 
       <OnboardingChecklist />

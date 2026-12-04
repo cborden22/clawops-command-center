@@ -32,8 +32,19 @@ export default {
 		},
 		extend: {
 			fontFamily: {
-				'inter': ['Figtree', 'system-ui', 'sans-serif'],
-				'display': ['Fraunces', 'Georgia', 'serif'],
+				'sans': ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
+				'inter': ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
+				'display': ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
+			},
+			fontSize: {
+				'xs': ['12px', { lineHeight: '16px' }],
+				'sm': ['13px', { lineHeight: '18px' }],
+				'base': ['15px', { lineHeight: '22px' }],
+				'lg': ['17px', { lineHeight: '24px' }],
+				'xl': ['17px', { lineHeight: '24px' }],
+				'2xl': ['22px', { lineHeight: '28px' }],
+				'3xl': ['28px', { lineHeight: '34px' }],
+				'page': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '600' }],
 			},
 			colors: {
 				border: 'hsl(var(--border))',

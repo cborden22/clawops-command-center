@@ -243,15 +243,7 @@ const LocationMap = () => {
   }
 
   return (
-    <div className="bg-background">
-      <div className="container mx-auto py-4 sm:py-8 px-4">
-        <div className="mb-4 sm:mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Location Map</h1>
-          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-            Visual overview of all your locations color-coded by performance
-          </p>
-        </div>
-
+    <div>
         <div className="flex flex-wrap gap-4 mb-4">
           <div className="flex items-center gap-2 text-sm">
             <div className="w-3 h-3 rounded-full bg-success" /> Above average
@@ -285,7 +277,6 @@ const LocationMap = () => {
             )}
           </div>
         )}
-      </div>
     </div>
   );
 };

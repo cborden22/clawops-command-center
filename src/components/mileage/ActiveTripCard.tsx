@@ -78,7 +78,7 @@ export function ActiveTripCard({
   };
 
   return (
-    <Card className="border-primary/30 bg-gradient-to-br from-primary/5 to-transparent overflow-hidden">
+    <Card className="overflow-hidden">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg flex items-center gap-2">
@@ -102,7 +102,7 @@ export function ActiveTripCard({
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Discard Trip?</AlertDialogTitle>
+                <AlertDialogTitle>Discard trip?</AlertDialogTitle>
                 <AlertDialogDescription>
                   This will permanently delete this in-progress trip. This action cannot be undone.
                 </AlertDialogDescription>
@@ -178,7 +178,7 @@ export function ActiveTripCard({
               <p className="text-xs text-muted-foreground mb-1">Miles</p>
               <p className="text-2xl font-bold text-foreground">{calculatedMiles.toFixed(1)}</p>
             </div>
-            <div className="p-3 rounded-lg bg-success/10 text-center">
+            <div className="p-3 rounded-lg bg-background text-center border border-border">
               <p className="text-xs text-muted-foreground mb-1">Est. Deduction</p>
               <p className="text-2xl font-bold text-success dark:text-success">
                 ${estimatedDeduction.toFixed(2)}
@@ -201,7 +201,7 @@ export function ActiveTripCard({
           ) : (
             <>
               <CheckCircle className="h-5 w-5" />
-              Complete Trip
+              Complete trip
             </>
           )}
         </Button>

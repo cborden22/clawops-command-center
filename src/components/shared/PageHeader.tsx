@@ -28,7 +28,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4 sm:mb-6",
+        "flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3",
         className
       )}
     >
@@ -38,14 +38,14 @@ export function PageHeader({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 shrink-0 -ml-2"
+              className="h-11 w-11 shrink-0 -ml-2"
               onClick={() => navigate(backTo)}
               aria-label="Go back"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
           )}
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground truncate">
+          <h1 className="text-page text-foreground">
             {title}
           </h1>
         </div>

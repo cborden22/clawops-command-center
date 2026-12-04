@@ -2,16 +2,17 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Paperclip, Eye, Download, Loader2, Receipt, ChevronLeft } from "lucide-react";
+import { Paperclip, Eye, Download, Loader2 } from "lucide-react";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { formatCurrency } from "@/lib/utils";
 import { format } from "date-fns";
 import { useRevenueEntries, RevenueEntry } from "@/hooks/useRevenueEntriesDB";
 import { useLocations } from "@/hooks/useLocationsDB";
 import { useReceiptViewer } from "@/hooks/useReceiptViewer";
 import { ReceiptModal } from "@/components/shared/ReceiptModal";
-import { useNavigate } from "react-router-dom";
+
 
 export function MobileReceiptList() {
-  const navigate = useNavigate();
   const { entries, isLoaded } = useRevenueEntries();
   const { getLocationById } = useLocations();
   const { viewReceipt, downloadReceipt, loadingReceiptId } = useReceiptViewer();
@@ -66,36 +67,20 @@ export function MobileReceiptList() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      {/* Header */}
-      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-lg border-b px-4 py-3">
-        <div className="flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate(-1)}
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </Button>
-          <div>
-            <h1 className="text-lg font-semibold flex items-center gap-2">
-              <Receipt className="h-5 w-5" />
-              Your Receipts
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              {entriesWithReceipts.length} receipt{entriesWithReceipts.length !== 1 ? 's' : ''} attached
-            </p>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <PageHeader title="Receipts" />
+        <p className="mt-1 text-sm text-muted-foreground">
+          {entriesWithReceipts.length} receipt{entriesWithReceipts.length !== 1 ? 's' : ''} attached
+        </p>
       </div>
 
-      {/* Receipt List */}
-      <div className="p-4 space-y-3">
+      <div className="space-y-3">
         {entriesWithReceipts.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center">
               <Paperclip className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-              <h3 className="font-medium text-foreground mb-2">No Receipts Yet</h3>
+              <h3 className="font-medium text-foreground mb-2">No receipts yet</h3>
               <p className="text-sm text-muted-foreground">
                 Attach receipts when logging expenses to see them here.
               </p>
@@ -116,7 +101,7 @@ export function MobileReceiptList() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="font-medium text-foreground">
-                          ${entry.amount.toFixed(2)}
+                          {formatCurrency(entry.amount)}
                         </p>
                         <p className="text-sm text-muted-foreground truncate">
                           {getLocationName(entry.locationId)}

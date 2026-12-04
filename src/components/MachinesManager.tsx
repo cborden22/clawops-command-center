@@ -40,7 +40,7 @@ import {
   Trash2,
   Edit,
   Search,
-  Sparkles,
+  Gamepad2,
   MapPin,
   QrCode,
   CalendarIcon,
@@ -58,6 +58,7 @@ import { PaginationControls } from "@/components/shared/PaginationControls";
 import { cn, formatCurrency } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { HelpTooltip } from "@/components/shared/HelpTooltip";
+import { StatCard } from "@/components/shared/StatCard";
 
 interface MachineWithLocation {
   machineType: MachineType;
@@ -221,47 +222,17 @@ export function MachinesManager() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        <Card className="glass-card hover:shadow-hover transition-all duration-300 group overflow-hidden col-span-2">
-          <CardContent className="pt-6 relative">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-500" />
-            <div className="flex items-center gap-4 relative">
-              <div className="p-3 rounded-xl bg-gradient-to-br from-primary to-primary/80 shadow-lg group-hover:scale-110 transition-transform duration-300">
-                <Sparkles className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Total Machines</p>
-                <p className="text-3xl font-bold text-foreground tracking-tight">
-                  {totalMachines}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+        <StatCard label="Total machines" value={totalMachines} icon={Gamepad2} />
         {machinesByType.map((type) => (
-          <Card
-            key={type.value}
-            className="glass-card hover:shadow-hover transition-all duration-300 group overflow-hidden"
-          >
-            <CardContent className="pt-4 pb-4">
-              <p className="text-xs font-medium text-muted-foreground truncate">{type.label}</p>
-              <p className="text-2xl font-bold text-foreground tracking-tight">{type.count}</p>
-            </CardContent>
-          </Card>
+          <StatCard key={type.value} label={type.label} value={type.count} />
         ))}
       </div>
 
       {/* Machines Table */}
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="flex flex-row items-center justify-between bg-gradient-to-r from-primary/5 to-transparent border-b border-border/50 gap-4 flex-wrap">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <Sparkles className="h-4 w-4 text-primary" />
-            </div>
-            All Machines
-          </CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between border-b border-border gap-4 flex-wrap">
+          <CardTitle>All machines</CardTitle>
           <div className="flex items-center gap-2 flex-wrap">
             {allMachines.length > 0 && (
               <Button variant="outline" onClick={() => setShowBulkIds(true)} className="gap-2">
@@ -272,22 +243,19 @@ export function MachinesManager() {
             {allMachines.length > 0 && (
               <Button variant="outline" onClick={() => setShowBatchQR(true)} className="gap-2">
                 <Printer className="h-4 w-4" />
-                <span className="hidden sm:inline">Print QR Sheet</span>
+                <span className="hidden sm:inline">Print QR sheet</span>
               </Button>
             )}
             <Dialog open={showAddDialog} onOpenChange={(open) => !open && handleDialogClose()}>
               <DialogTrigger asChild>
                 <Button className="premium-button" onClick={() => setShowAddDialog(true)}>
                   <Plus className="h-4 w-4 mr-2" />
-                  Add Machine
+                  Add machine
                 </Button>
               </DialogTrigger>
             <DialogContent className="max-w-md">
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-primary" />
-                  {editingMachine ? "Edit Machine" : "Add New Machine"}
-                </DialogTitle>
+                <DialogTitle>{editingMachine ? "Edit machine" : "Add machine"}</DialogTitle>
                 <DialogDescription>
                   {editingMachine
                     ? "Update the machine details below."
@@ -523,7 +491,7 @@ export function MachinesManager() {
 
                 <div className="flex gap-2 pt-4">
                   <Button onClick={handleSubmit} className="flex-1 premium-button">
-                    {editingMachine ? "Update Machine" : "Add Machine"}
+                    {editingMachine ? "Update machine" : "Add machine"}
                   </Button>
                   <Button variant="outline" onClick={handleDialogClose}>
                     Cancel
@@ -560,7 +528,7 @@ export function MachinesManager() {
           {/* Table or Empty State */}
           {allMachines.length === 0 ? (
             <EmptyState
-              icon={Sparkles}
+              icon={Gamepad2}
               title="No machines yet"
               description="Add machines to your locations to get started."
             />

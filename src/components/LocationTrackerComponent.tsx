@@ -32,7 +32,7 @@ import {
   Building2,
   Phone,
   User,
-  Sparkles,
+  Gamepad2,
   Search,
   Eye,
   Calendar,
@@ -44,6 +44,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { SkeletonGrid, SkeletonList } from "@/components/shared/SkeletonGrid";
 import { cn } from "@/lib/utils";
 import { useLocations, Location, MachineType } from "@/hooks/useLocationsDB";
+import { StatCard } from "@/components/shared/StatCard";
 import { useAppSettings } from "@/contexts/AppSettingsContext";
 import { useMachineTypesDB } from "@/hooks/useMachineTypesDB";
 import { LocationDetailDialog } from "./LocationDetailDialog";
@@ -309,84 +310,28 @@ export function LocationTrackerComponent() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Stats Cards */}
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        <Card className="glass-card overflow-hidden">
-          <CardContent className="p-3 sm:pt-6 sm:px-6">
-            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-              <div className="p-2 sm:p-3 rounded-xl bg-gradient-to-br from-primary to-primary/80 shadow-lg">
-                <Building2 className="h-4 w-4 sm:h-6 sm:w-6 text-primary-foreground" />
-              </div>
-              <div className="text-center sm:text-left">
-                <p className="text-xs sm:text-sm font-medium text-muted-foreground">
-                  Total
-                </p>
-                <p className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-                  {locations.length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card overflow-hidden">
-          <CardContent className="p-3 sm:pt-6 sm:px-6">
-            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-              <div className="p-2 sm:p-3 rounded-xl bg-gradient-to-br from-muted to-muted/80 shadow-md">
-                <MapPin className="h-4 w-4 sm:h-6 sm:w-6 text-muted-foreground" />
-              </div>
-              <div className="text-center sm:text-left">
-                <p className="text-xs sm:text-sm font-medium text-muted-foreground">
-                  Active
-                </p>
-                <p className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-                  {activeLocations.length}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card overflow-hidden">
-          <CardContent className="p-3 sm:pt-6 sm:px-6">
-            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-              <div className="p-2 sm:p-3 rounded-xl bg-gradient-to-br from-muted to-muted/80 shadow-md">
-                <Sparkles className="h-4 w-4 sm:h-6 sm:w-6 text-muted-foreground" />
-              </div>
-              <div className="text-center sm:text-left">
-                <p className="text-xs sm:text-sm font-medium text-muted-foreground">
-                  Machines
-                </p>
-                <p className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-                  {totalMachines}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <StatCard label="Total locations" value={locations.length} icon={Building2} />
+        <StatCard label="Active locations" value={activeLocations.length} icon={MapPin} />
+        <StatCard label="Total machines" value={totalMachines} icon={Gamepad2} />
       </div>
 
       {/* Locations Table Card */}
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="flex flex-row items-center justify-between bg-gradient-to-r from-primary/5 to-transparent border-b border-border/50 gap-4 flex-wrap">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <MapPin className="h-4 w-4 text-primary" />
-            </div>
-            All Locations
-          </CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between border-b border-border gap-4 flex-wrap">
+          <CardTitle>All locations</CardTitle>
           <Dialog open={showAddDialog} onOpenChange={(open) => !open && handleDialogClose()}>
             <DialogTrigger asChild>
               <Button className="premium-button" onClick={() => setShowAddDialog(true)}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add Location
+                Add location
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   <Building2 className="h-5 w-5 text-primary" />
-                  {editingLocation ? "Edit Location" : "Add New Location"}
+                  {editingLocation ? "Edit location" : "Add location"}
                 </DialogTitle>
                 <DialogDescription>
                   {editingLocation
@@ -486,8 +431,8 @@ export function LocationTrackerComponent() {
                 {/* Machine & Commission Info */}
                 <div className="space-y-4">
                   <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                    <Sparkles className="h-4 w-4" />
-                    Machine & Commission Details
+                    <Gamepad2 className="h-4 w-4" />
+                    Machine & commission details
                   </h3>
                   
                   {/* Machine Types */}
@@ -819,7 +764,7 @@ export function LocationTrackerComponent() {
 
                 <div className="flex gap-2 pt-4">
                   <Button onClick={handleSubmit} className="flex-1 premium-button">
-                    {editingLocation ? "Update Location" : "Add Location"}
+                    {editingLocation ? "Update location" : "Add location"}
                   </Button>
                   <Button variant="outline" onClick={handleDialogClose}>
                     Cancel
@@ -866,7 +811,7 @@ export function LocationTrackerComponent() {
             <EmptyState
               icon={MapPin}
               title="No locations yet"
-              description={'Click "Add Location" to get started.'}
+              description={'Click "Add location" to get started.'}
             />
           ) : filteredLocations.length === 0 ? (
             <EmptyState

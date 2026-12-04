@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { useRoutes } from "@/hooks/useRoutesDB";
 import { useRouteRun } from "@/hooks/useRouteRun";
 import { useLocations } from "@/hooks/useLocationsDB";
@@ -147,12 +148,12 @@ const Today = () => {
   };
 
   return (
-    <div className="container mx-auto max-w-5xl px-4 py-4 sm:py-8 space-y-4 sm:space-y-6">
+    <div className="space-y-6">
       <div>
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">
+        <PageHeader title="Today" />
+        <p className="mt-1 text-sm text-muted-foreground">
           {format(new Date(), "EEEE, MMMM d")}
         </p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Today</h1>
       </div>
 
       {isLoading ? (
@@ -164,13 +165,13 @@ const Today = () => {
               icon={RouteIcon}
               title="No route scheduled for today"
               description="Build a route or start one manually to get a guided run with collections, photos, and mileage."
-              action={<Button onClick={() => navigate("/mileage")}>Go to Routes</Button>}
+              action={<Button onClick={() => navigate("/mileage")}>Go to routes</Button>}
             />
           </CardContent>
         </Card>
       ) : (
-        <Card className="border-primary/30 overflow-hidden">
-          <div className="bg-primary/10 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <Card className="overflow-hidden">
+          <div className="border-b border-border px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-medium text-primary">
                 {activeRun ? "Run in progress" : "Suggested for today"}

@@ -4,7 +4,7 @@ import { LeadCard } from './LeadCard';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { Sparkles, Phone, HandshakeIcon, Trophy, XCircle } from 'lucide-react';
+import { CircleDot, Phone, HandshakeIcon, Trophy, XCircle } from 'lucide-react';
 
 const TABLET_BREAKPOINT = 1024;
 
@@ -29,7 +29,7 @@ interface LeadsPipelineProps {
 }
 
 const statusColumns: { status: LeadStatus; label: string; icon: React.ComponentType<{ className?: string }>; color: string }[] = [
-  { status: 'new', label: 'New', icon: Sparkles, color: 'bg-primary/20 text-primary border-primary/30' },
+  { status: 'new', label: 'New', icon: CircleDot, color: 'bg-primary/20 text-primary border-primary/30' },
   { status: 'contacted', label: 'Contacted', icon: Phone, color: 'bg-info/20 text-info border-info/30' },
   { status: 'negotiating', label: 'Negotiating', icon: HandshakeIcon, color: 'bg-info/20 text-info border-info/30' },
   { status: 'won', label: 'Won', icon: Trophy, color: 'bg-success/20 text-success border-success/30' },
@@ -81,7 +81,7 @@ export function LeadsPipeline({ leads, onLeadClick, onStatusChange }: LeadsPipel
   if (isTabletOrMobile) {
     const activeLeads = getLeadsForStatus(activeStatus);
     const activeColumn = statusColumns.find(c => c.status === activeStatus);
-    const ActiveIcon = activeColumn?.icon || Sparkles;
+    const ActiveIcon = activeColumn?.icon || CircleDot;
 
     return (
       <div className="space-y-4">

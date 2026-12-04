@@ -111,31 +111,31 @@ export function CommissionsOwedList({
             <li
               key={row.summary.id}
               className={cn(
-                "flex items-center gap-3 rounded-lg border border-border/60 bg-background/40 px-3 motion-safe:transition-all motion-safe:duration-150",
+                "grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 rounded-xl border border-border bg-card px-3 motion-safe:transition-all motion-safe:duration-150",
                 compact ? "py-2.5" : "py-3",
                 exitingId === row.summary.id && "translate-x-3 opacity-0",
               )}
             >
-              <div className="min-w-0 flex-1">
-                <p className="font-medium text-sm truncate">{row.locationName}</p>
-                <p className="text-xs text-muted-foreground">
+              <p className="col-span-full min-w-0 text-base font-medium leading-6 line-clamp-2">{row.locationName}</p>
+              <div className="min-w-0 self-center">
+                <p className="text-sm text-muted-foreground">
                   {formatCommissionPeriod(row.summary.startDate, row.summary.endDate)}
                 </p>
+                <p className="text-base font-semibold tabular-nums">
+                  {formatCurrency(row.summary.commissionAmount)}
+                </p>
               </div>
-              <p className="shrink-0 text-sm font-semibold tabular-nums">
-                {formatCurrency(row.summary.commissionAmount)}
-              </p>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                className="min-h-11 shrink-0 px-3"
+                className="min-h-11 shrink-0 self-center rounded-full px-4"
                 disabled={pendingId !== null}
                 onClick={() => void handleMarkPaid(row)}
                 aria-label={`Mark ${row.locationName} commission paid`}
               >
                 {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                <span>{isPending ? "Saving" : "Mark paid"}</span>
+                <span>{isPending ? "Saving" : "Paid"}</span>
               </Button>
             </li>
           );

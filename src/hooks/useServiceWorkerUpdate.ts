@@ -1,41 +1,81 @@
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { registerSW } from "virtual:pwa-register";
+
+const PREVIEW_LABEL = /^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/;
+const PREVIEW_DOMAINS = [".lovable.app", ".gpt-eng.com", ".gptengineer.run"];
+const PROJECT_DEV_HOST = "project--3611e229-271e-47ec-9c84-d27648251bea-dev";
+
+function isRefusedContext() {
+  const hostname = window.location.hostname.toLowerCase();
+  const firstLabel = hostname.split(".")[0];
+  const isPreview = PREVIEW_DOMAINS.some((domain) => hostname.endsWith(domain)) && PREVIEW_LABEL.test(firstLabel);
+  const isProjectDev = PREVIEW_DOMAINS.some((domain) => hostname === `${PROJECT_DEV_HOST}${domain}`);
+
+  return (
+    !import.meta.env.PROD ||
+    window.self !== window.top ||
+    isPreview ||
+    isProjectDev ||
+    hostname === "lovableproject.com" ||
+    hostname.endsWith(".lovableproject.com") ||
+    hostname === "lovableproject-dev.com" ||
+    hostname.endsWith(".lovableproject-dev.com") ||
+    hostname === "beta.lovable.dev" ||
+    hostname.endsWith(".beta.lovable.dev") ||
+    new URLSearchParams(window.location.search).get("sw") === "off"
+  );
+}
+
+async function unregisterAppWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  await Promise.all(
+    registrations
+      .filter((registration) => {
+        const scriptUrl = registration.active?.scriptURL || registration.waiting?.scriptURL || registration.installing?.scriptURL;
+        return scriptUrl ? new URL(scriptUrl).pathname === "/sw.js" : registration.scope === `${window.location.origin}/`;
+      })
+      .map((registration) => registration.unregister()),
+  );
+}
 
 export function useServiceWorkerUpdate() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateSW, setUpdateSW] = useState<((reload?: boolean) => Promise<void>) | null>(null);
 
   useEffect(() => {
-    // Register the service worker only after the window has fully loaded.
-    // Registering immediately lets the SW (clientsClaim: true) seize control
-    // mid-first-load and abort in-flight media fetches (e.g. the sales video).
-    let cleanup: (() => void) | undefined;
+    let removeLoadListener: (() => void) | undefined;
+    let removeControllerListener: (() => void) | undefined;
 
     const doRegister = () => {
+      if (isRefusedContext()) {
+        void unregisterAppWorker();
+        return;
+      }
+
+      let hadController = Boolean(navigator.serviceWorker.controller);
+      let reloading = false;
+      const onControllerChange = () => {
+        if (!hadController) {
+          hadController = true;
+          return;
+        }
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      };
+      navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+      removeControllerListener = () => navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+
       const updateFunction = registerSW({
+        immediate: false,
         onNeedRefresh() {
-          // New content available - show update prompt
-          console.log("PWA: New content available, update ready");
           setUpdateAvailable(true);
         },
-        onOfflineReady() {
-          console.log("PWA: App ready to work offline");
-        },
-        onRegisteredSW(swUrl, registration) {
-          console.log("PWA: Service worker registered:", swUrl);
-          // Check for updates every 30 minutes
-          if (registration) {
-            setInterval(() => {
-              console.log("PWA: Checking for updates...");
-              registration.update();
-            }, 30 * 60 * 1000);
-          }
-        },
         onRegisterError(error) {
-          console.error("PWA: Service worker registration error:", error);
+          console.error("PWA registration failed", error);
         },
       });
-
       setUpdateSW(() => updateFunction);
     };
 
@@ -43,37 +83,21 @@ export function useServiceWorkerUpdate() {
       doRegister();
     } else {
       window.addEventListener("load", doRegister, { once: true });
-      cleanup = () => window.removeEventListener("load", doRegister);
+      removeLoadListener = () => window.removeEventListener("load", doRegister);
     }
 
-    return cleanup;
+    return () => {
+      removeLoadListener?.();
+      removeControllerListener?.();
+    };
   }, []);
 
   const applyUpdate = useCallback(async () => {
-    console.log("PWA: Applying update...");
-    
-    if (updateSW) {
-      try {
-        await updateSW(true); // true = reload after update
-      } catch (error) {
-        console.error("PWA: Update call failed:", error);
-      }
-      
-      // Fallback: force reload if updateSW doesn't trigger reload within 500ms
-      setTimeout(() => {
-        console.log("PWA: Fallback reload triggered");
-        window.location.reload();
-      }, 500);
-    } else {
-      // No updateSW function available, just reload
-      console.log("PWA: No updateSW function, forcing reload");
-      window.location.reload();
-    }
+    if (updateSW) await updateSW(true);
+    else window.location.reload();
   }, [updateSW]);
 
-  const dismissUpdate = useCallback(() => {
-    setUpdateAvailable(false);
-  }, []);
+  const dismissUpdate = useCallback(() => setUpdateAvailable(false), []);
 
   return { updateAvailable, applyUpdate, dismissUpdate };
 }

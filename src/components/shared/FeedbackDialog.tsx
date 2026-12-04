@@ -23,13 +23,13 @@ interface FeedbackDialogProps {
 const feedbackTypes: { value: FeedbackType; label: string; icon: React.ReactNode; description: string }[] = [
   {
     value: "bug",
-    label: "Bug Report",
+    label: "Bug report",
     icon: <Bug className="h-4 w-4" />,
     description: "Something isn't working correctly",
   },
   {
     value: "feature",
-    label: "Feature Request",
+    label: "Feature request",
     icon: <Lightbulb className="h-4 w-4" />,
     description: "Suggest a new feature or improvement",
   },
@@ -69,7 +69,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <MessageSquare className="h-5 w-5 text-primary" />
-            Report an Issue
+            Report an issue
           </DialogTitle>
           <DialogDescription>
             Let us know about bugs, feature requests, or anything else.
@@ -146,7 +146,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
             onClick={handleSubmit}
             disabled={isSubmitting || !description.trim()}
           >
-            {isSubmitting ? "Submitting..." : "Submit Feedback"}
+            {isSubmitting ? "Submitting..." : "Submit feedback"}
           </Button>
         </div>
       </DialogContent>

@@ -43,9 +43,8 @@ export function LeadCard({ lead, onClick, isDragging }: LeadCardProps) {
     <Card
       onClick={onClick}
       className={cn(
-        'cursor-pointer transition-all duration-200 hover:shadow-md hover:scale-[1.02] border-border/50',
-        'bg-card/80 backdrop-blur-sm',
-        isDragging && 'opacity-50 rotate-2 scale-105 shadow-xl'
+        'cursor-pointer transition-colors hover:bg-muted/30 active:bg-muted/50',
+        isDragging && 'opacity-50'
       )}
     >
       <CardContent className="p-3 space-y-2">

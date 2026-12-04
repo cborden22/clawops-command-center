@@ -410,54 +410,13 @@ export default function Documents() {
 
   return (
     <div className="space-y-8">
-      {/* Hero Section */}
-      <div className="relative">
-        <div className="absolute inset-0 bg-gradient-to-r from-brand-500/10 to-brand-600/5 rounded-2xl blur-xl" />
-        <div className="relative glass-card p-8 rounded-2xl">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-4">
-              <div className="relative">
-                <div className="p-3 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl shadow-lg">
-                  <FileText className="h-8 w-8 text-primary-foreground" />
-                </div>
-                <div className="absolute -inset-1 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl opacity-20 blur animate-glow" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-brand-500 to-brand-600 bg-clip-text text-transparent">
-                  Location Agreement Creator
-                </h1>
-                <p className="text-muted-foreground text-lg mt-2">
-                  Create professional claw machine placement agreements
-                </p>
-              </div>
-            </div>
-            <Button 
-              variant="outline"
-              onClick={handleClearForm}
-            >
-              Clear Form
-            </Button>
-          </div>
-          
-          <div className="flex items-center gap-6 mt-6">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <FileText className="h-4 w-4 text-brand-500" />
-              <span>Legal Documents</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Download className="h-4 w-4 text-brand-500" />
-              <span>PDF Generation</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <FileText className="h-4 w-4 text-brand-500" />
-              <span>Professional Templates</span>
-            </div>
-          </div>
-        </div>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-page">Location agreement creator</h1>
+        <Button variant="outline" onClick={handleClearForm}>Clear form</Button>
       </div>
 
       {/* Main Content */}
-      <div className="glass-card rounded-2xl border-white/10 accent-glow">
+      <div className="rounded-xl border border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
@@ -503,7 +462,7 @@ export default function Documents() {
                     Add locations in the Location Tracker to quickly fill in business details.
                   </p>
                   <Button asChild variant="outline" size="sm" className="mt-3">
-                    <Link to="/locations">Go to Locations</Link>
+                    <Link to="/locations">Go to locations</Link>
                   </Button>
                 </div>
               </div>

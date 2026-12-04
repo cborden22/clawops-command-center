@@ -1232,7 +1232,7 @@ export function InventoryTrackerComponent() {
       {/* Floating Cart Summary - Stock Run */}
       {isStockRunMode && cart.length > 0 && (
         <div className="fixed bottom-20 left-4 right-4 z-50">
-          <Card className="p-4 bg-primary text-primary-foreground shadow-lg">
+          <Card className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <ShoppingCart className="h-5 w-5" />
@@ -1256,7 +1256,7 @@ export function InventoryTrackerComponent() {
       {/* Floating Cart Summary - Return Stock */}
       {isReturnMode && returnCart.length > 0 && (
         <div className="fixed bottom-20 left-4 right-4 z-50">
-          <Card className="p-4 bg-success text-primary-foreground shadow-lg">
+          <Card className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <RotateCcw className="h-5 w-5" />

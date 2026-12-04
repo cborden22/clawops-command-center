@@ -10,9 +10,10 @@ interface MobileHeaderProps {
   onRefresh?: () => Promise<void>;
   isRefreshing?: boolean;
   onOpenCommandPalette?: () => void;
+  condensed?: boolean;
 }
 
-export function MobileHeader({ onRefresh, isRefreshing, onOpenCommandPalette }: MobileHeaderProps) {
+export function MobileHeader({ onRefresh, isRefreshing, onOpenCommandPalette, condensed = false }: MobileHeaderProps) {
   const location = useLocation();
   const title = getPageTitle(location.pathname);
 
@@ -31,7 +32,15 @@ export function MobileHeader({ onRefresh, isRefreshing, onOpenCommandPalette }: 
       }}
     >
       <div className="flex items-center justify-between h-14 px-4">
-        <h1 className="text-lg font-semibold truncate">{title}</h1>
+        <p
+          className={cn(
+            "text-base font-semibold truncate transition-opacity duration-200",
+            condensed ? "opacity-100" : "opacity-0",
+          )}
+          aria-hidden={!condensed}
+        >
+          {title}
+        </p>
         <div className="flex items-center gap-1 -mr-2">
           <OfflineIndicator />
           <NotificationBell />

@@ -1,6 +1,5 @@
 import { useMemo } from "react"
 import {
-  Sparkles,
   Package,
   DollarSign,
   MapPin,
@@ -33,6 +32,7 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button"
+import { Logo } from "@/components/brand/Logo"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -191,13 +191,11 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarHeader className="px-4 py-5">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-              <Sparkles className="h-4.5 w-4.5 text-primary-foreground" />
-            </div>
+            <Logo className="h-9 w-9 rounded-[10px]" />
             <div className="min-w-0">
-              <h1 className="font-semibold text-base text-sidebar-foreground truncate">
+              <p className="font-semibold text-lg text-sidebar-foreground truncate">
                 ClawOps
-              </h1>
+              </p>
               <p className="text-xs text-muted-foreground truncate">
                 Operations suite
               </p>
@@ -215,7 +213,7 @@ export function AppSidebar() {
 
         {filteredSecondary.length > 0 && (
           <SidebarGroup className="px-2 mt-2 border-t border-sidebar-border pt-3">
-            <SidebarGroupLabel className="px-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Insights &amp; Admin
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -259,7 +257,7 @@ export function AppSidebar() {
                 className="text-destructive focus:text-destructive"
               >
                 <LogOut className="h-4 w-4 mr-2" />
-                Sign Out
+                Sign out
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

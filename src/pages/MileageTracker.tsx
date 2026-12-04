@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { 
   CalendarIcon, Plus, Trash2, Car, Route, DollarSign,
-  Download, Sparkles, TrendingUp, AlertTriangle, Pencil, ChevronDown, ChevronRight,
+  Download, TrendingUp, AlertTriangle, Pencil, ChevronDown, ChevronRight,
   Play
 } from "lucide-react";
 import { 
@@ -41,6 +41,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useSyncedTab } from "@/hooks/useSyncedTab";
 import { formatCurrency } from "@/lib/utils";
+import { StatCard } from "@/components/shared/StatCard";
 
 type FilterPeriod = 
   | "past7days" 
@@ -571,67 +572,18 @@ const MileageTracker = () => {
   };
 
   if (!locationsLoaded || !mileageLoaded || !routesLoaded || !vehiclesLoaded) {
-    return (
-      <div className="bg-background">
-        <div className="container mx-auto py-4 sm:py-8 px-4">
-          <div className="flex items-center justify-center py-12">Loading...</div>
-        </div>
-      </div>
-    );
+    return <div className="flex items-center justify-center py-12">Loading...</div>;
   }
 
   return (
-    <div className="bg-background">
-      <div className="container mx-auto py-4 sm:py-8 px-4">
-        <PageHeader
-          title="Routes"
-          description={`Log business trips for tax deductions (${formatCurrency(IRS_MILEAGE_RATE)}/mile IRS rate)`}
-        />
+    <div className="space-y-6">
+        <PageHeader title="Routes" />
 
         <div className="space-y-6 animate-fade-in">
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="glass-card hover:shadow-hover transition-all duration-300 group overflow-hidden">
-              <CardContent className="pt-6 relative">
-                <div className="flex items-center gap-4 relative">
-                  <div className="p-3 rounded-xl bg-gradient-to-br from-primary to-primary/80 shadow-lg group-hover:scale-110 transition-transform duration-300">
-                    <Route className="h-6 w-6 text-primary-foreground" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Total Miles</p>
-                    <p className="text-2xl font-bold text-foreground tracking-tight">{totalMiles.toFixed(1)} mi</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="glass-card hover:shadow-hover transition-all duration-300 group overflow-hidden">
-              <CardContent className="pt-6 relative">
-                <div className="flex items-center gap-4 relative">
-                  <div className="p-3 rounded-xl bg-success shadow-lg group-hover:scale-110 transition-transform duration-300">
-                    <DollarSign className="h-6 w-6 text-primary-foreground" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Tax Deduction</p>
-                    <p className="text-2xl font-bold text-foreground tracking-tight">~{formatCurrency(taxDeduction, { cents: false })}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="glass-card hover:shadow-hover transition-all duration-300 group overflow-hidden">
-              <CardContent className="pt-6 relative">
-                <div className="flex items-center gap-4 relative">
-                  <div className="p-3 rounded-xl bg-gradient-to-br from-muted to-muted/80 shadow-md group-hover:scale-110 transition-transform duration-300">
-                    <Car className="h-6 w-6 text-muted-foreground" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Trips</p>
-                    <p className="text-2xl font-bold text-foreground tracking-tight">{tripCount}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+            <StatCard label="Total miles" value={`${totalMiles.toFixed(1)} mi`} icon={Route} />
+            <StatCard label="Tax deduction" value={`~${formatCurrency(taxDeduction, { cents: false })}`} icon={DollarSign} />
+            <StatCard label="Trips" value={tripCount} icon={Car} />
           </div>
 
           {/* Main Tabs */}
@@ -667,13 +619,8 @@ const MileageTracker = () => {
               {!activeTrip && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <Card className="glass-card overflow-hidden">
-                    <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent border-b border-border/50">
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <div className="p-2 rounded-lg bg-primary/10">
-                          <Sparkles className="h-4 w-4 text-primary" />
-                        </div>
-                        Start a Trip
-                      </CardTitle>
+                    <CardHeader className="border-b border-border">
+                      <CardTitle>Start a trip</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4 pt-6">
                       {/* Vehicle Selector */}
@@ -1241,7 +1188,6 @@ const MileageTracker = () => {
             </DialogContent>
           </Dialog>
         </div>
-      </div>
     </div>
   );
 };

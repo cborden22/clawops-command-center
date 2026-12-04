@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { 
   CalendarIcon, Plus, Trash2, TrendingUp, TrendingDown, DollarSign, 
-  MapPin, Sparkles, AlertCircle, ArrowUpCircle, ArrowDownCircle, Wallet,
+  MapPin, AlertCircle, ArrowUpCircle, ArrowDownCircle, Wallet,
   Download, Building2, Paperclip, FileImage, X, ExternalLink, Receipt, Eye, Loader2, Coins, Pencil, CalendarRange, RefreshCw
 } from "lucide-react";
 import { 
@@ -547,25 +547,25 @@ export function RevenueTrackerComponent() {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
-          label="Total Income"
+          label="Total income"
           value={formatCurrency(totalIncome, { cents: false })}
           icon={ArrowUpCircle}
           tone="success"
         />
         <StatCard
-          label="Total Expenses"
+          label="Total expenses"
           value={formatCurrency(totalExpenses, { cents: false })}
           icon={ArrowDownCircle}
           tone="destructive"
         />
         <StatCard
-          label="Net Profit"
+          label="Net profit"
           value={formatCurrency(netProfit, { cents: false })}
           icon={Wallet}
           tone={netProfit >= 0 ? "default" : "warning"}
         />
         <StatCard
-          label="Avg Collection"
+          label="Avg collection"
           value={formatCurrency(avgPerCollection, { cents: false })}
           icon={TrendingUp}
         />
@@ -575,13 +575,8 @@ export function RevenueTrackerComponent() {
         {/* Left Column - Entry Form */}
         <div className="space-y-6">
           <Card className="glass-card overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent border-b border-border/50">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                </div>
-                Log Entry
-              </CardTitle>
+            <CardHeader className="border-b border-border">
+              <CardTitle>Log entry</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 pt-6">
               {activeLocations.length === 0 ? (
@@ -590,7 +585,7 @@ export function RevenueTrackerComponent() {
                   <p className="text-sm text-muted-foreground font-medium">No locations yet</p>
                   <p className="text-xs text-muted-foreground/70 mt-1 mb-4">Add locations in the Location Tracker first</p>
                   <Button asChild variant="outline" size="sm">
-                    <Link to="/locations">Go to Locations</Link>
+                    <Link to="/locations">Go to locations</Link>
                   </Button>
                 </div>
               ) : (
@@ -1083,7 +1078,7 @@ export function RevenueTrackerComponent() {
           {/* Income vs Expenses Chart */}
           {chartData.length > 0 && (
             <Card className="glass-card overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent border-b border-border/50">
+              <CardHeader className="border-b border-border">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <div className="p-2 rounded-lg bg-primary/10">
                     <TrendingUp className="h-4 w-4 text-primary" />
@@ -1155,7 +1150,7 @@ export function RevenueTrackerComponent() {
           {/* Location Performance */}
           {locationPerformance.length > 0 && locationPerformance.some(l => l.income > 0 || l.expenses > 0) && (
             <Card className="glass-card overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-muted/50 to-transparent border-b border-border/50">
+              <CardHeader className="border-b border-border">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <div className="p-2 rounded-lg bg-muted">
                     <MapPin className="h-4 w-4 text-muted-foreground" />
@@ -1206,7 +1201,7 @@ export function RevenueTrackerComponent() {
 
           {/* Entry History */}
           <Card className="glass-card overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-muted/50 to-transparent border-b border-border/50">
+            <CardHeader className="border-b border-border">
               <CardTitle className="text-lg flex items-center gap-2 flex-wrap">
                 <div className="p-2 rounded-lg bg-muted">
                   <DollarSign className="h-4 w-4 text-muted-foreground" />

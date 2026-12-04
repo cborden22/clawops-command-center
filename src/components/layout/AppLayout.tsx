@@ -11,6 +11,7 @@ import { KeyboardShortcutsDialog, useKeyboardShortcuts } from "@/components/shar
 import { NotificationBell } from "@/components/notifications/NotificationBell"
 import { OfflineIndicator } from "@/components/shared/OfflineIndicator"
 import { PolicyUpdateGate } from "@/components/legal/PolicyUpdateGate"
+import { PageContainer } from "@/components/shared/PageContainer"
 
 interface AppLayoutProps {
   children: ReactNode
@@ -54,7 +55,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               aria-label="Toggle navigation"
             />
             <div className="h-5 w-px bg-border" />
-            <h1 className="text-sm font-semibold text-foreground truncate">{title}</h1>
+            <p className="text-sm font-medium text-muted-foreground truncate">{title}</p>
 
             <div className="flex-1" />
 
@@ -74,10 +75,8 @@ export function AppLayout({ children }: AppLayoutProps) {
             </button>
           </header>
 
-          <main className="flex-1 p-6">
-            <div className="max-w-7xl mx-auto animate-fade-in">
-              {children}
-            </div>
+          <main className="flex-1">
+            <PageContainer>{children}</PageContainer>
           </main>
         </div>
       </div>

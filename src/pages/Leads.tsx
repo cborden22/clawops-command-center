@@ -134,33 +134,32 @@ export default function Leads() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Leads Pipeline"
-        description="Track and manage your potential locations"
+        title="Leads"
         actions={
           <Button onClick={() => setShowAddDialog(true)} className="gap-2">
             <Plus className="h-4 w-4" />
-            Add Lead
+            Add lead
           </Button>
         }
       />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard label="Total Leads" value={stats.total} icon={Users} />
+        <StatCard label="Total leads" value={stats.total} icon={Users} />
         <StatCard
-          label="Conversion Rate"
+          label="Conversion rate"
           value={`${stats.conversionRate}%`}
           icon={TrendingUp}
           tone="success"
         />
         <StatCard
-          label="Follow-ups Due"
+          label="Follow-ups due"
           value={stats.followUpsDue}
           icon={Calendar}
           tone="warning"
         />
         <StatCard
-          label="Hot Leads"
+          label="Hot leads"
           value={leads.filter(l => l.priority === 'hot' && l.status !== 'won' && l.status !== 'lost').length}
           icon={Flame}
           tone="destructive"
@@ -227,7 +226,7 @@ export default function Leads() {
                   !searchQuery && (
                     <Button onClick={() => setShowAddDialog(true)}>
                       <Plus className="h-4 w-4 mr-2" />
-                      Add Lead
+                      Add lead
                     </Button>
                   )
                 }
@@ -241,7 +240,7 @@ export default function Leads() {
       <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add New Lead</DialogTitle>
+            <DialogTitle>Add lead</DialogTitle>
           </DialogHeader>
           <LeadForm
             onSubmit={handleAddLead}

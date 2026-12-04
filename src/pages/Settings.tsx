@@ -338,10 +338,7 @@ export default function Settings() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <PageHeader
-        title="Settings"
-        description="Manage your account, business settings, and integrations"
-      />
+      <PageHeader title="Settings" />
 
       <SubscriptionManager />
 
@@ -349,15 +346,15 @@ export default function Settings() {
         <TabsList className="flex w-full flex-row items-stretch lg:w-56 lg:flex-col lg:items-stretch lg:h-fit lg:sticky lg:top-20 gap-1.5 p-0 lg:p-2 bg-transparent lg:bg-muted/40 rounded-lg">
           <TabsTrigger value="app" className="flex-1 lg:flex-none gap-2 justify-center lg:justify-start lg:px-4">
             <SettingsIcon className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">App</span>
+            <span>App</span>
           </TabsTrigger>
           <TabsTrigger value="profile" className="flex-1 lg:flex-none gap-2 justify-center lg:justify-start lg:px-4">
             <User className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">Profile</span>
+            <span>Profile</span>
           </TabsTrigger>
           <TabsTrigger value="security" className="flex-1 lg:flex-none gap-2 justify-center lg:justify-start lg:px-4">
             <Shield className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">Security</span>
+            <span>Security</span>
           </TabsTrigger>
         </TabsList>
 
@@ -365,12 +362,12 @@ export default function Settings() {
 
         {/* App Settings Tab */}
         <TabsContent value="app" className="space-y-6">
-          {/* Business Information */}
+          {/* Business information */}
           <Card className="glass-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Building2 className="h-5 w-5 text-primary" />
-                Business Information
+                Business information
               </CardTitle>
               <CardDescription>
                 Your business details used in documents and reports
@@ -378,7 +375,7 @@ export default function Settings() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="businessName">Business Name</Label>
+                <Label htmlFor="businessName">Business name</Label>
                 <Input
                   id="businessName"
                   value={appSettings.businessName}

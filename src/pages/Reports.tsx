@@ -58,11 +58,8 @@ export default function Reports() {
   ];
 
   return (
-    <div className="container mx-auto py-6 px-4 max-w-7xl">
-      <PageHeader
-        title="Business Reports"
-        description="Analyze performance across your claw machine business"
-      />
+    <div className="space-y-6">
+      <PageHeader title="Reports" />
 
       <DateRangeFilter
         dateRange={dateRange}

@@ -11,6 +11,7 @@ import { useFeatureAccess } from "@/hooks/useFeatureAccess";
 import { toast } from "@/hooks/use-toast";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { StatCard } from "@/components/shared/StatCard";
 export default function Team() {
   const {
     teamMembers,
@@ -44,59 +45,19 @@ export default function Team() {
   return (
     <div className="space-y-6 animate-fade-in">
       <PageHeader
-        title="Team Management"
-        description="Invite and manage team members with custom permissions"
+        title="Team"
         actions={
           <Button onClick={handleInviteClick} className="gap-2">
             <UserPlus className="h-4 w-4" />
-            Invite Member
+            Invite member
           </Button>
         }
       />
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="glass-card">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/20 rounded-lg">
-                <Users className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{teamMembers.length}</p>
-                <p className="text-sm text-muted-foreground">Total Members</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-success/20 rounded-lg">
-                <Shield className="h-5 w-5 text-success" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{activeCount}</p>
-                <p className="text-sm text-muted-foreground">Active Members</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="glass-card">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-warning/20 rounded-lg">
-                <UserPlus className="h-5 w-5 text-warning" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">{pendingCount}</p>
-                <p className="text-sm text-muted-foreground">Pending Invites</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <StatCard label="Total members" value={teamMembers.length} icon={Users} />
+        <StatCard label="Active members" value={activeCount} icon={Shield} />
+        <StatCard label="Pending invites" value={pendingCount} icon={UserPlus} />
       </div>
 
       {/* Info Card */}
@@ -115,12 +76,12 @@ export default function Team() {
         </CardContent>
       </Card>
 
-      {/* Team Members List */}
+      {/* Team members List */}
       <Card className="glass-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="h-5 w-5 text-primary" />
-            Team Members
+            Team members
           </CardTitle>
           <CardDescription>
             Manage who has access to your ClawOps data
@@ -141,7 +102,7 @@ export default function Team() {
               action={
                 <Button onClick={handleInviteClick} className="gap-2">
                   <UserPlus className="h-4 w-4" />
-                  Invite Your First Member
+                  Invite your first member
                 </Button>
               }
             />

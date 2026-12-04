@@ -8,7 +8,7 @@
 
 @layer base {
   :root {
-    --background: 40 23% 97%;
+    --background: 210 20% 98%;
     --foreground: 222 60% 15%;
 
     --card: 0 0% 100%;
@@ -62,14 +62,14 @@
     --gradient-header: linear-gradient(90deg, hsl(0 0% 100%), hsl(210 33% 98%));
     --gradient-accent: linear-gradient(135deg, hsl(209 46% 43% / 0.1), hsl(212 52% 25% / 0.04));
 
-    --shadow-card: 0 1px 0 hsl(30 10% 20% / 0.04), 0 1px 3px hsl(30 10% 20% / 0.05);
-    --shadow-hover: 0 2px 4px hsl(222 60% 15% / 0.06), 0 10px 24px hsl(222 60% 15% / 0.09);
-    --shadow-glow: 0 0 0 3px hsl(209 46% 43% / 0.18);
+    --shadow-card: none;
+    --shadow-hover: none;
+    --shadow-glow: none;
 
     --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
 
-    --radius: 0.625rem;
+    --radius: 0.75rem;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222 60% 15%;
@@ -135,9 +135,9 @@
     --gradient-header: linear-gradient(90deg, hsl(220 47% 15%), hsl(222 52% 12%));
     --gradient-accent: linear-gradient(135deg, hsl(209 50% 55% / 0.14), hsl(209 50% 55% / 0.05));
 
-    --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.3), 0 4px 12px hsl(0 0% 0% / 0.25);
-    --shadow-hover: 0 2px 6px hsl(0 0% 0% / 0.35), 0 12px 28px hsl(0 0% 0% / 0.35);
-    --shadow-glow: 0 0 0 3px hsl(209 50% 55% / 0.25);
+    --shadow-card: none;
+    --shadow-hover: none;
+    --shadow-glow: none;
 
     --sidebar-background: 222 52% 13%;
     --sidebar-foreground: 212 33% 93%;
@@ -165,12 +165,13 @@
   }
 
   body {
-    @apply bg-background text-foreground font-inter;
+    @apply bg-background text-foreground font-sans text-base;
     min-height: 100vh;
     font-feature-settings: "ss01", "cv11";
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   /* Prevent body scroll when modal open (iOS fix) */
@@ -181,9 +182,13 @@
   }
 
   h1, h2 {
-    @apply font-display tracking-tight;
+    @apply font-display;
     font-weight: 600;
     text-wrap: balance;
+  }
+  h2 {
+    font-size: 17px;
+    line-height: 24px;
   }
   h3, h4, p, li, label {
     overflow-wrap: anywhere;
@@ -198,22 +203,7 @@
 
   /* Compact view mode */
   .compact {
-    --radius: 0.5rem;
-  }
-
-  .compact h1 {
-    font-size: 1.5rem;
-    line-height: 2rem;
-  }
-
-  .compact h2 {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-  }
-
-  .compact h3 {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
+    /* Compact mode changes spacing, not the shared type or card shape. */
   }
 
   .compact [class*="p-6"] {
@@ -239,8 +229,8 @@
 
 @layer components {
   .glass-card {
-    @apply bg-card border border-border;
-    box-shadow: var(--shadow-card);
+    @apply bg-card border border-border rounded-xl;
+    box-shadow: none;
   }
 
   .glass-header {
@@ -250,29 +240,16 @@
   .premium-button {
     @apply relative bg-primary text-primary-foreground font-semibold;
     @apply hover:bg-primary/90 transition-colors duration-200;
-    @apply shadow-sm;
-  }
-
-  .accent-glow {
-    @apply relative;
   }
 
   /* Shared surface for page-level section cards */
   .surface-card {
-    @apply bg-card border border-border rounded-lg;
-    box-shadow: var(--shadow-card);
+    @apply bg-card border border-border rounded-xl;
+    box-shadow: none;
   }
 }
 
 @layer utilities {
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  .animate-glow {
-    animation: glow 2.4s ease-in-out infinite alternate;
-  }
-
   .mobile-safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -286,16 +263,6 @@
     padding-right: env(safe-area-inset-right, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
     padding-left: env(safe-area-inset-left, 0px);
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-  }
-
-  @keyframes glow {
-    from { opacity: 0.6; }
-    to { opacity: 1; }
   }
 
   .mobile-scroll-optimized {
