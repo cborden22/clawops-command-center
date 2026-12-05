@@ -6,3 +6,4 @@
 - Shared loading placeholders live in `src/components/shared/PageSkeleton.tsx`; never render plain "Loading..." screens.
 - Route-run stops and Quick Add collections both save through `src/lib/collectionSave.ts` (coin value, records, offline queue) so they always produce identical records.
 - Wide report tables use the `.responsive-table` wrapper (labels set by `src/lib/tableLabels.ts`) so they stack into list rows on phones without per-table mobile markup.
+- Shared overlay primitives use `data-safe-overlay` and global safe-area variables for hardware clearance; custom edge-to-edge overlays use the same rules so caller padding cannot hide controls under iPhone status bars.

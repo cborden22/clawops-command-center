@@ -39,10 +39,6 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
         <SheetContent 
         side="bottom" 
         className="h-[85vh] rounded-t-2xl flex flex-col overflow-hidden"
-        style={{ 
-          maxHeight: 'calc(85vh - env(safe-area-inset-bottom))',
-          paddingBottom: 'env(safe-area-inset-bottom)'
-        }}
       >
         <SheetHeader className="pb-2 flex-shrink-0">
           <SheetTitle className="text-center">Quick Add</SheetTitle>

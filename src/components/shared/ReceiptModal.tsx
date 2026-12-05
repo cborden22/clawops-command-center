@@ -56,10 +56,10 @@ export function ReceiptModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl w-[95vw] h-[90vh] p-0 overflow-hidden">
+      <DialogContent className="max-w-4xl w-[95vw] h-[90dvh] p-0 overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b bg-background">
-          <div className="flex-1">
+        <div data-overlay-header className="flex shrink-0 flex-wrap items-center justify-between gap-3 p-4 pr-16 border-b bg-background">
+          <div className="min-w-0 flex-1 basis-full sm:basis-auto">
             {entryDetails && (
               <div className="text-sm text-muted-foreground">
                 <span className="font-medium text-foreground">
@@ -112,7 +112,7 @@ export function ReceiptModal({
         </div>
 
         {/* Image container */}
-        <div className="flex-1 overflow-auto bg-muted/50 flex items-center justify-center p-4 h-[calc(90vh-80px)]">
+        <div className="flex-1 min-h-0 overflow-auto bg-muted/50 flex items-center justify-center p-4">
           {isLoading ? (
             <div className="flex flex-col items-center gap-3 text-muted-foreground">
               <Loader2 className="h-8 w-8 animate-spin" />

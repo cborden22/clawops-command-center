@@ -219,7 +219,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         value={query}
         onValueChange={setQuery}
       />
-      <CommandList className="max-h-[300px] sm:max-h-[400px] max-sm:max-h-[calc(100dvh-8rem)] max-sm:h-[calc(100dvh-8rem)] pb-[env(safe-area-inset-bottom)]">
+      <CommandList className="min-h-0 max-h-[300px] sm:max-h-[400px] max-sm:flex-1 max-sm:max-h-none">
         <CommandEmpty>No results found.</CommandEmpty>
 
         {query.length === 0 && recentItems.length > 0 && (
@@ -282,7 +282,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
           </>
         )}
       </CommandList>
-      <div className="border-t px-3 py-2 flex items-center justify-between text-xs text-muted-foreground">
+      <div className="shrink-0 border-t px-3 py-2 flex items-center justify-between text-xs text-muted-foreground">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1">
             <Command className="h-3 w-3" />K open

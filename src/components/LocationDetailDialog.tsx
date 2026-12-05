@@ -579,7 +579,7 @@ export function LocationDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex flex-col gap-3 h-[100dvh] max-h-[100dvh] w-full max-w-full rounded-none p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:h-auto sm:max-h-[85vh] sm:max-w-2xl sm:rounded-xl sm:p-6">
+      <DialogContent className="flex flex-col gap-3 h-[100dvh] max-h-[100dvh] w-full max-w-full rounded-none p-4 sm:h-auto sm:max-h-[85vh] sm:max-w-2xl sm:rounded-xl sm:p-6">
         <DialogHeader className="text-left space-y-1 pr-8">
           <DialogTitle className="text-[22px] leading-7 font-semibold flex items-center gap-2 flex-wrap">
             <span className="min-w-0 break-words">{location.name}</span>
