@@ -17,3 +17,7 @@
 
 - [x] Upgrade the web app to TanStack Start (needed before a phone app can be added). Not yet published; checkout, billing portal, account deletion and team invite emails were moved into the app but not exercised end to end.
 - [ ] Add the phone app in this project. Waits on the user's next message.
+
+# Upgrade review follow-up
+
+- [x] Preserve plain URL values for Add location, trial signup, checkout returns and tab switches; verified CTA, reload, Add location, deep link and Back with the demo account without saving records.

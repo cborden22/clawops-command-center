@@ -47,7 +47,7 @@ export function TeamContextProvider({ children }: TeamContextProviderProps) {
           .eq("member_user_id", user.id)
           .eq("status", "active")
           .limit(1)
-          .single();
+          .maybeSingle();
 
         if (error && error.code !== "PGRST116") {
           // PGRST116 = no rows returned (not an error, just not a team member)

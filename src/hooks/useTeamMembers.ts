@@ -111,7 +111,7 @@ export function useTeamMembers() {
         .select("id")
         .eq("owner_user_id", user.id)
         .eq("invited_email", inviteData.email.toLowerCase())
-        .single();
+        .maybeSingle();
 
       if (existing) {
         toast({
