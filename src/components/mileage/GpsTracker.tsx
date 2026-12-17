@@ -15,14 +15,14 @@ interface GpsTrackerProps {
   onComplete: (data: {
     distanceMiles: number;
     gpsDistanceMeters: number;
-    startLat?: number;
-    startLng?: number;
-    endLat?: number;
-    endLng?: number;
+    startLat?: number | undefined;
+    startLng?: number | undefined;
+    endLat?: number | undefined;
+    endLng?: number | undefined;
     elapsedSeconds: number;
   }) => void;
   onCancel: () => void;
-  isCompleting?: boolean;
+  isCompleting?: boolean | undefined;
 }
 
 export function GpsTracker({
@@ -219,7 +219,7 @@ export function GpsTracker({
       {/* Error Warning (non-blocking) */}
       {error && isTracking && (
         <div className="flex items-center gap-2 p-2 rounded-lg bg-warning/10 border border-warning/30 text-warning dark:text-warning text-sm">
-          <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+          <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}

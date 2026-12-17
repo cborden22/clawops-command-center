@@ -7,9 +7,9 @@ export interface OwedCommissionRow {
 }
 
 interface OwedCommissionOptions {
-  locationId?: string;
-  searchQuery?: string;
-  priorityLocationIds?: string[];
+  locationId?: string | undefined;
+  searchQuery?: string | undefined;
+  priorityLocationIds?: string[] | undefined;
 }
 
 /** Flatten the shared location cache into payable statements, oldest first. */

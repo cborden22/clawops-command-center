@@ -7,9 +7,9 @@ interface UndoDeleteOptions {
   /** Runs when the grace period ends without an undo. */
   onCommit: () => void | Promise<void>;
   /** Optional local rollback (e.g. restore an optimistic UI removal). */
-  onUndo?: () => void;
+  onUndo?: (() => void) | undefined;
   /** Grace period in ms before the deletion is committed. */
-  delayMs?: number;
+  delayMs?: number | undefined;
 }
 
 /**

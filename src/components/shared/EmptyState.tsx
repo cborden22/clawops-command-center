@@ -4,15 +4,15 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface EmptyStateProps {
-  icon?: LucideIcon;
+  icon?: LucideIcon | undefined;
   title: string;
-  description?: string;
+  description?: string | undefined;
   /** Primary call to action (e.g. a create button). */
-  action?: ReactNode;
+  action?: ReactNode | undefined;
   /** When provided, renders a "Clear filters" action — use for filtered-but-empty lists. */
-  onClear?: () => void;
-  clearLabel?: string;
-  className?: string;
+  onClear?: (() => void) | undefined;
+  clearLabel?: string | undefined;
+  className?: string | undefined;
 }
 
 /** Consistent empty state: icon, one-line explanation, primary action. */

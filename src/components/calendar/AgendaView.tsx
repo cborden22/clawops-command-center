@@ -13,23 +13,23 @@ interface DisplayTask {
   id: string;
   type: TaskType;
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   dueDate: Date;
   metadata?: {
-    isCustom?: boolean;
-    completed?: boolean;
+    isCustom?: boolean | undefined;
+    completed?: boolean | undefined;
   };
 }
 
 interface AgendaViewProps {
   scheduledTasks: DisplayTask[];
-  onToggleCustomTask?: (taskId: string) => void;
-  onEditTask?: (taskId: string) => void;
-  onDeleteTask?: (taskId: string) => void;
-  daysToShow?: number;
+  onToggleCustomTask?: ((taskId: string) => void) | undefined;
+  onEditTask?: ((taskId: string) => void) | undefined;
+  onDeleteTask?: ((taskId: string) => void) | undefined;
+  daysToShow?: number | undefined;
 }
 
-const taskTypeConfig: Record<TaskType, { icon: React.ComponentType<{ className?: string }>; color: string; label: string }> = {
+const taskTypeConfig: Record<TaskType, { icon: React.ComponentType<{ className?: string | undefined }>; color: string; label: string }> = {
   restock: { icon: Package, color: "bg-success/20 text-success border-success/30", label: "Restock" },
   route: { icon: Car, color: "bg-info/20 text-info border-info/30", label: "Route" },
   maintenance: { icon: Wrench, color: "bg-warning/20 text-warning border-warning/30", label: "Maintenance" },
@@ -41,10 +41,10 @@ interface AgendaItem {
   id: string;
   type: TaskType;
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   date: Date;
-  completed?: boolean;
-  isCustomTask?: boolean;
+  completed?: boolean | undefined;
+  isCustomTask?: boolean | undefined;
 }
 
 export function AgendaView({ scheduledTasks, onToggleCustomTask, onEditTask, onDeleteTask, daysToShow = 14 }: AgendaViewProps) {

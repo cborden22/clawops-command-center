@@ -8,27 +8,27 @@ export interface MachineCollection {
   userId: string;
   locationId: string;
   machineId: string;
-  revenueEntryId?: string;
+  revenueEntryId?: string | undefined;
   collectionDate: Date;
   coinsInserted: number;
   prizesWon: number;
-  meterReadingStart?: number;
-  meterReadingEnd?: number;
-  notes?: string;
+  meterReadingStart?: number | undefined;
+  meterReadingEnd?: number | undefined;
+  notes?: string | undefined;
   createdAt: string;
 }
 
 export interface CollectionInput {
   locationId: string;
   machineId: string;
-  revenueEntryId?: string;
+  revenueEntryId?: string | undefined;
   collectionDate: Date;
   coinsInserted: number;
   prizesWon: number;
-  meterReadingStart?: number;
-  meterReadingEnd?: number;
-  notes?: string;
-  bagLabel?: string;
+  meterReadingStart?: number | undefined;
+  meterReadingEnd?: number | undefined;
+  notes?: string | undefined;
+  bagLabel?: string | undefined;
 }
 
 export interface MachineStats {
@@ -101,7 +101,7 @@ export function useMachineCollections() {
         meterReadingStart: c.meter_reading_start || undefined,
         meterReadingEnd: c.meter_reading_end || undefined,
         notes: c.notes || undefined,
-        createdAt: c.created_at,
+        createdAt: c.created_at ?? "",
       }));
 
       setCollections(mapped);
@@ -164,7 +164,7 @@ export function useMachineCollections() {
         meterReadingStart: data.meter_reading_start || undefined,
         meterReadingEnd: data.meter_reading_end || undefined,
         notes: data.notes || undefined,
-        createdAt: data.created_at,
+        createdAt: data.created_at ?? "",
       };
     } catch (error: any) {
       console.error("Error adding machine collection:", error);
@@ -185,7 +185,7 @@ export function useMachineCollections() {
     return collections.filter((c) => c.locationId === locationId);
   };
 
-  const calculateMachineStats = (machineId: string, costPerPlay?: number): MachineStats => {
+  const calculateMachineStats = (machineId: string, costPerPlay?: number | undefined): MachineStats => {
     const machineCollections = getCollectionsForMachine(machineId);
 
     const totalCoinsInserted = machineCollections.reduce((sum, c) => sum + c.coinsInserted, 0);
@@ -216,7 +216,7 @@ export function useMachineCollections() {
   };
 
   // Calculate TRUE win rate for a single collection
-  const calculateCollectionWinRate = (coinsInserted: number, prizesWon: number, costPerPlay?: number): TrueWinRateStats => {
+  const calculateCollectionWinRate = (coinsInserted: number, prizesWon: number, costPerPlay?: number | undefined): TrueWinRateStats => {
     const effectiveCostPerPlay = costPerPlay && costPerPlay > 0 ? costPerPlay : DEFAULT_COST_PER_PLAY;
     const totalDollars = coinsInserted * QUARTER_VALUE;
     const totalPlays = totalDollars / effectiveCostPerPlay;
@@ -306,9 +306,8 @@ export function useMachineCollections() {
   const getCollectionsGroupedByDate = () => {
     const grouped: Record<string, MachineCollection[]> = {};
     collections.forEach((c) => {
-      const dateKey = c.collectionDate.toISOString().split("T")[0];
-      if (!grouped[dateKey]) grouped[dateKey] = [];
-      grouped[dateKey].push(c);
+      const dateKey = c.collectionDate.toISOString().slice(0, 10);
+      (grouped[dateKey] ??= []).push(c);
     });
     return grouped;
   };

@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { format, addDays, startOfDay } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { ScheduledTask } from '@/hooks/useSmartScheduler';
@@ -19,7 +19,7 @@ export function WeeklyCalendarWidget({ tasksByDate }: WeeklyCalendarWidgetProps)
       <CardContent>
         <div className="divide-y divide-border md:divide-y-0 md:grid md:grid-cols-7 md:gap-2">
           {days.map((date, index) => {
-            const dateKey = date.toISOString().split('T')[0];
+            const dateKey = date.toISOString().slice(0, 10);
             const tasks = tasksByDate.get(dateKey) || [];
             return (
               <div key={dateKey} className="grid grid-cols-[64px_minmax(0,1fr)] gap-3 py-3 md:block md:py-0 md:pr-2 md:border-r md:border-border md:last:border-0">

@@ -1,3 +1,4 @@
+import { defined } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useCachedData } from "@/hooks/useCachedData";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,14 +11,14 @@ export interface RevenueEntry {
   id: string;
   type: EntryType;
   locationId: string;
-  machineType?: string;
+  machineType?: string | undefined;
   date: Date;
   amount: number;
-  category?: string;
+  category?: string | undefined;
   notes: string;
-  receiptUrl?: string;
-  servicePeriodStart?: Date;
-  servicePeriodEnd?: Date;
+  receiptUrl?: string | undefined;
+  servicePeriodStart?: Date | undefined;
+  servicePeriodEnd?: Date | undefined;
 }
 
 export function useRevenueEntries() {
@@ -74,8 +75,8 @@ export function useRevenueEntries() {
           category: entry.category || null,
           notes: entry.notes,
           receipt_url: entry.receiptUrl || null,
-          service_period_start: entry.servicePeriodStart ? entry.servicePeriodStart.toISOString().split('T')[0] : null,
-          service_period_end: entry.servicePeriodEnd ? entry.servicePeriodEnd.toISOString().split('T')[0] : null,
+          service_period_start: entry.servicePeriodStart ? entry.servicePeriodStart.toISOString().slice(0, 10) : null,
+          service_period_end: entry.servicePeriodEnd ? entry.servicePeriodEnd.toISOString().slice(0, 10) : null,
         })
         .select()
         .single();
@@ -137,7 +138,7 @@ export function useRevenueEntries() {
     try {
       const { data, error } = await supabase
         .from("revenue_entries")
-        .update({
+        .update(defined({
           type: updates.type,
           location_id: updates.locationId !== undefined ? (updates.locationId || null) : undefined,
           machine_type: updates.machineType !== undefined ? (updates.machineType || null) : undefined,
@@ -146,9 +147,9 @@ export function useRevenueEntries() {
           category: updates.category !== undefined ? (updates.category || null) : undefined,
           notes: updates.notes !== undefined ? updates.notes : undefined,
           receipt_url: updates.receiptUrl !== undefined ? (updates.receiptUrl || null) : undefined,
-          service_period_start: updates.servicePeriodStart !== undefined ? (updates.servicePeriodStart ? updates.servicePeriodStart.toISOString().split('T')[0] : null) : undefined,
-          service_period_end: updates.servicePeriodEnd !== undefined ? (updates.servicePeriodEnd ? updates.servicePeriodEnd.toISOString().split('T')[0] : null) : undefined,
-        })
+          service_period_start: updates.servicePeriodStart !== undefined ? (updates.servicePeriodStart ? updates.servicePeriodStart.toISOString().slice(0, 10) : null) : undefined,
+          service_period_end: updates.servicePeriodEnd !== undefined ? (updates.servicePeriodEnd ? updates.servicePeriodEnd.toISOString().slice(0, 10) : null) : undefined,
+        }))
         .eq("id", id)
         .select()
         .single();
@@ -188,7 +189,7 @@ export function useRevenueEntries() {
     category: string,
     notes: string,
     date: Date = new Date(),
-    receiptUrl?: string
+    receiptUrl?: string | undefined
   ) => {
     return addEntry({
       type: "expense",
@@ -205,7 +206,7 @@ export function useRevenueEntries() {
     amount: number,
     notes: string,
     date: Date = new Date(),
-    machineType?: string
+    machineType?: string | undefined
   ) => {
     return addEntry({
       type: "income",

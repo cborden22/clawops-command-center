@@ -64,7 +64,7 @@ export default function Team() {
       <Card className="glass-card border-info/20 bg-info/5">
         <CardContent className="p-4">
           <div className="flex gap-3">
-            <Info className="h-5 w-5 text-info flex-shrink-0 mt-0.5" />
+            <Info className="h-5 w-5 text-info shrink-0 mt-0.5" />
             <div className="text-sm">
               <p className="font-medium text-info">How team invitations work</p>
               <p className="text-muted-foreground mt-1">

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { toast } from "@/hooks/use-toast";
 import { z } from "zod";
 import PasswordRequirements from "@/components/shared/PasswordRequirements";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 const emailSchema = z.string().email("Please enter a valid email address");
 const passwordSchema = z.string()
@@ -60,7 +60,7 @@ export default function Auth() {
       if (err instanceof z.ZodError) {
         toast({
           title: "Validation Error",
-          description: err.errors[0].message,
+          description: err.errors[0]?.message ?? "Please check your details and try again.",
           variant: "destructive",
         });
         return;
@@ -100,7 +100,7 @@ export default function Auth() {
       if (err instanceof z.ZodError) {
         toast({
           title: "Validation Error",
-          description: err.errors[0].message,
+          description: err.errors[0]?.message ?? "Please check your details and try again.",
           variant: "destructive",
         });
         return;
@@ -150,7 +150,7 @@ export default function Auth() {
       if (err instanceof z.ZodError) {
         toast({
           title: "Validation Error",
-          description: err.errors[0].message,
+          description: err.errors[0]?.message ?? "Please check your details and try again.",
           variant: "destructive",
         });
         return;
@@ -229,7 +229,7 @@ export default function Auth() {
       if (err instanceof z.ZodError) {
         toast({
           title: "Validation Error",
-          description: err.errors[0].message,
+          description: err.errors[0]?.message ?? "Please check your details and try again.",
           variant: "destructive",
         });
         return;

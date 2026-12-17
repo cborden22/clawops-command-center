@@ -4,13 +4,13 @@ import { useLocations } from "@/hooks/useLocationsDB";
 
 interface RoutePreviewProps {
   route: MileageRoute;
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export function RoutePreview({ route, compact = false }: RoutePreviewProps) {
   const { getLocationById } = useLocations();
 
-  const getStopName = (stop: { locationId?: string; customLocationName?: string }): string => {
+  const getStopName = (stop: { locationId?: string | undefined; customLocationName?: string | undefined }): string => {
     if (stop.locationId) {
       const location = getLocationById(stop.locationId);
       return location?.name || "Unknown Location";
@@ -23,7 +23,7 @@ export function RoutePreview({ route, compact = false }: RoutePreviewProps) {
       <div className="flex items-center gap-1 text-xs text-muted-foreground overflow-hidden">
         {route.stops.map((stop, index) => (
           <span key={stop.id} className="flex items-center gap-1 whitespace-nowrap">
-            {index > 0 && <ArrowRight className="h-3 w-3 flex-shrink-0" />}
+            {index > 0 && <ArrowRight className="h-3 w-3 shrink-0" />}
             <span className="truncate max-w-[80px]">{getStopName(stop)}</span>
           </span>
         ))}
@@ -36,7 +36,7 @@ export function RoutePreview({ route, compact = false }: RoutePreviewProps) {
       {route.stops.map((stop, index) => (
         <div key={stop.id} className="flex items-start gap-2">
           <div className="flex flex-col items-center">
-            <div className={`w-3 h-3 rounded-full flex-shrink-0 ${
+            <div className={`w-3 h-3 rounded-full shrink-0 ${
               index === 0 ? "bg-success" : 
               index === route.stops.length - 1 ? "bg-destructive" : 
               "bg-primary"

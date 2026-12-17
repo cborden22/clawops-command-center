@@ -12,9 +12,9 @@ interface ReceiptModalProps {
   entryDetails?: {
     date: string;
     amount: number;
-    category?: string;
-    location?: string;
-  };
+    category?: string | undefined;
+    location?: string | undefined;
+  } | undefined;
 }
 
 export function ReceiptModal({ 

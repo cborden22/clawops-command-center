@@ -8,7 +8,7 @@ export function useCachedData<T>(
   queryKey: readonly unknown[],
   queryFn: () => Promise<T>,
   enabled: boolean,
-  onError?: (error: Error) => void,
+  onError?: ((error: Error) => void) | undefined,
 ) {
   const queryClient = useQueryClient();
   const query = useQuery<T, Error>({

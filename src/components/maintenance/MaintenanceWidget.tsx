@@ -1,5 +1,5 @@
 import { ListSkeleton } from "@/components/shared/PageSkeleton";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -140,7 +140,7 @@ export function MaintenanceWidget() {
         ) : (
           activeReports.map((report) => {
             const StatusIcon = STATUS_CONFIG[report.status]?.icon || AlertTriangle;
-            const severityConfig = SEVERITY_CONFIG[report.severity] || SEVERITY_CONFIG.medium;
+            const severityConfig = SEVERITY_CONFIG[report.severity] || SEVERITY_CONFIG["medium"];
 
             return (
               <div
@@ -160,8 +160,8 @@ export function MaintenanceWidget() {
                       </p>
                     </div>
                   </div>
-                  <Badge variant="outline" className={cn("shrink-0 text-xs", severityConfig.className)}>
-                    {severityConfig.label}
+                  <Badge variant="outline" className={cn("shrink-0 text-xs", severityConfig?.className)}>
+                    {severityConfig?.label}
                   </Badge>
                 </div>
 

@@ -6,11 +6,11 @@ import { toast } from "@/hooks/use-toast";
 export interface Vehicle {
   id: string;
   name: string;
-  year?: number;
-  make?: string;
-  model?: string;
-  licensePlate?: string;
-  lastRecordedOdometer?: number;
+  year?: number | undefined;
+  make?: string | undefined;
+  model?: string | undefined;
+  licensePlate?: string | undefined;
+  lastRecordedOdometer?: number | undefined;
   createdAt: Date;
   updatedAt: Date;
 }

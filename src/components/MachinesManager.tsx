@@ -77,8 +77,8 @@ export function MachinesManager() {
     id: string; 
     name: string; 
     location: string;
-    locationSlug?: string;
-    unitCode?: string;
+    locationSlug?: string | undefined;
+    unitCode?: string | undefined;
   } | null>(null);
   const [formData, setFormData] = useState({
     locationId: "",
@@ -88,7 +88,7 @@ export function MachinesManager() {
     winProbability: undefined as number | undefined,
     costPerPlay: 0.50,
     commissionRate: undefined as number | undefined,
-    installedAt: new Date().toISOString().split('T')[0],
+    installedAt: new Date().toISOString().slice(0, 10),
     nayaxId: "",
   });
   const [machinesListSize, setMachinesListSize] = useListSize("machines-list-size", 20);
@@ -186,7 +186,7 @@ export function MachinesManager() {
       winProbability: machine.machineType.winProbability,
       costPerPlay: machine.machineType.costPerPlay ?? 0.50,
       commissionRate: machine.machineType.commissionRate,
-      installedAt: machine.machineType.installedAt || new Date().toISOString().split('T')[0],
+      installedAt: machine.machineType.installedAt || new Date().toISOString().slice(0, 10),
       nayaxId: machine.machineType.nayaxId || "",
     });
     setShowAddDialog(true);
@@ -212,7 +212,7 @@ export function MachinesManager() {
       winProbability: undefined,
       costPerPlay: 0.50,
       commissionRate: undefined,
-      installedAt: new Date().toISOString().split('T')[0],
+      installedAt: new Date().toISOString().slice(0, 10),
       nayaxId: "",
     });
   };

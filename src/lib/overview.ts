@@ -25,7 +25,7 @@ export function shouldOpenToday(isMobile: boolean, showOverview: boolean) {
   return isMobile && !showOverview;
 }
 
-interface RevenueInput { type: string; amount: number; date: Date | string; locationId?: string }
+interface RevenueInput { type: string; amount: number; date: Date | string; locationId?: string | undefined }
 export function getMonthMetrics(entries: RevenueInput[], now: Date) {
   const start = startOfMonth(now).getTime();
   const end = endOfMonth(now).getTime();

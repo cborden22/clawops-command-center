@@ -14,7 +14,7 @@ import { MileageRoute, RouteStop } from "@/hooks/useRoutesDB";
 interface Location {
   id: string;
   name: string;
-  address?: string | null;
+  address?: string | null | undefined;
 }
 
 interface RouteQuickSelectorProps {

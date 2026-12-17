@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -8,17 +9,17 @@ export interface ActiveTrip {
   vehicleId: string;
   startLocation: string;
   endLocation: string;
-  locationId?: string;
-  routeId?: string;
+  locationId?: string | undefined;
+  routeId?: string | undefined;
   odometerStart: number;
-  odometerEnd?: number;
+  odometerEnd?: number | undefined;
   purpose: string;
   notes: string;
   trackingMode: "gps" | "odometer";
   startedAt: Date;
-  gpsDistanceMeters?: number;
-  gpsStartLat?: number;
-  gpsStartLng?: number;
+  gpsDistanceMeters?: number | undefined;
+  gpsStartLat?: number | undefined;
+  gpsStartLng?: number | undefined;
 }
 
 export function useActiveTrip() {
@@ -83,14 +84,14 @@ export function useActiveTrip() {
     vehicleId: string;
     startLocation: string;
     endLocation: string;
-    locationId?: string;
-    routeId?: string;
+    locationId?: string | undefined;
+    routeId?: string | undefined;
     odometerStart: number;
     purpose: string;
-    notes?: string;
+    notes?: string | undefined;
     trackingMode: "gps" | "odometer";
-    gpsStartLat?: number;
-    gpsStartLng?: number;
+    gpsStartLat?: number | undefined;
+    gpsStartLng?: number | undefined;
   }): Promise<ActiveTrip | null> => {
     if (!user) return null;
 
@@ -170,22 +171,22 @@ export function useActiveTrip() {
     if (!user || !activeTrip) return false;
 
     try {
-      const dbUpdates: Record<string, unknown> = {};
+      const dbUpdates: TablesUpdate<"mileage_entries"> = {};
       
       if (updates.odometerEnd !== undefined) {
-        dbUpdates.odometer_end = updates.odometerEnd;
+        dbUpdates["odometer_end"] = updates.odometerEnd;
       }
       if (updates.gpsDistanceMeters !== undefined) {
-        dbUpdates.gps_distance_meters = updates.gpsDistanceMeters;
+        dbUpdates["gps_distance_meters"] = updates.gpsDistanceMeters;
       }
       if (updates.gpsEndLat !== undefined) {
-        dbUpdates.gps_end_lat = updates.gpsEndLat;
+        dbUpdates["gps_end_lat"] = updates.gpsEndLat;
       }
       if (updates.gpsEndLng !== undefined) {
-        dbUpdates.gps_end_lng = updates.gpsEndLng;
+        dbUpdates["gps_end_lng"] = updates.gpsEndLng;
       }
       if (updates.notes !== undefined) {
-        dbUpdates.notes = updates.notes;
+        dbUpdates["notes"] = updates.notes;
       }
 
       const { error } = await supabase
@@ -217,10 +218,10 @@ export function useActiveTrip() {
   // Complete an in-progress trip
   const completeTrip = async (
     completionData: {
-      odometerEnd?: number;
-      gpsDistanceMeters?: number;
-      gpsEndLat?: number;
-      gpsEndLng?: number;
+      odometerEnd?: number | undefined;
+      gpsDistanceMeters?: number | undefined;
+      gpsEndLat?: number | undefined;
+      gpsEndLng?: number | undefined;
     }
   ): Promise<boolean> => {
     if (!user || !activeTrip) return false;

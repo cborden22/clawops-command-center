@@ -16,7 +16,7 @@ import {
   Calendar,
   Receipt,
 } from "lucide-react"
-import { NavLink, useNavigate } from "react-router-dom"
+import { NavLink, useNavigate } from "@/lib/router-compat"
 import { useAuth } from "@/contexts/AuthContext"
 import { useMyTeamPermissions } from "@/hooks/useMyTeamPermissions"
 import { useFeatureAccess } from "@/hooks/useFeatureAccess"
@@ -45,7 +45,7 @@ import {
 type NavItem = {
   title: string
   url: string
-  icon: React.ComponentType<{ className?: string }>
+  icon: React.ComponentType<{ className?: string | undefined }>
 }
 
 // Daily-use destinations, flat and always visible.
@@ -144,8 +144,8 @@ export function AppSidebar() {
     return <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">No plan</span>
   }
 
-  const userInitials = user?.user_metadata?.full_name
-    ? user.user_metadata.full_name
+  const userInitials = user?.user_metadata?.["full_name"]
+    ? user.user_metadata["full_name"]
         .split(" ")
         .map((n: string) => n[0])
         .join("")
@@ -154,7 +154,7 @@ export function AppSidebar() {
     : user?.email?.slice(0, 2).toUpperCase() || "U"
 
   const displayName =
-    user?.user_metadata?.full_name || user?.email?.split("@")[0] || "User"
+    user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "User"
 
   const renderNavItem = (item: NavItem) => (
     <SidebarMenuItem key={item.url} className="p-0">

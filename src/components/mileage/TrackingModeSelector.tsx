@@ -6,7 +6,7 @@ export type TrackingMode = "gps" | "odometer";
 interface TrackingModeSelectorProps {
   value: TrackingMode;
   onChange: (mode: TrackingMode) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 export function TrackingModeSelector({
@@ -23,7 +23,7 @@ export function TrackingModeSelector({
         className={cn(
           "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-md text-sm font-medium transition-all",
           value === "odometer"
-            ? "bg-background shadow-sm text-foreground"
+            ? "bg-background shadow-xs text-foreground"
             : "text-muted-foreground hover:text-foreground hover:bg-background/50",
           disabled && "opacity-50 cursor-not-allowed"
         )}
@@ -38,7 +38,7 @@ export function TrackingModeSelector({
         className={cn(
           "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-md text-sm font-medium transition-all",
           value === "gps"
-            ? "bg-background shadow-sm text-foreground"
+            ? "bg-background shadow-xs text-foreground"
             : "text-muted-foreground hover:text-foreground hover:bg-background/50",
           disabled && "opacity-50 cursor-not-allowed"
         )}

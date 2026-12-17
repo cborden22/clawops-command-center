@@ -54,16 +54,17 @@ export function NayaxSyncCard() {
     const t = newToken();
     const { error } = await supabase.from("nayax_settings")
       .upsert({ user_id: user.id, ingest_token: t } as any, { onConflict: "user_id" });
-    if (error) return toast({ title: "Couldn't create address", description: error.message, variant: "destructive" });
+    if (error) { toast({ title: "Couldn't create address", description: error.message, variant: "destructive" }); return; }
     setToken(t);
     toast({ title: "Report link ready", description: "Any old link stops working." });
   };
 
   const upload = async (file: File) => {
     if (!/\.(csv|txt)$/i.test(file.name)) {
-      return toast({ title: "Please choose a CSV file", variant: "destructive" });
+      toast({ title: "Please choose a CSV file", variant: "destructive" });
+      return;
     }
-    if (file.size > 10 * 1024 * 1024) return toast({ title: "File is over 10 MB", variant: "destructive" });
+    if (file.size > 10 * 1024 * 1024) { toast({ title: "File is over 10 MB", variant: "destructive" }); return; }
     setBusy(true);
     const csv = await file.text();
     const { data, error } = await supabase.functions.invoke("nayax-ingest", { body: { csv } });
@@ -72,7 +73,8 @@ export function NayaxSyncCard() {
     if (error || data?.error) {
       let msg = data?.error;
       try { msg = msg ?? (await (error as any)?.context?.json())?.error; } catch { /* ignore */ }
-      return toast({ title: "Import failed", description: msg ?? "Please check the file and try again.", variant: "destructive" });
+      toast({ title: "Import failed", description: msg ?? "Please check the file and try again.", variant: "destructive" });
+      return;
     }
     toast({
       title: `Imported ${data.rows} sales`,
@@ -89,7 +91,8 @@ export function NayaxSyncCard() {
     if (error || data?.error) {
       let msg = data?.error;
       try { msg = msg ?? (await (error as any)?.context?.json())?.error; } catch { /* ignore */ }
-      return toast({ title: "Gmail check failed", description: msg ?? "Please try again.", variant: "destructive" });
+      toast({ title: "Gmail check failed", description: msg ?? "Please try again.", variant: "destructive" });
+      return;
     }
     toast({
       title: data.emails ? `Imported ${data.rows} sales from ${data.emails} email${data.emails > 1 ? "s" : ""}` : "No new Nayax reports in Gmail",

@@ -10,9 +10,9 @@ import { User } from "lucide-react";
 
 interface AttributionBadgeProps {
   userId: string | null | undefined;
-  prefix?: string;
-  showFullName?: boolean;
-  className?: string;
+  prefix?: string | undefined;
+  showFullName?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -71,7 +71,7 @@ export function AttributionInitials({
   className = "",
 }: {
   userId: string | null | undefined;
-  className?: string;
+  className?: string | undefined;
 }) {
   const { displayInfo, isLoading } = useUserDisplay(userId);
 

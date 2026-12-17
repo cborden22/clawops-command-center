@@ -37,7 +37,7 @@ import { ChangeRoleDialog } from "./ChangeRoleDialog";
 interface TeamMemberCardProps {
   member: TeamMember;
   onUpdatePermissions: (memberId: string, permissions: Partial<TeamMemberPermissions>) => Promise<boolean>;
-  onUpdateRole: (memberId: string, role: TeamRole, applyPreset?: boolean) => Promise<boolean>;
+  onUpdateRole: (memberId: string, role: TeamRole, applyPreset?: boolean | undefined) => Promise<boolean>;
   onRemove: (memberId: string) => Promise<boolean>;
   onResendInvite: (memberId: string, email: string) => Promise<boolean>;
 }
@@ -54,8 +54,7 @@ export function TeamMemberCard({
   const [showRemoveDialog, setShowRemoveDialog] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
 
-  const initials = member.invited_email
-    .split("@")[0]
+  const initials = (member.invited_email.split("@")[0] ?? "")
     .slice(0, 2)
     .toUpperCase();
 

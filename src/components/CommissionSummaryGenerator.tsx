@@ -20,7 +20,7 @@ import { useLocations } from "@/hooks/useLocationsDB"
 import { addRevenueExpense } from "@/hooks/useRevenueEntriesDB"
 import { useAuth } from "@/contexts/AuthContext"
 import { useAppSettings } from "@/contexts/AppSettingsContext"
-import { Link } from "react-router-dom"
+import { Link } from "@/lib/router-compat"
 
 interface LocationData {
   locationId: string

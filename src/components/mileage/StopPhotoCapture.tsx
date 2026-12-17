@@ -12,12 +12,12 @@ export interface CapturedPhoto {
 }
 
 interface StopPhotoCaptureProps {
-  locationId?: string | null;
-  machineId?: string | null;
-  routeRunId?: string | null;
+  locationId?: string | null | undefined;
+  machineId?: string | null | undefined;
+  routeRunId?: string | null | undefined;
   stopIndex: number;
   label: string;
-  required?: boolean;
+  required?: boolean | undefined;
   photos: CapturedPhoto[];
   onChange: (photos: CapturedPhoto[]) => void;
 }

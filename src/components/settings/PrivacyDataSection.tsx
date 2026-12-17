@@ -1,3 +1,4 @@
+import { deleteAccount } from "@/lib/deleteAccount.functions";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import { Download, ShieldCheck, Trash2 } from "lucide-react";
 import { LEGAL_LINKS } from "@/config/legal";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 const EXPORT_TABLES = [
   "profiles",
@@ -55,7 +56,7 @@ export function PrivacyDataSection() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `clawops-data-export-${new Date().toISOString().split("T")[0]}.json`;
+      a.download = `clawops-data-export-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       toast({ title: "Export ready", description: "Your data file has been downloaded." });
@@ -69,8 +70,7 @@ export function PrivacyDataSection() {
   const handleDelete = async () => {
     setDeleting(true);
     try {
-      const { error } = await supabase.functions.invoke("delete-account");
-      if (error) throw error;
+      await deleteAccount();
       toast({ title: "Account deleted", description: "Your account and data have been removed." });
       setConfirmOpen(false);
       await signOut();

@@ -50,7 +50,7 @@ const DrawerContent = React.forwardRef<
     >
       <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
       {children}
-      <DrawerPrimitive.Close data-overlay-close className="absolute right-3 top-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring touch-manipulation">
+      <DrawerPrimitive.Close data-overlay-close className="absolute right-3 top-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring touch-manipulation">
         <X className="h-5 w-5" />
         <span className="sr-only">Close</span>
       </DrawerPrimitive.Close>

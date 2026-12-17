@@ -10,38 +10,38 @@ export interface StopCollectionData {
   machineId: string;
   coinsInserted: number;
   prizesWon: number;
-  bagLabel?: string;
+  bagLabel?: string | undefined;
 }
 
 export interface StopResult {
   stopIndex: number;
-  locationId?: string;
+  locationId?: string | undefined;
   locationName: string;
   collections: StopCollectionData[];
   notes: string;
   commissionPaid: boolean;
-  commissionSummaryId?: string;
+  commissionSummaryId?: string | undefined;
   completedAt: string;
-  gpsLat?: number;
-  gpsLng?: number;
-  gpsAccuracy?: number;
-  spreadRevenue?: boolean;
-  servicePeriodStart?: string;
-  servicePeriodEnd?: string;
+  gpsLat?: number | undefined;
+  gpsLng?: number | undefined;
+  gpsAccuracy?: number | undefined;
+  spreadRevenue?: boolean | undefined;
+  servicePeriodStart?: string | undefined;
+  servicePeriodEnd?: string | undefined;
 }
 
 export interface RouteRun {
   id: string;
   routeId: string;
-  mileageEntryId?: string;
+  mileageEntryId?: string | undefined;
   currentStopIndex: number;
   status: "in_progress" | "completed" | "discarded";
   stopData: StopResult[];
   startedAt: Date;
-  completedAt?: Date;
+  completedAt?: Date | undefined;
   // Enriched from join
-  vehicleId?: string;
-  trackingMode?: "gps" | "odometer";
+  vehicleId?: string | undefined;
+  trackingMode?: "gps" | "odometer" | undefined;
 }
 
 export function useRouteRun() {
@@ -100,8 +100,8 @@ export function useRouteRun() {
     route: MileageRoute;
     vehicleId: string;
     trackingMode: "gps" | "odometer";
-    odometerStart?: number;
-    customStops?: RouteStop[];
+    odometerStart?: number | undefined;
+    customStops?: RouteStop[] | undefined;
   }): Promise<RouteRun | null> => {
     if (!user) return null;
 
@@ -272,10 +272,10 @@ export function useRouteRun() {
   };
 
   const completeRouteRun = async (params?: {
-    odometerEnd?: number;
-    gpsDistanceMeters?: number;
-    gpsEndLat?: number;
-    gpsEndLng?: number;
+    odometerEnd?: number | undefined;
+    gpsDistanceMeters?: number | undefined;
+    gpsEndLat?: number | undefined;
+    gpsEndLng?: number | undefined;
   }): Promise<boolean> => {
     if (!user || !activeRun) return false;
 

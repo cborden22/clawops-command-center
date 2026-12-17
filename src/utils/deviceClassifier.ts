@@ -50,12 +50,12 @@ export const classifyDevice = (answers: Record<string, string>): WizardResult =>
   let classification = 'Unknown Device Type';
 
   // Basic classification logic
-  if (answers.merchandise_only === 'yes' && answers.skill_predominant === 'yes' && answers.visible_prizes === 'yes') {
+  if (answers["merchandise_only"] === 'yes' && answers["skill_predominant"] === 'yes' && answers["visible_prizes"] === 'yes') {
     classification = 'Likely Amusement Skill Device';
-  } else if (answers.coin_pusher === 'yes' || answers.random_element === 'yes') {
+  } else if (answers["coin_pusher"] === 'yes' || answers["random_element"] === 'yes') {
     classification = 'Possible Gambling Device';
     riskFlags.push('High enforcement risk - may be classified as gambling');
-  } else if (answers.merchandise_only === 'no') {
+  } else if (answers["merchandise_only"] === 'no') {
     classification = 'Prohibited Device';
     riskFlags.push('Cash or cash-equivalent prizes prohibited in most jurisdictions');
   } else {
@@ -64,17 +64,17 @@ export const classifyDevice = (answers: Record<string, string>): WizardResult =>
   }
 
   // Prize value warnings
-  if (answers.prize_value === 'yes') {
+  if (answers["prize_value"] === 'yes') {
     riskFlags.push('Prize value exceeds common state caps; reduce to $25 or less');
   }
 
   // Token/ticket issues
-  if (answers.tokens_merchandise === 'no') {
+  if (answers["tokens_merchandise"] === 'no') {
     riskFlags.push('Cash-redeemable tokens may be prohibited');
   }
 
   // Alcohol venue considerations
-  if (answers.alcohol_venue === 'yes') {
+  if (answers["alcohol_venue"] === 'yes') {
     requirements.push('Age restrictions may apply (18+ or 21+)');
     requirements.push('Additional placement restrictions in alcohol venues');
   }

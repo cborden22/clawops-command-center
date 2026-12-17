@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from '@/lib/router-compat';
 import { LayoutDashboard, Sun, DollarSign, Package, Plus, MoreHorizontal, MapPin, Car, Settings, LogOut, Receipt, BarChart3, Wrench, Users, MessageSquare, Calendar, UsersRound, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -9,7 +9,7 @@ import { FeedbackDialog } from '@/components/shared/FeedbackDialog';
 import { useMyTeamPermissions } from '@/hooks/useMyTeamPermissions';
 
 interface MobileBottomNavProps { onQuickAddOpen: () => void }
-type NavItem = { path: string; icon: React.ComponentType<{ className?: string }>; label: string };
+type NavItem = { path: string; icon: React.ComponentType<{ className?: string | undefined }>; label: string };
 const operationsItems: NavItem[] = [
   { path: '/', icon: LayoutDashboard, label: 'Overview' },
   { path: '/mileage', icon: Car, label: 'Routes' },

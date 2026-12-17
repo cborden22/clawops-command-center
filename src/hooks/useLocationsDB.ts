@@ -1,3 +1,4 @@
+import { defined } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useCachedData } from "@/hooks/useCachedData";
 import { useAuth } from "@/contexts/AuthContext";
@@ -8,7 +9,7 @@ import { useTeamContext } from "@/contexts/TeamContext";
 
 // Parse date-only strings (YYYY-MM-DD) as local dates to avoid timezone shifts
 const parseDateOnly = (dateStr: string): Date => {
-  const [year, month, day] = dateStr.split('-').map(Number);
+  const [year = NaN, month = NaN, day = NaN] = dateStr.split('-').map(Number);
   return new Date(year, month - 1, day);
 };
 
@@ -37,25 +38,25 @@ export interface LocationAgreementRecord {
   providerAddress: string;
   providerContact: string;
   paymentType: "percentage" | "flat";
-  revenueSharePercentage?: number;
-  flatFeeAmount?: number;
+  revenueSharePercentage?: number | undefined;
+  flatFeeAmount?: number | undefined;
   paymentMethod: string;
   noticePeriod: string;
   createdAt: string;
 }
 
 export interface MachineType {
-  id?: string; // Database ID for the machine entry
+  id?: string | undefined; // Database ID for the machine entry
   type: string; // Dynamic - user-defined machine types
   label: string;
   count: number;
-  customLabel?: string;
-  winProbability?: number; // Stored as "1 in X" (e.g., 15 means 1 in 15 odds)
-  costPerPlay?: number; // Dollar value per play (e.g., 0.50, 1.00, 2.00)
-  commissionRate?: number; // Per-machine commission % (falls back to location rate when unset)
-  unitCode?: string; // Auto-generated unit code for QR URLs (e.g., "claw-1")
-  installedAt?: string; // Date when machine was installed at location (YYYY-MM-DD)
-  nayaxId?: string; // Nayax card reader machine ID for sales sync
+  customLabel?: string | undefined;
+  winProbability?: number | undefined; // Stored as "1 in X" (e.g., 15 means 1 in 15 odds)
+  costPerPlay?: number | undefined; // Dollar value per play (e.g., 0.50, 1.00, 2.00)
+  commissionRate?: number | undefined; // Per-machine commission % (falls back to location rate when unset)
+  unitCode?: string | undefined; // Auto-generated unit code for QR URLs (e.g., "claw-1")
+  installedAt?: string | undefined; // Date when machine was installed at location (YYYY-MM-DD)
+  nayaxId?: string | undefined; // Nayax card reader machine ID for sales sync
 }
 
 export const MACHINE_TYPE_OPTIONS: { value: MachineType["type"]; label: string }[] = [
@@ -70,7 +71,7 @@ export const MACHINE_TYPE_OPTIONS: { value: MachineType["type"]; label: string }
 export interface Location {
   id: string;
   name: string;
-  slug?: string; // URL-friendly slug for pretty URLs (auto-generated)
+  slug?: string | undefined; // URL-friendly slug for pretty URLs (auto-generated)
   address: string;
   contactPerson: string;
   contactPhone: string;
@@ -84,13 +85,13 @@ export interface Location {
   commissionSummaries: CommissionSummaryRecord[];
   agreements: LocationAgreementRecord[];
   // Scheduling fields
-  collectionFrequencyDays?: number;
-  restockDayOfWeek?: number; // 0=Sunday, 6=Saturday
-  lastCollectionDate?: string;
+  collectionFrequencyDays?: number | undefined;
+  restockDayOfWeek?: number | undefined; // 0=Sunday, 6=Saturday
+  lastCollectionDate?: string | undefined;
   // Arrival detection (geofencing only — never used for mileage)
-  latitude?: number;
-  longitude?: number;
-  geofenceRadiusM?: number;
+  latitude?: number | undefined;
+  longitude?: number | undefined;
+  geofenceRadiusM?: number | undefined;
 }
 
 export function useLocations() {
@@ -160,7 +161,7 @@ export function useLocations() {
             commissionAmount: Number(s.commission_amount) || 0,
             machineCount: s.machine_count || 0,
             notes: s.notes || "",
-            createdAt: s.created_at,
+            createdAt: s.created_at ?? "",
             commissionPaid: s.commission_paid || false,
             commissionPaidAt: s.commission_paid_at || null,
           }));
@@ -181,7 +182,7 @@ export function useLocations() {
             flatFeeAmount: Number(a.flat_fee_amount) || undefined,
             paymentMethod: a.payment_method || "",
             noticePeriod: a.notice_period || "",
-            createdAt: a.created_at,
+            createdAt: a.created_at ?? "",
           }));
 
         return {
@@ -196,7 +197,7 @@ export function useLocations() {
           machines,
           commissionRate: Number(loc.commission_rate) || 0,
           notes: loc.notes || "",
-          createdAt: loc.created_at,
+          createdAt: loc.created_at ?? "",
           isActive: loc.is_active ?? true,
           commissionSummaries,
           agreements,
@@ -217,7 +218,7 @@ export function useLocations() {
   );
   const locations = data ?? [];
 
-  const addLocation = async (locationData: Omit<Location, "id" | "createdAt" | "commissionSummaries" | "agreements" | "machines"> & { machines?: MachineType[] }) => {
+  const addLocation = async (locationData: Omit<Location, "id" | "createdAt" | "commissionSummaries" | "agreements" | "machines"> & { machines?: MachineType[] | undefined }) => {
     if (!user || !effectiveUserId) return null;
 
     try {
@@ -267,7 +268,7 @@ export function useLocations() {
           
           // Generate unit code
           typeCounters[m.type] = (typeCounters[m.type] || 0) + 1;
-          const unitCode = generateUnitCode(m.type, typeCounters[m.type]);
+          const unitCode = generateUnitCode(m.type, typeCounters[m.type] ?? 1);
           
           return {
             location_id: newLoc.id,
@@ -362,7 +363,7 @@ export function useLocations() {
             
             // Generate unit code
             typeCounters[m.type] = (typeCounters[m.type] || 0) + 1;
-            const unitCode = generateUnitCode(m.type, typeCounters[m.type]);
+            const unitCode = generateUnitCode(m.type, typeCounters[m.type] ?? 1);
             
             return {
               location_id: id,
@@ -485,7 +486,7 @@ export function useLocations() {
           .eq("user_id", user.id)
           .eq("type", "expense")
           .eq("category", "Commission Payout")
-          .eq("amount", summary.commission_amount)
+          .eq("amount", summary.commission_amount as number)
           .gte("date", startSearch.toISOString())
           .lte("date", endSearch.toISOString());
       }
@@ -517,7 +518,7 @@ export function useLocations() {
     try {
       const { data, error } = await supabase
         .from("location_agreements")
-        .insert({
+        .insert(defined({
           location_id: locationId,
           agreement_date: agreement.agreementDate,
           start_date: agreement.startDate,
@@ -530,7 +531,7 @@ export function useLocations() {
           flat_fee_amount: agreement.flatFeeAmount,
           payment_method: agreement.paymentMethod,
           notice_period: agreement.noticePeriod,
-        })
+        }))
         .select()
         .single();
 

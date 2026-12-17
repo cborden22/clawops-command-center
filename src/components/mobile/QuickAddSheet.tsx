@@ -1,6 +1,6 @@
 import { ListSkeleton } from "@/components/shared/PageSkeleton";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -40,12 +40,12 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
         side="bottom" 
         className="h-[85vh] rounded-t-2xl flex flex-col overflow-hidden"
       >
-        <SheetHeader className="pb-2 flex-shrink-0">
+        <SheetHeader className="pb-2 shrink-0">
           <SheetTitle className="text-center">Quick Add</SheetTitle>
         </SheetHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <TabsList className="grid grid-cols-5 w-full flex-shrink-0 h-auto">
+          <TabsList className="grid grid-cols-5 w-full shrink-0 h-auto">
             <TabsTrigger value="revenue" className="flex flex-col items-center gap-0.5 px-1 py-2 text-xs sm:flex-row sm:gap-1.5 sm:text-sm">
               <DollarSign className="h-4 w-4" />
               <span>Sale</span>

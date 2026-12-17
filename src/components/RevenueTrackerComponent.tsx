@@ -35,7 +35,7 @@ import { useRevenueEntries, EntryType, RevenueEntry } from "@/hooks/useRevenueEn
 import { SkeletonGrid, SkeletonList } from "@/components/shared/SkeletonGrid";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useMachineCollections } from "@/hooks/useMachineCollections";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
@@ -85,8 +85,8 @@ const BUSINESS_EXPENSE_CATEGORIES = [
 ];
 
 interface RevenueTrackerComponentProps {
-  logOpen?: boolean;
-  onLogOpenChange?: (open: boolean) => void;
+  logOpen?: boolean | undefined;
+  onLogOpenChange?: ((open: boolean) => void) | undefined;
 }
 
 export function RevenueTrackerComponent({ logOpen = false, onLogOpenChange }: RevenueTrackerComponentProps = {}) {
@@ -121,7 +121,7 @@ export function RevenueTrackerComponent({ logOpen = false, onLogOpenChange }: Re
   const [selectedReceiptModal, setSelectedReceiptModal] = useState<{
     path: string;
     entryId: string;
-    details: { date: string; amount: number; category?: string; location?: string };
+    details: { date: string; amount: number; category?: string | undefined; location?: string | undefined };
   } | null>(null);
   
   // Use shared receipt viewer hook

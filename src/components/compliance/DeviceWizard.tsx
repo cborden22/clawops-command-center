@@ -23,7 +23,9 @@ export const DeviceWizard: React.FC<DeviceWizardProps> = ({ isOpen, onClose }) =
   const progress = ((currentQuestion + 1) / questions.length) * 100;
 
   const handleAnswer = (answer: string) => {
-    const questionId = questions[currentQuestion].id;
+    const question = questions[currentQuestion];
+    if (!question) return;
+    const questionId = question.id;
     const newAnswers = { ...answers, [questionId]: answer };
     setAnswers(newAnswers);
 
@@ -79,7 +81,7 @@ export const DeviceWizard: React.FC<DeviceWizardProps> = ({ isOpen, onClose }) =
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">
-                  {questions[currentQuestion].question}
+                  {questions[currentQuestion]?.question}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">

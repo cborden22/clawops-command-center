@@ -43,7 +43,8 @@ export function fallbackMiles(from: LatLng, to: LatLng): number {
 export async function drivingMiles(from: LatLng, to: LatLng): Promise<number> {
   const key = cacheKey(from, to);
   const cache = readCache();
-  if (key in cache) return cache[key];
+  const cached = cache[key];
+  if (cached !== undefined) return cached;
 
   let miles: number;
   try {

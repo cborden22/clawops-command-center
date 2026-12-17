@@ -1,3 +1,4 @@
+import { createCheckout } from "@/lib/createCheckout.functions";
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,10 +24,7 @@ export function TrialPaywall() {
     const triggerAutoCheckout = async () => {
       setIsCheckingOut(true);
       try {
-        const { data, error } = await supabase.functions.invoke("create-checkout", {
-          body: { billing: "monthly", trial: true },
-        });
-        if (error) throw error;
+        const data = await createCheckout({ data: { billing: "monthly", trial: true } });
         if (data?.url) {
           window.location.href = data.url;
           return; // navigating away
@@ -44,11 +42,7 @@ export function TrialPaywall() {
   const handleStartTrial = async () => {
     setIsCheckingOut(true);
     try {
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { billing: billingAnnual ? "annual" : "monthly", trial: true },
-      });
-
-      if (error) throw error;
+      const data = await createCheckout({ data: { billing: billingAnnual ? "annual" : "monthly", trial: true } });
       if (data?.url) {
         window.location.href = data.url;
       }

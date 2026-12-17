@@ -69,7 +69,7 @@ import { formatCurrency } from "@/lib/utils";
 
 // Parse date-only strings (YYYY-MM-DD) as local dates to avoid timezone shifts
 const parseDateOnly = (dateStr: string): Date => {
-  const [year, month, day] = dateStr.split('-').map(Number);
+  const [year = NaN, month = NaN, day = NaN] = dateStr.split('-').map(Number);
   return new Date(year, month - 1, day);
 };
 
@@ -77,8 +77,8 @@ interface LocationDetailDialogProps {
   location: Location | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onEdit?: (location: Location) => void;
-  onDelete?: (location: Location) => void;
+  onEdit?: ((location: Location) => void) | undefined;
+  onDelete?: ((location: Location) => void) | undefined;
 }
 
 export function LocationDetailDialog({

@@ -1,10 +1,9 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { MobileHeader } from "./MobileHeader";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { QuickAddSheet } from "../mobile/QuickAddSheet";
 import { MobileRefreshProvider, useMobileRefresh } from "@/contexts/MobileRefreshContext";
-import { UpdateNotification } from "@/components/shared/UpdateNotification";
 import { PageContainer } from "@/components/shared/PageContainer";
 
 interface MobileLayoutProps {
@@ -37,7 +36,6 @@ function MobileLayoutInner({ children, onOpenCommandPalette }: MobileLayoutProps
         onOpenCommandPalette={onOpenCommandPalette}
         condensed={isScrolled}
       />
-      <UpdateNotification />
       <main
         ref={mainRef}
         className="flex-1 overflow-y-auto overflow-x-hidden"

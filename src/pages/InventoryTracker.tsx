@@ -28,6 +28,7 @@ const InventoryTracker = () => {
       registerRefresh("inventory", refetch);
       return () => unregisterRefresh("inventory");
     }
+    return undefined;
   }, [isMobile, registerRefresh, unregisterRefresh, refetch]);
 
   return (

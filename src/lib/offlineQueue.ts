@@ -27,7 +27,7 @@ export type QueuedOp =
       bucket: string;
       path: string;
       blob: Blob;
-      contentType?: string;
+      contentType?: string | undefined;
       createdAt: number;
       label: string;
     };

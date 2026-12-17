@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 interface PhotoGalleryProps {
   locationId: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function PhotoGallery({ locationId, className }: PhotoGalleryProps) {

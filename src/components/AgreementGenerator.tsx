@@ -61,7 +61,7 @@ export function AgreementGenerator() {
 
   const handleDownloadPDF = async () => {
     try {
-      const filename = `${sanitizeForHTML(String(formData["Business Name"])) || "Location"}_Agreement_${new Date().toISOString().split('T')[0]}.pdf`
+      const filename = `${sanitizeForHTML(String(formData["Business Name"])) || "Location"}_Agreement_${new Date().toISOString().slice(0, 10)}.pdf`
       
       const currentDate = formData["Agreement Date"] instanceof Date 
         ? format(formData["Agreement Date"], "PPP")

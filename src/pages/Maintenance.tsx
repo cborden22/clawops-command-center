@@ -2,7 +2,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Skeleton } from "@/components/ui/skeleton";
 import { sortByPriorityThenAge } from "@/lib/maintenanceSort";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -83,7 +83,7 @@ function ReportCard({ report, onStatusChange, onResolutionNotesChange, onDelete 
   const [isSaving, setIsSaving] = useState(false);
 
   const StatusIcon = STATUS_CONFIG[report.status]?.icon || AlertTriangle;
-  const severityConfig = SEVERITY_CONFIG[report.severity] || SEVERITY_CONFIG.medium;
+  const severityConfig = SEVERITY_CONFIG[report.severity] || SEVERITY_CONFIG["medium"];
 
   const handleSaveNotes = async () => {
     setIsSaving(true);
@@ -114,8 +114,8 @@ function ReportCard({ report, onStatusChange, onResolutionNotesChange, onDelete 
               </div>
             </div>
           </div>
-          <Badge variant="outline" className={cn("shrink-0", severityConfig.className)}>
-            {severityConfig.label}
+          <Badge variant="outline" className={cn("shrink-0", severityConfig?.className)}>
+            {severityConfig?.label}
           </Badge>
         </div>
       </CardHeader>
@@ -217,7 +217,7 @@ function ReportCard({ report, onStatusChange, onResolutionNotesChange, onDelete 
             <DropdownMenuContent align="start">
               {(["open", "in_progress", "resolved"] as const).map((st) => (
                 <DropdownMenuItem key={st} onClick={() => st !== report.status && onStatusChange(report, st)}>
-                  {STATUS_CONFIG[st].label}
+                  {STATUS_CONFIG[st]?.label}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>

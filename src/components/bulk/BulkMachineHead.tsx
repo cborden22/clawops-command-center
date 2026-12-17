@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { BULK_TYPES, LOW_FILL, money, type BulkMachine } from "@/lib/bulkVending";
 
-interface Props { machine: BulkMachine; selected?: boolean; compact?: boolean; onClick?: () => void }
+interface Props { machine: BulkMachine; selected?: boolean | undefined; compact?: boolean | undefined; onClick?: () => void }
 
 /** Mini vending head: glass globe with product + fill bar, red base with price. */
 export function BulkMachineHead({ machine, selected, compact, onClick }: Props) {
@@ -13,7 +13,7 @@ export function BulkMachineHead({ machine, selected, compact, onClick }: Props) 
       type="button"
       onClick={onClick}
       className={cn(
-        "flex flex-col items-center rounded-lg p-1 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex flex-col items-center rounded-lg p-1 transition-all focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         compact ? "w-16" : "w-20",
         selected ? "ring-2 ring-primary bg-primary/10" : "hover:bg-muted/60",
       )}

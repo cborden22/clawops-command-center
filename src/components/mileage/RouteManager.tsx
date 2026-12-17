@@ -37,8 +37,8 @@ interface RouteManagerProps {
     description: string | undefined,
     stops: RouteStopInput[],
     isRoundTrip: boolean,
-    scheduleFrequencyDays?: number,
-    scheduleDayOfWeek?: number
+    scheduleFrequencyDays?: number | undefined,
+    scheduleDayOfWeek?: number | undefined
   ) => Promise<MileageRoute | null>;
   onUpdateRoute: (
     id: string,
@@ -46,12 +46,12 @@ interface RouteManagerProps {
     description: string | undefined,
     stops: RouteStopInput[],
     isRoundTrip: boolean,
-    scheduleFrequencyDays?: number,
-    scheduleDayOfWeek?: number
+    scheduleFrequencyDays?: number | undefined,
+    scheduleDayOfWeek?: number | undefined
   ) => Promise<boolean>;
   onDeleteRoute: (id: string) => Promise<boolean>;
   onRunRoute: (route: MileageRoute) => void;
-  hasActiveRun?: boolean;
+  hasActiveRun?: boolean | undefined;
 }
 
 export function RouteManager({
@@ -98,8 +98,8 @@ export function RouteManager({
     description: string | undefined,
     stops: RouteStopInput[],
     isRoundTrip: boolean,
-    scheduleFrequencyDays?: number,
-    scheduleDayOfWeek?: number
+    scheduleFrequencyDays?: number | undefined,
+    scheduleDayOfWeek?: number | undefined
   ): Promise<boolean> => {
     if (editingRoute) {
       const success = await onUpdateRoute(editingRoute.id, name, description, stops, isRoundTrip, scheduleFrequencyDays, scheduleDayOfWeek);
@@ -166,7 +166,7 @@ export function RouteManager({
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
+                      <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
                         <MoreVertical className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>

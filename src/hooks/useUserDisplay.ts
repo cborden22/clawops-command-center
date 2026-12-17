@@ -81,17 +81,17 @@ function getInitials(nameOrEmail: string | null | undefined): string {
 
   // If it's an email, use first letter of local part
   if (nameOrEmail.includes("@")) {
-    const localPart = nameOrEmail.split("@")[0];
+    const localPart = nameOrEmail.split("@")[0] ?? "";
     return localPart.charAt(0).toUpperCase();
   }
 
   // Split name into parts and get first letter of each (max 2)
   const parts = nameOrEmail.trim().split(/\s+/);
   if (parts.length === 1) {
-    return parts[0].charAt(0).toUpperCase();
+    return (parts[0] ?? "").charAt(0).toUpperCase();
   }
 
-  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  return ((parts[0] ?? "").charAt(0) + (parts[parts.length - 1] ?? "").charAt(0)).toUpperCase();
 }
 
 /**
@@ -158,7 +158,7 @@ export async function fetchUsersDisplay(userIds: string[]): Promise<Map<string, 
 /**
  * Clear the user display cache (useful after profile updates)
  */
-export function clearUserDisplayCache(userId?: string) {
+export function clearUserDisplayCache(userId?: string | undefined) {
   if (userId) {
     userDisplayCache.delete(userId);
   } else {

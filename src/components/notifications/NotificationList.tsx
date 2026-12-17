@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { AlertTriangle, CalendarClock, Wrench, Clock, X, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 import { ReminderItem, useReminders } from "@/hooks/useReminders";
 
 interface NotificationListProps {
-  onNavigate?: () => void;
-  limit?: number;
+  onNavigate?: (() => void) | undefined;
+  limit?: number | undefined;
 }
 
 const iconFor = (item: ReminderItem) => {
@@ -53,7 +53,7 @@ export function NotificationList({ onNavigate, limit }: NotificationListProps) {
             <div className="flex items-start gap-3">
               <div
                 className={cn(
-                  "mt-0.5 h-8 w-8 rounded-md flex items-center justify-center flex-shrink-0",
+                  "mt-0.5 h-8 w-8 rounded-md flex items-center justify-center shrink-0",
                   item.bucket === "overdue" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
                 )}
               >
@@ -88,7 +88,7 @@ export function NotificationList({ onNavigate, limit }: NotificationListProps) {
                   )}
                 </div>
               </button>
-              <div className="flex flex-col gap-1 flex-shrink-0">
+              <div className="flex flex-col gap-1 shrink-0">
                 <Button
                   size="sm"
                   variant="ghost"

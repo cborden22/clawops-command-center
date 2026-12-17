@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MapPin, Gamepad2, Map, Receipt, FileText, HandCoins, Plus, MoreHorizontal, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useLocations } from "@/hooks/useLocationsDB";
 import { useMobileRefresh } from "@/contexts/MobileRefreshContext";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -27,7 +27,7 @@ class MapErrorBoundary extends React.Component<{children: React.ReactNode}, {has
     this.state = { hasError: false };
   }
   static getDerivedStateFromError() { return { hasError: true }; }
-  render() {
+  override render() {
     if (this.state.hasError) {
       return (
         <div className="min-h-[40vh] flex flex-col items-center justify-center gap-4 text-muted-foreground">
@@ -55,6 +55,7 @@ const Locations = () => {
       registerRefresh("locations", refetch);
       return () => unregisterRefresh("locations");
     }
+    return undefined;
   }, [isMobile, registerRefresh, unregisterRefresh, refetch]);
 
   return (

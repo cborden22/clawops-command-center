@@ -13,7 +13,7 @@ import { toast } from "@/hooks/use-toast";
 import { Loader2, Car, AlertTriangle, Play, CheckCircle, Trash2, MapPin, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { useAppSettings } from "@/contexts/AppSettingsContext";
 import { LocationSelector, LocationSelection, getLocationDisplayString } from "@/components/mileage/LocationSelector";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format, formatDistanceToNow } from "date-fns";
 import {
   AlertDialog,
@@ -255,7 +255,7 @@ export function QuickMileageForm({ onSuccess }: QuickMileageFormProps) {
 
         {odometerEnd && !isActiveEndValid && (
           <div className="flex items-center gap-2 p-2 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm">
-            <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+            <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>End must be greater than start ({activeTrip.odometerStart.toLocaleString()})</span>
           </div>
         )}

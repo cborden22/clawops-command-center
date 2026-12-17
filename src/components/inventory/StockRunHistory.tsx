@@ -23,7 +23,7 @@ interface StockRunRecord {
 }
 
 interface StockRunHistoryProps {
-  refreshTrigger?: number;
+  refreshTrigger?: number | undefined;
 }
 
 export function StockRunHistory({ refreshTrigger }: StockRunHistoryProps) {

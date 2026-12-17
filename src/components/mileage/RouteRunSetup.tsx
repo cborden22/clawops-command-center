@@ -19,7 +19,7 @@ interface CustomStop extends RouteStop {
 interface RouteRunSetupProps {
   route: MileageRoute;
   vehicles: Vehicle[];
-  onStart: (vehicleId: string, trackingMode: "odometer", odometerStart?: number, customStops?: RouteStop[]) => Promise<void>;
+  onStart: (vehicleId: string, trackingMode: "odometer", odometerStart?: number | undefined, customStops?: RouteStop[] | undefined) => Promise<void>;
   onCancel: () => void;
   isStarting: boolean;
 }
@@ -85,7 +85,11 @@ export function RouteRunSetup({ route, vehicles, onStart, onCancel, isStarting }
     if (newIndex < 0 || newIndex >= customStops.length) return;
     setCustomStops((prev) => {
       const copy = [...prev];
-      [copy[index], copy[newIndex]] = [copy[newIndex], copy[index]];
+      const a = copy[index];
+      const b = copy[newIndex];
+      if (!a || !b) return prev;
+      copy[index] = b;
+      copy[newIndex] = a;
       return copy;
     });
   };

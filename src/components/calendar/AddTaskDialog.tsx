@@ -30,9 +30,9 @@ import { cn } from "@/lib/utils";
 import { CreateCalendarTaskInput } from "@/hooks/useCalendarTasks";
 
 interface AddTaskDialogProps {
-  defaultDate?: Date;
+  defaultDate?: Date | undefined;
   createTask: (input: CreateCalendarTaskInput) => Promise<any>;
-  trigger?: React.ReactNode;
+  trigger?: React.ReactNode | undefined;
 }
 
 const TASK_TYPES = [

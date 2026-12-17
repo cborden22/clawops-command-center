@@ -1,3 +1,4 @@
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { useCachedData } from "@/hooks/useCachedData";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,14 +10,14 @@ export interface MileageEntry {
   date: Date;
   startLocation: string;
   endLocation: string;
-  locationId?: string;
+  locationId?: string | undefined;
   miles: number;
   purpose: string;
   notes: string;
   isRoundTrip: boolean;
-  vehicleId?: string;
-  odometerStart?: number;
-  odometerEnd?: number;
+  vehicleId?: string | undefined;
+  odometerStart?: number | undefined;
+  odometerEnd?: number | undefined;
   createdAt: Date;
 }
 
@@ -128,19 +129,19 @@ export function useMileage() {
     if (!user) return null;
 
     try {
-      const dbUpdates: Record<string, unknown> = {};
+      const dbUpdates: TablesUpdate<"mileage_entries"> = {};
       
-      if (updates.date !== undefined) dbUpdates.date = updates.date.toISOString();
-      if (updates.startLocation !== undefined) dbUpdates.start_location = updates.startLocation;
-      if (updates.endLocation !== undefined) dbUpdates.end_location = updates.endLocation;
-      if (updates.locationId !== undefined) dbUpdates.location_id = updates.locationId || null;
-      if (updates.miles !== undefined) dbUpdates.miles = updates.miles;
-      if (updates.purpose !== undefined) dbUpdates.purpose = updates.purpose;
-      if (updates.notes !== undefined) dbUpdates.notes = updates.notes;
-      if (updates.isRoundTrip !== undefined) dbUpdates.is_round_trip = updates.isRoundTrip;
-      if (updates.vehicleId !== undefined) dbUpdates.vehicle_id = updates.vehicleId || null;
-      if (updates.odometerStart !== undefined) dbUpdates.odometer_start = updates.odometerStart || null;
-      if (updates.odometerEnd !== undefined) dbUpdates.odometer_end = updates.odometerEnd || null;
+      if (updates.date !== undefined) dbUpdates["date"] = updates.date.toISOString();
+      if (updates.startLocation !== undefined) dbUpdates["start_location"] = updates.startLocation;
+      if (updates.endLocation !== undefined) dbUpdates["end_location"] = updates.endLocation;
+      if (updates.locationId !== undefined) dbUpdates["location_id"] = updates.locationId || null;
+      if (updates.miles !== undefined) dbUpdates["miles"] = updates.miles;
+      if (updates.purpose !== undefined) dbUpdates["purpose"] = updates.purpose;
+      if (updates.notes !== undefined) dbUpdates["notes"] = updates.notes;
+      if (updates.isRoundTrip !== undefined) dbUpdates["is_round_trip"] = updates.isRoundTrip;
+      if (updates.vehicleId !== undefined) dbUpdates["vehicle_id"] = updates.vehicleId || null;
+      if (updates.odometerStart !== undefined) dbUpdates["odometer_start"] = updates.odometerStart || null;
+      if (updates.odometerEnd !== undefined) dbUpdates["odometer_end"] = updates.odometerEnd || null;
 
       const { data, error } = await supabase
         .from("mileage_entries")

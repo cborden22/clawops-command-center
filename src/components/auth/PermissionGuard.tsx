@@ -1,5 +1,5 @@
 import { PageSkeleton } from "@/components/shared/PageSkeleton";
-import { Navigate } from "react-router-dom";
+import { Redirect } from "@/components/shared/Redirect";
 import { useMyTeamPermissions, MyPermissions } from "@/hooks/useMyTeamPermissions";
 
 interface PermissionGuardProps {
@@ -24,7 +24,7 @@ export function PermissionGuard({ children, requiredPermission }: PermissionGuar
   if (permissions.isOwner) return <>{children}</>;
 
   if (!permissions[requiredPermission]) {
-    return <Navigate to="/" replace />;
+    return <Redirect to="/" />;
   }
 
   return <>{children}</>;

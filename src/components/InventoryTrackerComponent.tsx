@@ -71,10 +71,10 @@ interface LastStockRun {
 const LAST_STOCK_RUN_KEY = "clawops_last_stock_run";
 
 interface InventoryTrackerComponentProps {
-  addOpen?: boolean;
-  onAddOpenChange?: (open: boolean) => void;
-  bulkOpen?: boolean;
-  onBulkOpenChange?: (open: boolean) => void;
+  addOpen?: boolean | undefined;
+  onAddOpenChange?: ((open: boolean) => void) | undefined;
+  bulkOpen?: boolean | undefined;
+  onBulkOpenChange?: ((open: boolean) => void) | undefined;
 }
 
 export function InventoryTrackerComponent({ addOpen = false, onAddOpenChange, bulkOpen, onBulkOpenChange }: InventoryTrackerComponentProps = {}) {

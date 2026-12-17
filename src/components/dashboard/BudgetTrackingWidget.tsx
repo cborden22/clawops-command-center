@@ -6,14 +6,14 @@ import { PiggyBank, AlertTriangle } from "lucide-react";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { cn, formatCurrency } from "@/lib/utils";
 import { ExpenseBudget } from "@/hooks/useExpenseBudgets";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 
 interface BudgetTrackingWidgetProps {
   budgets: ExpenseBudget[];
   expenses: Array<{
-    category?: string;
+    category?: string | undefined;
     amount: number;
     date: Date;
     type: string;

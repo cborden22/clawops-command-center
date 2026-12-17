@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { format, parseISO } from "date-fns";
 import { MapPin, FileText, Wrench, Gamepad2, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";

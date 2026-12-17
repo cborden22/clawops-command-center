@@ -12,7 +12,7 @@ import { StateRegulation } from '@/types/compliance';
 import { useToast } from '@/hooks/use-toast';
 
 interface DataManagementProps {
-  onDataUpdate?: (data: StateRegulation[]) => void;
+  onDataUpdate?: ((data: StateRegulation[]) => void) | undefined;
 }
 
 export const DataManagement: React.FC<DataManagementProps> = ({ onDataUpdate }) => {

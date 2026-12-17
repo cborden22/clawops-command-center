@@ -72,13 +72,13 @@ export function BulkNayaxIdEditor({ open, onOpenChange, onSaved }: Props) {
   });
 
   const save = async () => {
-    if (dupes.size) return toast({ title: "Duplicate IDs", description: "Each Nayax ID can only be on one machine.", variant: "destructive" });
+    if (dupes.size) { toast({ title: "Duplicate IDs", description: "Each Nayax ID can only be on one machine.", variant: "destructive" }); return; }
     setSaving(true);
     let linked = 0;
     for (const r of changed) {
       const v = (values[r.id] ?? "").trim() || null;
       const { error } = await supabase.from("location_machines").update({ nayax_machine_id: v }).eq("id", r.id);
-      if (error) { setSaving(false); return toast({ title: `Couldn't save ${r.label}`, description: error.message, variant: "destructive" }); }
+      if (error) { setSaving(false); toast({ title: `Couldn't save ${r.label}`, description: error.message, variant: "destructive" }); return; }
       // unlink sales from the old ID, then link sales with the new ID
       await supabase.from("nayax_transactions").update({ machine_id: null }).eq("machine_id", r.id);
       if (v) {

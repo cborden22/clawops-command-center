@@ -10,7 +10,7 @@ import { RouteRun, StopResult } from "@/hooks/useRouteRun";
 interface RouteRunSummaryProps {
   run: RouteRun;
   routeName: string;
-  onFinish: (odometerEnd?: number) => Promise<void>;
+  onFinish: (odometerEnd?: number | undefined) => Promise<void>;
   onDiscard: () => Promise<void>;
   isFinishing: boolean;
 }

@@ -116,8 +116,8 @@ export function useGpsTracking() {
 
     // Calculate distance from last position
     const positions = positionsRef.current;
-    if (positions.length > 0) {
-      const lastPos = positions[positions.length - 1];
+    const lastPos = positions[positions.length - 1];
+    if (lastPos) {
       const distance = haversineDistance(
         lastPos.lat,
         lastPos.lng,

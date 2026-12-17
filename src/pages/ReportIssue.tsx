@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,7 +30,7 @@ const reportSchema = z.object({
 type ReportFormData = z.infer<typeof reportSchema>;
 
 interface MachineInfo {
-  machine_id?: string;
+  machine_id?: string | undefined;
   machine_type: string;
   custom_label: string | null;
   location_name: string;
@@ -39,9 +39,9 @@ interface MachineInfo {
 export default function ReportIssue() {
   // Support both legacy UUID format (/m/:machineId) and new pretty URL format (/:locationSlug/:unitCode)
   const { machineId, locationSlug, unitCode } = useParams<{ 
-    machineId?: string;
-    locationSlug?: string;
-    unitCode?: string;
+    machineId?: string | undefined;
+    locationSlug?: string | undefined;
+    unitCode?: string | undefined;
   }>();
   const navigate = useNavigate();
 
@@ -275,8 +275,8 @@ export default function ReportIssue() {
                   }
                   className="min-h-[100px]"
                 />
-                {formErrors.description && (
-                  <p className="text-xs text-destructive">{formErrors.description}</p>
+                {formErrors["description"] && (
+                  <p className="text-xs text-destructive">{formErrors["description"]}</p>
                 )}
               </div>
 
@@ -341,8 +341,8 @@ export default function ReportIssue() {
               </div>
 
               {/* Submit Error */}
-              {formErrors.submit && (
-                <p className="text-sm text-destructive text-center">{formErrors.submit}</p>
+              {formErrors["submit"] && (
+                <p className="text-sm text-destructive text-center">{formErrors["submit"]}</p>
               )}
 
               {/* Submit Button */}

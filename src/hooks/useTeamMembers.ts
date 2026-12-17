@@ -1,3 +1,5 @@
+import { defined } from "@/lib/utils";
+import { sendTeamInvite } from "@/lib/sendTeamInvite.functions";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,7 +17,7 @@ export interface TeamMember {
   invited_at: string;
   accepted_at: string | null;
   created_at: string;
-  permissions?: TeamMemberPermissions;
+  permissions?: TeamMemberPermissions | undefined;
 }
 
 export interface TeamMemberPermissions {
@@ -29,9 +31,9 @@ export interface TeamMemberPermissions {
   can_view_leads: boolean;
   can_view_reports: boolean;
   can_view_documents: boolean;
-  can_view_mileage?: boolean;
-  can_assign_tasks?: boolean;
-  photo_verification?: string; // 'none' | 'per_stop' | 'per_machine'
+  can_view_mileage?: boolean | undefined;
+  can_assign_tasks?: boolean | undefined;
+  photo_verification?: string | undefined; // 'none' | 'per_stop' | 'per_machine'
 }
 
 export interface InviteData {
@@ -73,9 +75,11 @@ export function useTeamMembers() {
 
         membersWithPermissions.push({
           ...member,
+          invited_at: member.invited_at ?? "",
+          created_at: member.created_at ?? "",
           role: member.role as TeamRole,
           status: member.status as "pending" | "active" | "deactivated",
-          permissions: permissions || undefined,
+          permissions: (permissions as unknown as TeamMemberPermissions | null) || undefined,
         });
       }
 
@@ -152,15 +156,15 @@ export function useTeamMembers() {
       if (permError) throw permError;
 
       // Send invite email via edge function
-      const { error: emailError } = await supabase.functions.invoke("send-team-invite", {
-        body: {
-          email: inviteData.email.toLowerCase(),
-          role: inviteData.role,
-          inviter_name: user.user_metadata?.full_name || user.email,
-        },
-      });
-
-      if (emailError) {
+      try {
+        await sendTeamInvite({
+          data: {
+            email: inviteData.email.toLowerCase(),
+            role: inviteData.role,
+            inviter_name: user.user_metadata?.["full_name"] || user.email,
+          },
+        });
+      } catch (emailError) {
         console.warn("Failed to send invite email:", emailError);
         // Don't fail the invite if email fails
       }
@@ -192,10 +196,10 @@ export function useTeamMembers() {
     try {
       const { error } = await supabase
         .from("team_member_permissions")
-        .update({
+        .update(defined({
           ...permissions,
           updated_at: new Date().toISOString(),
-        })
+        }))
         .eq("team_member_id", memberId);
 
       if (error) throw error;
@@ -325,10 +329,10 @@ export function useTeamMembers() {
         const presetPermissions = ROLE_PRESETS[role];
         const { error: permError } = await supabase
           .from("team_member_permissions")
-          .update({
+          .update(defined({
             ...presetPermissions,
             updated_at: new Date().toISOString(),
-          })
+          }))
           .eq("team_member_id", memberId);
 
         if (permError) throw permError;
@@ -385,14 +389,12 @@ export function useTeamMembers() {
     if (!user) return false;
 
     try {
-      const { error } = await supabase.functions.invoke("send-team-invite", {
-        body: {
+      await sendTeamInvite({
+        data: {
           email,
-          inviter_name: user.user_metadata?.full_name || user.email,
+          inviter_name: user.user_metadata?.["full_name"] || user.email,
         },
       });
-
-      if (error) throw error;
 
       toast({
         title: "Invitation Resent",

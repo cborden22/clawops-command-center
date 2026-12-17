@@ -34,7 +34,7 @@ const NOMINATIM_DELAY_MS = 1100;
  * Arrival detection for locations (geofencing only — never used for mileage).
  * Watches the device position and reports the closest saved location.
  */
-export function useGeofence(options?: { autoStart?: boolean }) {
+export function useGeofence(options?: { autoStart?: boolean | undefined }) {
   const autoStart = options?.autoStart ?? true;
 
   const [locations, setLocations] = useState<GeofencedLocation[]>([]);
@@ -203,7 +203,7 @@ export function useGeofence(options?: { autoStart?: boolean }) {
   }, [position, locations]);
 
   const distanceTo = useCallback(
-    (locationId?: string | null): NearestLocation | null => {
+    (locationId?: string | null | undefined): NearestLocation | null => {
       if (!locationId || !position) return null;
       const location = locations.find((l) => l.id === locationId);
       if (!location) return null;

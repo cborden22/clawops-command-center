@@ -11,17 +11,17 @@ export interface ScheduledTask {
   id: string;
   type: TaskType;
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   dueDate: Date;
   status: TaskStatus;
   priority: "high" | "medium" | "low";
   link: string;
   metadata: {
-    locationId?: string;
-    routeId?: string;
-    scheduleType?: string;
-    leadId?: string;
-    isCustom?: boolean;
+    locationId?: string | undefined;
+    routeId?: string | undefined;
+    scheduleType?: string | undefined;
+    leadId?: string | undefined;
+    isCustom?: boolean | undefined;
   };
 }
 
@@ -29,7 +29,7 @@ export interface RestockStatus {
   locationId: string;
   locationName: string;
   frequencyDays: number;
-  dayOfWeek?: number;
+  dayOfWeek?: number | undefined;
   lastRestockDate: Date | null;
   nextDueDate: Date;
   daysSinceRestock: number | null;
@@ -59,15 +59,15 @@ interface SmartSchedulerInput {
   locations: Location[];
   routes: MileageRoute[];
   userSchedules: UserSchedule[];
-  maintenanceReports?: Array<{ id: string; status: string; machineId: string; description: string }>;
-  lastRestockDates?: Map<string, Date>;
-  leads?: LeadFollowUp[];
+  maintenanceReports?: Array<{ id: string; status: string; machineId: string; description: string }> | undefined;
+  lastRestockDates?: Map<string, Date> | undefined;
+  leads?: LeadFollowUp[] | undefined;
 }
 
 function calculateNextDueDate(
   lastDate: Date | null,
   frequencyDays: number,
-  dayOfWeek?: number | null
+  dayOfWeek?: number | null | undefined
 ): Date {
   const today = startOfDay(new Date());
   
@@ -340,12 +340,12 @@ export function useSmartScheduler({
     
     for (let i = 0; i < 7; i++) {
       const date = addDays(today, i);
-      const dateKey = date.toISOString().split("T")[0];
+      const dateKey = date.toISOString().slice(0, 10);
       grouped.set(dateKey, []);
     }
 
     weeklyTasks.forEach((task) => {
-      const dateKey = startOfDay(task.dueDate).toISOString().split("T")[0];
+      const dateKey = startOfDay(task.dueDate).toISOString().slice(0, 10);
       const existing = grouped.get(dateKey) || [];
       existing.push(task);
       grouped.set(dateKey, existing);

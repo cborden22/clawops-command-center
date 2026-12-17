@@ -19,7 +19,7 @@ export function BulkServicePanel({ locationId }: { locationId: string }) {
   const machine = racks.flatMap((r) => r.tiers.flatMap((t) => t.machines)).find((m) => m.id === sel);
   const s = rackStats(racks);
 
-  const save = async (patch: { fill_percent: number; last_restocked_at?: string }) => {
+  const save = async (patch: { fill_percent: number; last_restocked_at?: string | undefined }) => {
     if (!sel) return;
     setBusy(true);
     try { await updateBulkMachine(sel, patch); toast.success(patch.last_restocked_at ? "Marked restocked" : "Fill updated"); await reload(); }
@@ -50,7 +50,7 @@ export function BulkServicePanel({ locationId }: { locationId: string }) {
         {machine && (
           <div className="space-y-3 rounded-lg border p-3">
             <p className="text-sm font-medium truncate">{machine.product_name || "Unlabeled"} · {fill}%</p>
-            <Slider min={0} max={100} step={5} value={[fill]} onValueChange={([v]) => setFill(v)} />
+            <Slider min={0} max={100} step={5} value={[fill]} onValueChange={([v]) => { if (v !== undefined) setFill(v); }} />
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" className="min-h-11" disabled={busy} onClick={() => save({ fill_percent: fill })}>Save fill</Button>
               <Button className="min-h-11" disabled={busy} onClick={() => { setFill(100); save({ fill_percent: 100, last_restocked_at: new Date().toISOString() }); }}>

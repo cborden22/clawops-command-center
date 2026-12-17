@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface ComplianceExportProps {
   stateData: StateRegulation;
-  cityCounty?: string;
+  cityCounty?: string | undefined;
 }
 
 export const ComplianceExport: React.FC<ComplianceExportProps> = ({ 
@@ -93,7 +93,7 @@ Always verify current regulations with the appropriate authorities before operat
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `compliance-summary-${stateData.abbr}-${new Date().toISOString().split('T')[0]}.txt`;
+    a.download = `compliance-summary-${stateData.abbr}-${new Date().toISOString().slice(0, 10)}.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

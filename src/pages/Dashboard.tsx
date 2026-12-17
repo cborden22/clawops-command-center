@@ -37,7 +37,8 @@ import { DashboardCustomizerDrawer } from "@/components/dashboard/DashboardCusto
 import { OnboardingChecklist } from "@/components/dashboard/OnboardingChecklist";
 
 
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
+import { Redirect } from "@/components/shared/Redirect";
 import { format, startOfDay, addDays, subMonths } from "date-fns";
 import { StatCard } from "@/components/shared/StatCard";
 import { SkeletonGrid, SkeletonWidget } from "@/components/shared/SkeletonGrid";
@@ -200,6 +201,7 @@ export default function Dashboard() {
       registerRefresh("dashboard", refreshAll);
       return () => unregisterRefresh("dashboard");
     }
+    return undefined;
   }, [isMobile, registerRefresh, unregisterRefresh, refetchLocations, refetchEntries, refetchInventory]);
 
   // Load layout
@@ -262,7 +264,11 @@ export default function Dashboard() {
     const idx = widgets.findIndex(w => w.id === id);
     if (idx > 0) {
       const newWidgets = [...widgets];
-      [newWidgets[idx - 1], newWidgets[idx]] = [newWidgets[idx], newWidgets[idx - 1]];
+      const a = newWidgets[idx - 1];
+      const b = newWidgets[idx];
+      if (!a || !b) return;
+      newWidgets[idx - 1] = b;
+      newWidgets[idx] = a;
       setWidgets(newWidgets);
     }
   };
@@ -271,7 +277,11 @@ export default function Dashboard() {
     const idx = widgets.findIndex(w => w.id === id);
     if (idx < widgets.length - 1) {
       const newWidgets = [...widgets];
-      [newWidgets[idx], newWidgets[idx + 1]] = [newWidgets[idx + 1], newWidgets[idx]];
+      const a = newWidgets[idx];
+      const b = newWidgets[idx + 1];
+      if (!a || !b) return;
+      newWidgets[idx] = b;
+      newWidgets[idx + 1] = a;
       setWidgets(newWidgets);
     }
   };
@@ -695,7 +705,7 @@ export default function Dashboard() {
     />
   );
 
-  const widgetRenderers: Record<WidgetId, () => JSX.Element> = {
+  const widgetRenderers: Record<WidgetId, () => React.JSX.Element | null> = {
     primaryStats: renderPrimaryStats,
     needsAttention: renderNeedsAttention,
     weeklyCalendar: renderWeeklyCalendar,
@@ -712,7 +722,7 @@ export default function Dashboard() {
     quickActions: renderQuickActions,
   };
 
-  if (shouldOpenToday(isMobile, navigation.state?.showOverview === true)) return <Navigate to="/today" replace />;
+  if (shouldOpenToday(isMobile, (navigation.state as { showOverview?: boolean } | null)?.showOverview === true)) return <Redirect to="/today" />;
 
   if (!isLoaded) {
     return (

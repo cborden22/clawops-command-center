@@ -148,12 +148,12 @@ export function useWarehouses() {
 
   const addWarehouse = async (data: {
     name: string;
-    address?: string;
-    city?: string;
-    state?: string;
-    zip?: string;
-    isDefault?: boolean;
-    notes?: string;
+    address?: string | undefined;
+    city?: string | undefined;
+    state?: string | undefined;
+    zip?: string | undefined;
+    isDefault?: boolean | undefined;
+    notes?: string | undefined;
   }) => {
     if (!user || !effectiveUserId) return null;
 
@@ -238,7 +238,7 @@ export function useWarehouses() {
   };
 
   // Zone CRUD
-  const addZone = async (warehouseId: string, data: { name: string; zoneType: WarehouseZone["zoneType"]; notes?: string }) => {
+  const addZone = async (warehouseId: string, data: { name: string; zoneType: WarehouseZone["zoneType"]; notes?: string | undefined }) => {
     if (!user) return null;
     try {
       const { data: row, error } = await supabase
@@ -262,7 +262,7 @@ export function useWarehouses() {
     }
   };
 
-  const updateZone = async (id: string, data: { name?: string; zoneType?: WarehouseZone["zoneType"]; notes?: string }) => {
+  const updateZone = async (id: string, data: { name?: string | undefined; zoneType?: WarehouseZone["zoneType"]; notes?: string | undefined }) => {
     if (!user) return;
     try {
       const updateData: any = {};

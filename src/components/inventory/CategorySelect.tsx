@@ -9,8 +9,8 @@ interface CategorySelectProps {
   onValueChange: (value: string) => void;
   allCategories: string[];
   onAddCustom: (name: string) => Promise<boolean>;
-  triggerClassName?: string;
-  placeholder?: string;
+  triggerClassName?: string | undefined;
+  placeholder?: string | undefined;
 }
 
 export function CategorySelect({

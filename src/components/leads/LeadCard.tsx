@@ -8,10 +8,10 @@ import { cn } from '@/lib/utils';
 interface LeadCardProps {
   lead: Lead;
   onClick: () => void;
-  isDragging?: boolean;
+  isDragging?: boolean | undefined;
 }
 
-const priorityConfig: Record<LeadPriority, { icon: React.ComponentType<{ className?: string }>; label: string; className: string }> = {
+const priorityConfig: Record<LeadPriority, { icon: React.ComponentType<{ className?: string | undefined }>; label: string; className: string }> = {
   hot: { icon: Flame, label: 'Hot', className: 'bg-destructive/20 text-destructive border-destructive/30' },
   warm: { icon: Sun, label: 'Warm', className: 'bg-warning/20 text-warning border-warning/30' },
   cold: { icon: Snowflake, label: 'Cold', className: 'bg-info/20 text-info border-info/30' },

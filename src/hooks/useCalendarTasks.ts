@@ -18,9 +18,9 @@ export interface CalendarTask {
 
 export interface CreateCalendarTaskInput {
   title: string;
-  description?: string;
+  description?: string | undefined;
   taskDate: string;
-  taskType?: string;
+  taskType?: string | undefined;
 }
 
 export function useCalendarTasks() {
@@ -52,7 +52,7 @@ export function useCalendarTasks() {
         taskDate: t.task_date,
         taskType: t.task_type || "reminder",
         completed: t.completed || false,
-        createdAt: t.created_at,
+        createdAt: t.created_at ?? "",
         createdByUserId: t.created_by_user_id,
       }));
 
@@ -112,7 +112,7 @@ export function useCalendarTasks() {
         taskDate: data.task_date,
         taskType: data.task_type || "reminder",
         completed: data.completed || false,
-        createdAt: data.created_at,
+        createdAt: data.created_at ?? "",
         createdByUserId: data.created_by_user_id,
       };
     } catch (error: any) {

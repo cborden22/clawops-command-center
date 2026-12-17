@@ -10,7 +10,7 @@ export interface CashboxStats {
   total: number;
 }
 
-export const isCashMethod = (m?: string | null) => (m || "").toLowerCase().includes("cash");
+export const isCashMethod = (m?: string | null | undefined) => (m || "").toLowerCase().includes("cash");
 
 /**
  * Expected cashbox per machine = Nayax cash sales since the machine's last cash collection.

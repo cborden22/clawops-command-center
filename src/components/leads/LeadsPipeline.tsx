@@ -28,7 +28,7 @@ interface LeadsPipelineProps {
   onStatusChange: (leadId: string, newStatus: LeadStatus) => void;
 }
 
-const statusColumns: { status: LeadStatus; label: string; icon: React.ComponentType<{ className?: string }>; color: string }[] = [
+const statusColumns: { status: LeadStatus; label: string; icon: React.ComponentType<{ className?: string | undefined }>; color: string }[] = [
   { status: 'new', label: 'New', icon: CircleDot, color: 'bg-primary/20 text-primary border-primary/30' },
   { status: 'contacted', label: 'Contacted', icon: Phone, color: 'bg-info/20 text-info border-info/30' },
   { status: 'negotiating', label: 'Negotiating', icon: HandshakeIcon, color: 'bg-info/20 text-info border-info/30' },
@@ -164,7 +164,7 @@ export function LeadsPipeline({ leads, onLeadClick, onStatusChange }: LeadsPipel
           <div
             key={status}
             className={cn(
-              'flex-shrink-0 w-[280px] md:w-[220px] lg:flex-1 lg:min-w-[200px] lg:max-w-[320px]',
+              'shrink-0 w-[280px] md:w-[220px] lg:flex-1 lg:min-w-[200px] lg:max-w-[320px]',
               'rounded-xl border border-border/50 bg-muted/30 transition-all duration-200',
               isDragOver && 'border-primary/50 bg-primary/5'
             )}

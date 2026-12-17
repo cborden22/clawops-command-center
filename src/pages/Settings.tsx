@@ -1,3 +1,4 @@
+import { defined } from "@/lib/utils";
 import type React from "react";
 import { useState, useEffect, useRef } from "react";
 import { useReminderPreferences } from "@/hooks/useReminderPreferences";
@@ -38,7 +39,7 @@ import {
   Gamepad2,
   Plug,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { VehicleManager } from "@/components/settings/VehicleManager";
@@ -98,7 +99,7 @@ export default function Settings() {
   // Load profile from user metadata and notification preference
   useEffect(() => {
     if (user) {
-      setFullName(user.user_metadata?.full_name || "");
+      setFullName(user.user_metadata?.["full_name"] || "");
       
       // Load email notification preference from profiles table
       const loadNotificationPref = async () => {
@@ -198,12 +199,12 @@ export default function Settings() {
       // Also update the profiles table
       const { error: profileError } = await supabase
         .from("profiles")
-        .upsert({
+        .upsert(defined({
           user_id: user.id,
           full_name: fullName,
           email: user.email,
           updated_at: new Date().toISOString(),
-        }, { onConflict: "user_id" });
+        }), { onConflict: "user_id" });
 
       if (profileError) throw profileError;
 
@@ -871,7 +872,7 @@ export default function Settings() {
                       includeMargin
                       bgColor="#ffffff"
                       fgColor="#000000"
-                      imageSettings={qrLogoUrl ? { src: qrLogoUrl, height: 24, width: 24, excavate: true } : undefined}
+                      {...(qrLogoUrl ? { imageSettings: { src: qrLogoUrl, height: 24, width: 24, excavate: true } } : {})}
                     />
                   </div>
                   <span className="text-xs text-muted-foreground">Preview</span>
@@ -936,7 +937,7 @@ export default function Settings() {
           subscription: { title: "Subscription", content: <SubscriptionManager /> },
           privacy: { title: "Privacy", content: <PrivacyDataSection /> },
         };
-        const groups: { label: string; rows: { key: string; label: string; icon: React.ElementType; hint?: string; to?: string }[] }[] = [
+        const groups: { label: string; rows: { key: string; label: string; icon: React.ElementType; hint?: string | undefined; to?: string | undefined }[] }[] = [
           { label: "Account", rows: [
             { key: "account", label: "Account", icon: User, hint: "Profile and password" },
             { key: "subscription", label: "Subscription", icon: CreditCard },
@@ -1008,7 +1009,7 @@ export default function Settings() {
               ) : (
                 <>
                   <h2 className="text-[22px] font-semibold">Account</h2>
-                  {sections.account.content}
+                  {sections["account"]?.content}
                 </>
               )}
             </div>

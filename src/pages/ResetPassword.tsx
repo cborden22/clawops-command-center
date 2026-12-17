@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -93,7 +93,7 @@ export default function ResetPassword() {
       if (err instanceof z.ZodError) {
         toast({
           title: "Validation Error",
-          description: err.errors[0].message,
+          description: err.errors[0]?.message ?? "Please check your details and try again.",
           variant: "destructive",
         });
         return;

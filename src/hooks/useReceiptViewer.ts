@@ -56,7 +56,7 @@ export function useReceiptViewer() {
   };
 
   // Download receipt
-  const downloadReceipt = async (entryId: string, receiptPath: string, filename?: string) => {
+  const downloadReceipt = async (entryId: string, receiptPath: string, filename?: string | undefined) => {
     setLoadingReceiptId(entryId);
     try {
       const signedUrl = await getReceiptUrl(receiptPath);

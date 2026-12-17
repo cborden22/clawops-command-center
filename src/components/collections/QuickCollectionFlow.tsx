@@ -225,7 +225,7 @@ export function QuickCollectionFlow({ onDone, onExpense }: Props) {
                         {machineName(m)}{m.unitCode ? <span className="text-muted-foreground font-normal"> · {m.unitCode}</span> : null}
                       </span>
                       <span className="block text-[13px] text-muted-foreground truncate">
-                        {m.type}{lastDates[m.id!] ? ` · Last ${format(new Date(lastDates[m.id!]), "MMM d")}` : " · No collections yet"}
+                        {m.type}{lastDates[m.id!] ? ` · Last ${format(new Date(lastDates[m.id!] ?? ""), "MMM d")}` : " · No collections yet"}
                       </span>
                     </span>
                     {isDone ? (

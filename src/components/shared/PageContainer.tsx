@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 interface PageContainerProps {
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 /** Shared content width, gutters, and vertical rhythm for protected pages. */

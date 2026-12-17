@@ -55,7 +55,7 @@ export interface WizardQuestion {
   id: string;
   question: string;
   type: 'yes_no' | 'select';
-  options?: string[];
+  options?: string[] | undefined;
 }
 
 export interface WizardResult {

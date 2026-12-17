@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, MapPin, ArrowRight, Clock, CheckCircle2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { RestockStatus } from "@/hooks/useSmartScheduler";
@@ -69,7 +69,7 @@ export function RestockDueWidget({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
+                    <MapPin className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
                     <div>
                       <p className="font-medium text-sm">{restock.locationName}</p>
                       <p className="text-xs text-muted-foreground">
@@ -77,7 +77,7 @@ export function RestockDueWidget({
                       </p>
                     </div>
                   </div>
-                  <Badge variant="destructive" className="text-xs flex-shrink-0">
+                  <Badge variant="destructive" className="text-xs shrink-0">
                     {restock.daysOverdue} days overdue
                   </Badge>
                 </div>
@@ -98,7 +98,7 @@ export function RestockDueWidget({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2">
-                    <MapPin className="h-4 w-4 text-warning mt-0.5 flex-shrink-0" />
+                    <MapPin className="h-4 w-4 text-warning mt-0.5 shrink-0" />
                     <div>
                       <p className="font-medium text-sm">{restock.locationName}</p>
                       <p className="text-xs text-muted-foreground">
@@ -106,7 +106,7 @@ export function RestockDueWidget({
                       </p>
                     </div>
                   </div>
-                  <Badge className="text-xs flex-shrink-0 bg-warning hover:bg-warning">
+                  <Badge className="text-xs shrink-0 bg-warning hover:bg-warning">
                     Due today
                   </Badge>
                 </div>

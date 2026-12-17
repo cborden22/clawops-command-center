@@ -4,8 +4,8 @@ interface AccrualEntry {
   amount: number;
   date: Date;
   type: string;
-  servicePeriodStart?: Date | null;
-  servicePeriodEnd?: Date | null;
+  servicePeriodStart?: Date | null | undefined;
+  servicePeriodEnd?: Date | null | undefined;
 }
 
 /**

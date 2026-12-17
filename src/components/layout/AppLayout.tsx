@@ -2,9 +2,8 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "./AppSidebar"
 import { MobileLayout } from "./MobileLayout"
 import { ReactNode, useEffect } from "react"
-import { useLocation } from "react-router-dom"
+import { useLocation } from "@/lib/router-compat"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { UpdateNotification } from "@/components/shared/UpdateNotification"
 import { getPageTitle } from "@/lib/navigation"
 import { CommandPalette, useCommandPalette, CommandPaletteButton } from "@/components/shared/CommandPalette"
 import { KeyboardShortcutsDialog, useKeyboardShortcuts } from "@/components/shared/KeyboardShortcuts"
@@ -46,7 +45,6 @@ export function AppLayout({ children }: AppLayoutProps) {
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background font-inter">
         <AppSidebar />
-        <UpdateNotification />
 
         <div className="flex-1 flex flex-col min-w-0">
           <header className="h-14 flex items-center gap-3 px-6 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-30">

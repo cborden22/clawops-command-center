@@ -1,0 +1,70 @@
+{
+ "functions": [
+  {
+   "name": "check-subscription",
+   "classification": "internal-only",
+   "signal": "called from src/hooks/useSubscription.ts",
+   "outcome": "migrated"
+  },
+  {
+   "name": "create-checkout",
+   "classification": "internal-only",
+   "signal": "called from TrialPaywall.tsx and SubscriptionManager.tsx",
+   "outcome": "migrated"
+  },
+  {
+   "name": "customer-portal",
+   "classification": "internal-only",
+   "signal": "called from SubscriptionManager.tsx",
+   "outcome": "migrated"
+  },
+  {
+   "name": "delete-account",
+   "classification": "internal-only",
+   "signal": "called from PrivacyDataSection.tsx",
+   "outcome": "migrated"
+  },
+  {
+   "name": "send-team-invite",
+   "classification": "internal-only",
+   "signal": "called from src/hooks/useTeamMembers.ts",
+   "outcome": "migrated"
+  },
+  {
+   "name": "nayax-gmail-sync",
+   "classification": "cron target",
+   "signal": "hourly scheduled job created in the database (not in migrations); also called from NayaxSyncCard.tsx",
+   "outcome": "left"
+  },
+  {
+   "name": "send-reminder-digest",
+   "classification": "cron target",
+   "signal": "daily digest schedule; no src call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "nayax-ingest",
+   "classification": "external caller",
+   "signal": "token-authenticated report ingestion from outside the app; also called from NayaxSyncCard.tsx",
+   "outcome": "left"
+  },
+  {
+   "name": "nayax-daily-sales",
+   "classification": "external caller",
+   "signal": "NAYAX_API_TOKEN-protected feed for an external console; no src call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "submit-maintenance-report",
+   "classification": "external caller",
+   "signal": "public unauthenticated QR form; referenced in a migration comment as the public submission path",
+   "outcome": "left"
+  },
+  {
+   "name": "seed-demo-account",
+   "classification": "unknown",
+   "signal": "DEMO_SEED_SECRET-protected; no src call sites",
+   "outcome": "left"
+  }
+ ]
+}

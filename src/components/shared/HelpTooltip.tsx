@@ -17,7 +17,7 @@ export function HelpTooltip({ content }: HelpTooltipProps) {
         <TooltipTrigger asChild>
           <button
             type="button"
-            className="inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus:outline-hidden focus:ring-2 focus:ring-ring"
             aria-label="More info"
           >
             <HelpCircle className="h-3.5 w-3.5" />

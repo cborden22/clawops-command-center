@@ -8,13 +8,13 @@ import { MapPin, Building2, Edit3 } from "lucide-react";
 interface Location {
   id: string;
   name: string;
-  address?: string | null;
+  address?: string | null | undefined;
 }
 
 export interface LocationSelection {
   type: "warehouse" | "location" | "custom";
-  locationId?: string;
-  customName?: string;
+  locationId?: string | undefined;
+  customName?: string | undefined;
 }
 
 interface LocationSelectorProps {
@@ -22,8 +22,8 @@ interface LocationSelectorProps {
   value: LocationSelection;
   onChange: (value: LocationSelection) => void;
   locations: Location[];
-  warehouseAddress?: string;
-  label?: string;
+  warehouseAddress?: string | undefined;
+  label?: string | undefined;
 }
 
 export function LocationSelector({
@@ -86,9 +86,9 @@ export function LocationSelector({
         <SelectTrigger className="h-12">
           <SelectValue placeholder={getDisplayLabel()}>
             <div className="flex items-center gap-2 truncate">
-              {value.type === "warehouse" && <Building2 className="h-4 w-4 flex-shrink-0 text-primary" />}
-              {value.type === "location" && <MapPin className="h-4 w-4 flex-shrink-0 text-primary" />}
-              {value.type === "custom" && <Edit3 className="h-4 w-4 flex-shrink-0 text-muted-foreground" />}
+              {value.type === "warehouse" && <Building2 className="h-4 w-4 shrink-0 text-primary" />}
+              {value.type === "location" && <MapPin className="h-4 w-4 shrink-0 text-primary" />}
+              {value.type === "custom" && <Edit3 className="h-4 w-4 shrink-0 text-muted-foreground" />}
               <span className="truncate">{getDisplayLabel()}</span>
             </div>
           </SelectValue>
@@ -168,8 +168,8 @@ export function LocationSelector({
 // Helper to get the display string for a location selection
 export function getLocationDisplayString(
   selection: LocationSelection,
-  locations: { id: string; name: string; address?: string | null }[],
-  warehouseAddress?: string
+  locations: { id: string; name: string; address?: string | null | undefined }[],
+  warehouseAddress?: string | undefined
 ): string {
   if (selection.type === "warehouse") {
     return warehouseAddress || "Warehouse";

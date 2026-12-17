@@ -8,18 +8,18 @@ import { Location } from "@/hooks/useLocationsDB";
 
 interface RouteStopItemProps {
   index: number;
-  locationId?: string;
-  customLocationName?: string;
+  locationId?: string | undefined;
+  customLocationName?: string | undefined;
   milesFromPrevious: number;
   isAuto: boolean;
-  isCalculating?: boolean;
-  autoFailed?: boolean;
+  isCalculating?: boolean | undefined;
+  autoFailed?: boolean | undefined;
   locations: Location[];
   onUpdate: (data: {
-    locationId?: string;
-    customLocationName?: string;
-    milesFromPrevious?: number;
-    isAuto?: boolean;
+    locationId?: string | undefined;
+    customLocationName?: string | undefined;
+    milesFromPrevious?: number | undefined;
+    isAuto?: boolean | undefined;
   }) => void;
   onRemove: () => void;
   onMove: (direction: "up" | "down") => void;

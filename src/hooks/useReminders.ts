@@ -27,8 +27,8 @@ interface DismissalRow {
 
 // Parse date-only strings (YYYY-MM-DD) as local dates to avoid timezone shifts
 const parseDateOnly = (dateStr: string): Date => {
-  const raw = dateStr.includes("T") ? dateStr.split("T")[0] : dateStr;
-  const [year, month, day] = raw.split("-").map(Number);
+  const raw = dateStr.includes("T") ? (dateStr.split("T")[0] ?? "") : dateStr;
+  const [year = NaN, month = NaN, day = NaN] = raw.split("-").map(Number);
   return new Date(year, month - 1, day);
 };
 

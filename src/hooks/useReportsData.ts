@@ -13,7 +13,7 @@ export interface DateRange {
   preset: DateRangePreset;
 }
 
-export function getDateRangeFromPreset(preset: DateRangePreset, customStart?: Date, customEnd?: Date): DateRange {
+export function getDateRangeFromPreset(preset: DateRangePreset, customStart?: Date | undefined, customEnd?: Date | undefined): DateRange {
   const now = new Date();
   
   switch (preset) {
@@ -313,8 +313,11 @@ export function useReportsData(dateRange: DateRange) {
         if (!productUsage[item.id]) {
           productUsage[item.id] = { name: item.name, totalUsed: 0, runCount: 0 };
         }
-        productUsage[item.id].totalUsed += item.quantity;
-        productUsage[item.id].runCount++;
+        const usage = productUsage[item.id];
+        if (usage) {
+          usage.totalUsed += item.quantity;
+          usage.runCount++;
+        }
       });
     });
 

@@ -1,14 +1,14 @@
 import { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowLeft } from "lucide-react";
 import { LegalFooter } from "./LegalFooter";
 import { LEGAL_EFFECTIVE_DATE, LEGAL_VERSION } from "@/config/legal";
 
 interface LegalLayoutProps {
   title: string;
-  description?: string;
+  description?: string | undefined;
   children: ReactNode;
-  showVersion?: boolean;
+  showVersion?: boolean | undefined;
 }
 
 export function LegalLayout({ title, description, children, showVersion = true }: LegalLayoutProps) {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "@/lib/router-compat";
 import {
   CommandDialog,
   CommandEmpty,
@@ -43,8 +43,8 @@ interface NavItem {
   id: string;
   title: string;
   url: string;
-  icon: React.ComponentType<{ className?: string }>;
-  requires?: keyof ReturnType<typeof useMyTeamPermissions>;
+  icon: React.ComponentType<{ className?: string | undefined }>;
+  requires?: keyof ReturnType<typeof useMyTeamPermissions> | undefined;
 }
 
 const jumpItems: NavItem[] = [
@@ -146,7 +146,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const recordResults = useMemo(() => {
     if (query.length < 2) return [];
     const q = query.toLowerCase();
-    const results: { id: string; title: string; subtitle: string; url: string; icon: React.ComponentType<{ className?: string }> }[] = [];
+    const results: { id: string; title: string; subtitle: string; url: string; icon: React.ComponentType<{ className?: string | undefined }> }[] = [];
 
     if (locationsLoaded) {
       locations
@@ -317,8 +317,8 @@ export function CommandPaletteButton({
   className,
   onClick,
 }: {
-  className?: string;
-  onClick?: () => void;
+  className?: string | undefined;
+  onClick?: (() => void) | undefined;
 }) {
   return (
     <button

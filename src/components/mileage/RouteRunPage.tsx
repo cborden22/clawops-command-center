@@ -32,13 +32,13 @@ interface RouteRunPageProps {
     route: MileageRoute;
     vehicleId: string;
     trackingMode: "gps" | "odometer";
-    odometerStart?: number;
-    customStops?: import("@/hooks/useRoutesDB").RouteStop[];
+    odometerStart?: number | undefined;
+    customStops?: import("@/hooks/useRoutesDB").RouteStop[] | undefined;
   }) => Promise<RouteRun | null>;
   onCompleteStop: (result: StopResult) => Promise<boolean>;
   onCompleteRun: (params?: {
-    odometerEnd?: number;
-    gpsDistanceMeters?: number;
+    odometerEnd?: number | undefined;
+    gpsDistanceMeters?: number | undefined;
   }) => Promise<boolean>;
   onDiscardRun: () => Promise<boolean>;
   onGoToStop: (index: number) => Promise<boolean>;
@@ -78,7 +78,7 @@ export function RouteRunPage({
     ? effectiveStops[activeRun.currentStopIndex]
     : null;
 
-  const handleStart = async (vehicleId: string, trackingMode: "odometer", odometerStart?: number, customStops?: import("@/hooks/useRoutesDB").RouteStop[]) => {
+  const handleStart = async (vehicleId: string, trackingMode: "odometer", odometerStart?: number | undefined, customStops?: import("@/hooks/useRoutesDB").RouteStop[]) => {
     setIsStarting(true);
     if (customStops) setRunStops(customStops);
     await onStartRun({ route, vehicleId, trackingMode: "odometer", odometerStart, customStops });
@@ -91,7 +91,7 @@ export function RouteRunPage({
     setIsCompleting(false);
   };
 
-  const handleFinish = async (odometerEnd?: number) => {
+  const handleFinish = async (odometerEnd?: number | undefined) => {
     setIsFinishing(true);
     const success = await onCompleteRun(
       odometerEnd ? { odometerEnd } : undefined

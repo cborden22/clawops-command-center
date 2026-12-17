@@ -25,7 +25,7 @@ interface ActiveTripCardProps {
   trip: ActiveTrip;
   onComplete: (odometerEnd: number) => Promise<boolean>;
   onDiscard: () => Promise<boolean>;
-  onUpdateOdometer?: (odometerEnd: number) => void;
+  onUpdateOdometer?: ((odometerEnd: number) => void) | undefined;
 }
 
 export function ActiveTripCard({
@@ -166,7 +166,7 @@ export function ActiveTripCard({
         {/* Validation Warning */}
         {isEndLessThanStart && (
           <div className="flex items-center gap-2 p-2 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm">
-            <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+            <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>End must be greater than start ({trip.odometerStart.toLocaleString()})</span>
           </div>
         )}

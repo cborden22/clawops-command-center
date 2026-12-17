@@ -6,10 +6,10 @@ export interface RevenueEntry {
   id: string;
   type: EntryType;
   locationId: string;
-  machineType?: string;
+  machineType?: string | undefined;
   date: Date;
   amount: number;
-  category?: string;
+  category?: string | undefined;
   notes: string;
 }
 
@@ -69,7 +69,7 @@ export function useRevenueEntries() {
     amount: number,
     notes: string,
     date: Date = new Date(),
-    machineType?: string
+    machineType?: string | undefined
   ) => {
     return addEntry({
       type: "income",

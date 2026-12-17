@@ -15,7 +15,7 @@ interface PaginationControlsProps {
   startIndex: number;
   endIndex: number;
   totalItems: number;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function PaginationControls({

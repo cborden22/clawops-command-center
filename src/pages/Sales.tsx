@@ -1,7 +1,7 @@
 import { COMPANY, LEGAL_LINKS } from "@/config/legal";
 import { useState } from "react";
 import marketingPoster from "@/assets/clawops-marketing-poster.jpg.asset.json";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import ProductTour from "@/components/sales/ProductTour";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

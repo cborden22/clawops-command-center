@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 interface BulkActionBarProps {
   count: number;
   onClear: () => void;
-  onSelectAll?: () => void;
-  allSelected?: boolean;
-  children?: ReactNode;
-  className?: string;
+  onSelectAll?: (() => void) | undefined;
+  allSelected?: boolean | undefined;
+  children?: ReactNode | undefined;
+  className?: string | undefined;
 }
 
 export function BulkActionBar({

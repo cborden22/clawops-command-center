@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const SEEN_COUNT_KEY = "clawops_reminders_seen_count";
 
-export function NotificationBell({ className }: { className?: string }) {
+export function NotificationBell({ className }: { className?: string | undefined }) {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
   const { count } = useReminders();

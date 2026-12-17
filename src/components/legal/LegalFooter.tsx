@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { COMPANY, LEGAL_LINKS } from "@/config/legal";
 
 export function LegalFooter() {

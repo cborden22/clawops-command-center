@@ -9,15 +9,15 @@ interface HealthInput {
     locationId: string;
     date: Date;
     amount: number;
-    servicePeriodStart?: Date | null;
-    servicePeriodEnd?: Date | null;
+    servicePeriodStart?: Date | null | undefined;
+    servicePeriodEnd?: Date | null | undefined;
   }>;
   locations: Array<{
     id: string;
     name: string;
-    lastCollectionDate?: string | null;
-    collectionFrequencyDays?: number | null;
-    machines?: Array<{ id?: string; count: number }>;
+    lastCollectionDate?: string | null | undefined;
+    collectionFrequencyDays?: number | null | undefined;
+    machines?: Array<{ id?: string | undefined; count: number }> | undefined;
   }>;
   collections: Array<{
     id: string;

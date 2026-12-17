@@ -5,14 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { Smartphone, Monitor, Box, Ruler, QrCode } from "lucide-react";
 import "@google/model-viewer";
 
-declare global {
+declare module "react" {
   namespace JSX {
     interface IntrinsicElements {
       "model-viewer": React.DetailedHTMLProps<
         React.HTMLAttributes<HTMLElement> & {
-          src?: string;
-          alt?: string;
-          ar?: boolean;
+          src?: string | undefined;
+          alt?: string | undefined;
+          ar?: boolean | undefined;
           "ar-modes"?: string;
           "ar-scale"?: string;
           "camera-controls"?: boolean;
@@ -21,9 +21,9 @@ declare global {
           "shadow-intensity"?: string;
           "environment-image"?: string;
           "ios-src"?: string;
-          poster?: string;
-          loading?: string;
-          reveal?: string;
+          poster?: string | undefined;
+          loading?: string | undefined;
+          reveal?: string | undefined;
         },
         HTMLElement
       >;
@@ -60,7 +60,7 @@ const MACHINE_MODELS = [
 ];
 
 export default function ARPreview() {
-  const [selectedModel, setSelectedModel] = useState(MACHINE_MODELS[1]);
+  const [selectedModel, setSelectedModel] = useState(MACHINE_MODELS[1] ?? MACHINE_MODELS[0]!);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {

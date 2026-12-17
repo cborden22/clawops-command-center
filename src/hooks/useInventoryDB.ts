@@ -34,7 +34,7 @@ export interface StockRunHistoryItem {
 export async function saveStockRunHistory(
   userId: string,
   items: StockRunHistoryItem[],
-  runDate?: Date
+  runDate?: Date | undefined
 ): Promise<string | null> {
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalProducts = items.length;
@@ -45,7 +45,7 @@ export async function saveStockRunHistory(
       total_items: number;
       total_products: number;
       items: object[];
-      run_date?: string;
+      run_date?: string | undefined;
     } = {
       user_id: userId,
       total_items: totalItems,
@@ -112,7 +112,7 @@ export function useInventory() {
         quantity: item.quantity || 0,
         minStock: item.min_stock || 5,
         location: item.location || "",
-        lastUpdated: new Date(item.last_updated).toLocaleDateString(),
+        lastUpdated: new Date(item.last_updated ?? 0).toLocaleDateString(),
         packageType: item.package_type || "Case",
         packageQuantity: item.package_quantity || 24,
         supplierUrl: item.supplier_url || null,
@@ -173,7 +173,7 @@ export function useInventory() {
         quantity: data.quantity || 0,
         minStock: data.min_stock || 5,
         location: data.location || "",
-        lastUpdated: new Date(data.last_updated).toLocaleDateString(),
+        lastUpdated: new Date(data.last_updated ?? 0).toLocaleDateString(),
         packageType: data.package_type || "Case",
         packageQuantity: data.package_quantity || 24,
         supplierUrl: data.supplier_url || null,

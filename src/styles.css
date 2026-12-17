@@ -1,0 +1,559 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ClawOps design system — "Navy Trust".
+ * Color tokens are bare HSL channel triplets in :root / .dark (below) and are read as
+ * hsl(var(--token)). The @theme inline block maps them to Tailwind utilities.
+ */
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  --font-inter: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 15px;
+  --text-base--line-height: 22px;
+  --text-lg: 17px;
+  --text-lg--line-height: 24px;
+  --text-xl: 17px;
+  --text-xl--line-height: 24px;
+  --text-2xl: 22px;
+  --text-2xl--line-height: 28px;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 34px;
+  --text-page: 28px;
+  --text-page--line-height: 34px;
+  --text-page--letter-spacing: -0.02em;
+  --text-page--font-weight: 600;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-info: hsl(var(--info));
+  --color-info-foreground: hsl(var(--info-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-ring-offset-background: hsl(var(--background));
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --color-brand-50: hsl(var(--brand-50));
+  --color-brand-100: hsl(var(--brand-100));
+  --color-brand-200: hsl(var(--brand-200));
+  --color-brand-300: hsl(var(--brand-300));
+  --color-brand-400: hsl(var(--brand-400));
+  --color-brand-500: hsl(var(--brand-500));
+  --color-brand-600: hsl(var(--brand-600));
+  --color-brand-700: hsl(var(--brand-700));
+  --color-brand-800: hsl(var(--brand-800));
+  --color-brand-900: hsl(var(--brand-900));
+  --color-gold-50: hsl(var(--brand-50));
+  --color-gold-100: hsl(var(--brand-100));
+  --color-gold-200: hsl(var(--brand-200));
+  --color-gold-300: hsl(var(--brand-300));
+  --color-gold-400: hsl(var(--brand-400));
+  --color-gold-500: hsl(var(--brand-500));
+  --color-gold-600: hsl(var(--brand-600));
+  --color-gold-700: hsl(var(--brand-700));
+  --color-gold-800: hsl(var(--brand-800));
+  --color-gold-900: hsl(var(--brand-900));
+  --color-blue-50: hsl(var(--brand-50));
+  --color-blue-100: hsl(var(--brand-100));
+  --color-blue-200: hsl(var(--brand-200));
+  --color-blue-300: hsl(var(--brand-300));
+  --color-blue-400: hsl(var(--brand-400));
+  --color-blue-500: hsl(var(--brand-500));
+  --color-blue-600: hsl(var(--brand-600));
+  --color-blue-700: hsl(var(--brand-700));
+  --color-blue-800: hsl(var(--brand-800));
+  --color-blue-900: hsl(var(--brand-900));
+
+  --background-image-gradient-primary: var(--gradient-primary);
+  --background-image-gradient-card: var(--gradient-card);
+  --background-image-gradient-accent: var(--gradient-accent);
+
+  /* The design is flat: these named shadows are intentionally none. */
+  --shadow-card: none;
+  --shadow-hover: none;
+  --shadow-glow: none;
+
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in: fade-in 0.2s ease-out;
+}
+
+@keyframes accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+:root {
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+}
+
+.dark {
+  color-scheme: dark;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+}
+
+/* Tailwind v3 defaults the app was built on: pointer cursor on buttons. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* ClawOps design system — "Navy Trust".
+   All colors MUST be HSL. Never hardcode color utilities in components.
+*/
+
+@layer base {
+  :root {
+    --safe-area-top: env(safe-area-inset-top, 0px);
+    --safe-area-right: env(safe-area-inset-right, 0px);
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-area-left: env(safe-area-inset-left, 0px);
+    --background: 210 20% 98%;
+    --foreground: 222 60% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 60% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 60% 15%;
+
+    --primary: 212 52% 25%;
+    --primary-foreground: 212 33% 97%;
+
+    --secondary: 40 14% 91%;
+    --secondary-foreground: 222 60% 15%;
+
+    --muted: 40 16% 93%;
+    --muted-foreground: 214 18% 42%;
+
+    --accent: 209 46% 43%;
+    --accent-foreground: 212 33% 97%;
+
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 52% 33%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 35 85% 40%;
+    --warning-foreground: 0 0% 100%;
+
+    --info: 209 46% 43%;
+    --info-foreground: 0 0% 100%;
+
+    --border: 35 12% 86%;
+    --input: 35 12% 84%;
+    --ring: 209 46% 43%;
+
+    /* Brand scale — Navy Trust */
+    --brand-50: 210 40% 96%;
+    --brand-100: 212 33% 91%;
+    --brand-200: 211 32% 82%;
+    --brand-300: 210 38% 68%;
+    --brand-400: 209 44% 55%;
+    --brand-500: 209 46% 43%;
+    --brand-600: 211 50% 34%;
+    --brand-700: 212 52% 25%;
+    --brand-800: 218 55% 20%;
+    --brand-900: 222 60% 15%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(212 52% 25%), hsl(209 46% 43%));
+    --gradient-card: linear-gradient(150deg, hsl(0 0% 100%), hsl(210 33% 98%));
+    --gradient-header: linear-gradient(90deg, hsl(0 0% 100%), hsl(210 33% 98%));
+    --gradient-accent: linear-gradient(135deg, hsl(209 46% 43% / 0.1), hsl(212 52% 25% / 0.04));
+
+    --shadow-card: none;
+    --shadow-hover: none;
+    --shadow-glow: none;
+
+    --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 60% 15%;
+    --sidebar-primary: 212 52% 25%;
+    --sidebar-primary-foreground: 212 33% 97%;
+    --sidebar-accent: 212 33% 93%;
+    --sidebar-accent-foreground: 212 52% 25%;
+    --sidebar-border: 213 25% 88%;
+    --sidebar-ring: 209 46% 43%;
+  }
+
+  .dark {
+    --background: 222 55% 11%;
+    --foreground: 212 33% 93%;
+
+    --card: 220 47% 15%;
+    --card-foreground: 212 33% 93%;
+
+    --popover: 220 47% 15%;
+    --popover-foreground: 212 33% 93%;
+
+    --primary: 209 50% 55%;
+    --primary-foreground: 222 60% 12%;
+
+    --secondary: 214 38% 20%;
+    --secondary-foreground: 212 33% 93%;
+
+    --muted: 214 34% 19%;
+    --muted-foreground: 213 22% 68%;
+
+    --accent: 209 50% 50%;
+    --accent-foreground: 212 33% 97%;
+
+    --destructive: 0 62% 52%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 152 45% 45%;
+    --success-foreground: 222 60% 12%;
+
+    --warning: 38 80% 55%;
+    --warning-foreground: 222 60% 12%;
+
+    --info: 209 50% 58%;
+    --info-foreground: 222 60% 12%;
+
+    --border: 214 30% 24%;
+    --input: 214 30% 24%;
+    --ring: 209 50% 55%;
+
+    --brand-50: 214 34% 19%;
+    --brand-100: 214 32% 23%;
+    --brand-200: 213 30% 30%;
+    --brand-300: 210 34% 40%;
+    --brand-400: 209 42% 48%;
+    --brand-500: 209 50% 55%;
+    --brand-600: 209 55% 62%;
+    --brand-700: 210 58% 70%;
+    --brand-800: 211 55% 80%;
+    --brand-900: 212 40% 90%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(212 45% 30%), hsl(209 50% 50%));
+    --gradient-card: linear-gradient(150deg, hsl(220 47% 16%), hsl(222 50% 13%));
+    --gradient-header: linear-gradient(90deg, hsl(220 47% 15%), hsl(222 52% 12%));
+    --gradient-accent: linear-gradient(135deg, hsl(209 50% 55% / 0.14), hsl(209 50% 55% / 0.05));
+
+    --shadow-card: none;
+    --shadow-hover: none;
+    --shadow-glow: none;
+
+    --sidebar-background: 222 52% 13%;
+    --sidebar-foreground: 212 33% 93%;
+    --sidebar-primary: 209 50% 55%;
+    --sidebar-primary-foreground: 222 60% 12%;
+    --sidebar-accent: 214 34% 20%;
+    --sidebar-accent-foreground: 212 33% 95%;
+    --sidebar-border: 214 30% 22%;
+    --sidebar-ring: 209 50% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans text-base;
+    min-height: 100vh;
+    font-feature-settings: "ss01", "cv11";
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Prevent body scroll when modal open (iOS fix) */
+  body.modal-open {
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+  }
+
+  h1, h2 {
+    @apply font-display;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  h3, h4, p, li, label {
+    overflow-wrap: anywhere;
+  }
+  p { text-wrap: pretty; }
+
+  /* Numeric data should never wobble between renders */
+  .tabular,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Compact view mode */
+  .compact {
+    /* Compact mode changes spacing, not the shared type or card shape. */
+  }
+
+  .compact [class*="p-6"] {
+    padding: 1rem;
+  }
+
+  .compact [class*="gap-6"] {
+    gap: 1rem;
+  }
+
+  .compact [class*="gap-4"] {
+    gap: 0.5rem;
+  }
+
+  .compact [class*="space-y-6"] > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 1rem;
+  }
+
+  .compact [class*="space-y-4"] > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.5rem;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-card border border-border rounded-xl;
+    box-shadow: none;
+  }
+
+  .glass-header {
+    @apply bg-card/85 backdrop-blur-md border-b border-border;
+  }
+
+  .premium-button {
+    @apply relative bg-primary text-primary-foreground font-semibold;
+    @apply hover:bg-primary/90 transition-colors duration-200;
+  }
+
+  /* Shared surface for page-level section cards */
+  .surface-card {
+    @apply bg-card border border-border rounded-xl;
+    box-shadow: none;
+  }
+}
+
+@layer utilities {
+  .mobile-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .mobile-safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .mobile-safe-all {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+
+  .mobile-scroll-optimized {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior-y: auto;
+  }
+
+  .scroll-smooth-momentum {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .sheet-scroll-content {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior-y: contain;
+  }
+
+  .mobile-sheet-scroll {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+}
+
+/* Mobile Touch Targets & Form Controls */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    min-height: 48px;
+    font-size: 16px !important; /* Prevents iOS zoom on focus */
+  }
+
+  button,
+  [role="button"],
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [role="tab"] {
+    min-height: 44px;
+  }
+}
+
+/* Outside Tailwind layers so caller p-0/pt-* and compact mode cannot undo
+   hardware clearance. Variables also allow deterministic device emulation. */
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+  :root [data-safe-overlay] {
+    box-sizing: border-box;
+    padding-left: max(16px, calc(var(--safe-area-left) + 16px));
+    padding-right: max(16px, calc(var(--safe-area-right) + 16px));
+    padding-bottom: max(16px, var(--safe-area-bottom));
+    max-height: 100dvh;
+  }
+
+  :root [data-safe-overlay="dialog"],
+  :root [data-safe-overlay="sheet"]:not([data-overlay-side="bottom"]) {
+    padding-top: calc(var(--safe-area-top) + 24px);
+  }
+
+  /* Bottom panels stop below the status bar, even when a caller requests h-full.
+     Their close controls are relative to the panel, not the screen edge. */
+  [data-safe-overlay="drawer"],
+  [data-safe-overlay="sheet"][data-overlay-side="bottom"] {
+    max-height: calc(100dvh - var(--safe-area-top) - 12px);
+    padding-top: 24px;
+  }
+
+  [data-safe-overlay] > [data-overlay-close] {
+    top: calc(var(--safe-area-top) + 12px);
+    right: calc(var(--safe-area-right) + 12px);
+    width: 44px;
+    height: 44px;
+    z-index: 10;
+  }
+
+  [data-safe-overlay="drawer"] [data-overlay-close],
+  [data-safe-overlay="sheet"][data-overlay-side="bottom"] > [data-overlay-close] {
+    top: 12px;
+  }
+
+  [data-overlay-header] {
+    min-height: 44px;
+    padding-right: 56px;
+  }
+}
+
+/* iOS input zoom prevention */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Wide report tables become stacked list rows on phones (labels come from data-label). */
+@media (max-width: 639px) {
+  .responsive-table { overflow: visible !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .responsive-table table, .responsive-table tbody { display: block; width: 100%; }
+  .responsive-table thead { display: none; }
+  .responsive-table tr { display: block; padding: 12px 0; border-bottom: 1px solid hsl(var(--border)); }
+  .responsive-table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 0 !important; text-align: right !important; border: 0 !important; }
+  .responsive-table td:first-child { font-size: 15px; font-weight: 600; text-align: left !important; padding-bottom: 6px !important; }
+  .responsive-table td:not(:first-child)::before { content: attr(data-label); color: hsl(var(--muted-foreground)); font-size: 13px; font-weight: 400; text-align: left; }
+}
+
+/* Page containers keep the original sizing: full width until 1400px. */
+.container { max-width: none; }
+@media (min-width: 1400px) { .container { max-width: 1400px; } }

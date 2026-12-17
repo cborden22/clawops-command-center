@@ -36,7 +36,8 @@ export async function geocodeAddress(address: string): Promise<Coords> {
   if (!key) return null;
 
   const cache = readCache();
-  if (key in cache) return cache[key];
+  const cached = cache[key];
+  if (cached !== undefined) return cached;
 
   try {
     const response = await fetch(

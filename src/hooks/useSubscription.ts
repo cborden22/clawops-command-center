@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { checkSubscription as fetchSubscriptionStatus } from "@/lib/checkSubscription.functions";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface SubscriptionState {
@@ -37,11 +37,7 @@ export function useSubscription() {
     }
 
     try {
-      const { data, error } = await supabase.functions.invoke("check-subscription", {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-
-      if (error) throw error;
+      const data = await fetchSubscriptionStatus();
 
       setState({
         isSubscribed: data?.subscribed ?? false,

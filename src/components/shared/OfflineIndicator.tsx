@@ -3,7 +3,7 @@ import { useOfflineSync } from "@/contexts/OfflineSyncContext";
 import { cn } from "@/lib/utils";
 
 interface OfflineIndicatorProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 /** Compact chip: hidden when online with an empty queue. */

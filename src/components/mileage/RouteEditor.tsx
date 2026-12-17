@@ -19,24 +19,24 @@ import { drivingMiles, LatLng } from "@/lib/routeDistance";
 interface RouteEditorProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  route?: MileageRoute;
+  route?: MileageRoute | undefined;
   onSave: (
     name: string,
     description: string | undefined,
     stops: RouteStopInput[],
     isRoundTrip: boolean,
-    scheduleFrequencyDays?: number,
-    scheduleDayOfWeek?: number
+    scheduleFrequencyDays?: number | undefined,
+    scheduleDayOfWeek?: number | undefined
   ) => Promise<boolean>;
 }
 
 interface StopState {
   id: string;
-  locationId?: string;
-  customLocationName?: string;
+  locationId?: string | undefined;
+  customLocationName?: string | undefined;
   milesFromPrevious: number;
   isAuto: boolean;
-  autoFailed?: boolean;
+  autoFailed?: boolean | undefined;
 }
 
 const FREQUENCY_OPTIONS = [
@@ -113,7 +113,7 @@ export function RouteEditor({ open, onOpenChange, route, onSave }: RouteEditorPr
         }))
       );
       setReturnToStart(isReturn);
-      setReturnMiles(isReturn ? last.milesFromPrevious : 0);
+      setReturnMiles(isReturn ? (last?.milesFromPrevious ?? 0) : 0);
 
       if (route.scheduleFrequencyDays) {
         setScheduleFrequency(String(route.scheduleFrequencyDays));
@@ -151,7 +151,7 @@ export function RouteEditor({ open, onOpenChange, route, onSave }: RouteEditorPr
 
   /** Resolve coordinates for a stop (location record, warehouse, or free text). */
   const resolveCoords = useCallback(
-    async (key: string, address: string | undefined, known?: LatLng): Promise<LatLng | null> => {
+    async (key: string, address: string | undefined, known?: LatLng | undefined): Promise<LatLng | null> => {
       if (known) return known;
       if (coordCache.current.has(key)) return coordCache.current.get(key) ?? null;
       if (!address?.trim()) {
@@ -178,7 +178,7 @@ export function RouteEditor({ open, onOpenChange, route, onSave }: RouteEditorPr
 
   const recalculate = useCallback(
     async (force = false) => {
-      const points: { key: string; address?: string; known?: LatLng }[] = [
+      const points: { key: string; address?: string | undefined; known?: LatLng | undefined }[] = [
         { key: `start:${startWarehouseId}:${startAddress}`, address: startAddress },
         ...stops.map((s) => {
           const loc = s.locationId ? locations.find((l) => l.id === s.locationId) : undefined;
@@ -243,9 +243,9 @@ export function RouteEditor({ open, onOpenChange, route, onSave }: RouteEditorPr
 
   const handleUpdateStop = (
     index: number,
-    data: { locationId?: string; customLocationName?: string; milesFromPrevious?: number; isAuto?: boolean }
+    data: { locationId?: string | undefined; customLocationName?: string | undefined; milesFromPrevious?: number | undefined; isAuto?: boolean | undefined }
   ) => {
-    setStops((prev) => prev.map((stop, i) => (i === index ? { ...stop, ...data } : stop)));
+    setStops((prev) => prev.map((stop, i) => (i === index ? ({ ...stop, ...data } as StopState) : stop)));
   };
 
   const handleRemoveStop = (index: number) => {
@@ -257,7 +257,11 @@ export function RouteEditor({ open, onOpenChange, route, onSave }: RouteEditorPr
     if (target < 0 || target >= stops.length) return;
     setStops((prev) => {
       const copy = [...prev];
-      [copy[index], copy[target]] = [copy[target], copy[index]];
+      const a = copy[index];
+      const b = copy[target];
+      if (!a || !b) return prev;
+      copy[index] = b;
+      copy[target] = a;
       return copy.map((s) => (s.isAuto ? s : s));
     });
   };

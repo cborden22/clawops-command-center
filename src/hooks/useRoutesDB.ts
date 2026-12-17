@@ -6,33 +6,33 @@ import { toast } from "@/hooks/use-toast";
 export interface RouteStop {
   id: string;
   routeId: string;
-  locationId?: string;
-  customLocationName?: string;
+  locationId?: string | undefined;
+  customLocationName?: string | undefined;
   stopOrder: number;
   milesFromPrevious: number;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 export interface MileageRoute {
   id: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   totalMiles: number;
   isRoundTrip: boolean;
   stops: RouteStop[];
   createdAt: Date;
   updatedAt: Date;
   // Scheduling fields
-  scheduleFrequencyDays?: number;
-  scheduleDayOfWeek?: number;
-  nextScheduledDate?: string;
+  scheduleFrequencyDays?: number | undefined;
+  scheduleDayOfWeek?: number | undefined;
+  nextScheduledDate?: string | undefined;
 }
 
 export interface RouteStopInput {
-  locationId?: string;
-  customLocationName?: string;
+  locationId?: string | undefined;
+  customLocationName?: string | undefined;
   milesFromPrevious: number;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 export function useRoutes() {
@@ -99,8 +99,8 @@ export function useRoutes() {
     description: string | undefined,
     stops: RouteStopInput[],
     isRoundTrip: boolean,
-    scheduleFrequencyDays?: number,
-    scheduleDayOfWeek?: number
+    scheduleFrequencyDays?: number | undefined,
+    scheduleDayOfWeek?: number | undefined
   ): Promise<MileageRoute | null> => {
     if (!user) return null;
 
@@ -117,7 +117,7 @@ export function useRoutes() {
       if (daysUntil <= 0) daysUntil += 7;
       const nextDate = new Date(today);
       nextDate.setDate(today.getDate() + daysUntil);
-      nextScheduledDate = nextDate.toISOString().split("T")[0];
+      nextScheduledDate = nextDate.toISOString().slice(0, 10);
     }
 
     try {
@@ -197,8 +197,8 @@ export function useRoutes() {
     description: string | undefined,
     stops: RouteStopInput[],
     isRoundTrip: boolean,
-    scheduleFrequencyDays?: number,
-    scheduleDayOfWeek?: number
+    scheduleFrequencyDays?: number | undefined,
+    scheduleDayOfWeek?: number | undefined
   ): Promise<boolean> => {
     if (!user) return false;
 
@@ -214,7 +214,7 @@ export function useRoutes() {
       if (daysUntil <= 0) daysUntil += 7;
       const nextDate = new Date(today);
       nextDate.setDate(today.getDate() + daysUntil);
-      nextScheduledDate = nextDate.toISOString().split("T")[0];
+      nextScheduledDate = nextDate.toISOString().slice(0, 10);
     }
 
     try {

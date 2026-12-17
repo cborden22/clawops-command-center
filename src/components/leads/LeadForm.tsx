@@ -13,10 +13,10 @@ import { cn } from '@/lib/utils';
 import { HelpTooltip } from '@/components/shared/HelpTooltip';
 
 interface LeadFormProps {
-  lead?: Lead;
+  lead?: Lead | undefined;
   onSubmit: (data: CreateLeadInput) => Promise<void>;
   onCancel: () => void;
-  isSubmitting?: boolean;
+  isSubmitting?: boolean | undefined;
 }
 
 const statusOptions: { value: LeadStatus; label: string }[] = [

@@ -49,22 +49,22 @@ interface CalendarDisplayTask {
   id: string;
   type: ExtendedTaskType;
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   dueDate: Date;
   status: ExtendedTaskStatus;
   priority: "high" | "medium" | "low";
   link: string;
   metadata: {
-    locationId?: string;
-    routeId?: string;
-    scheduleType?: string;
-    leadId?: string;
-    isCustom?: boolean;
-    completed?: boolean;
+    locationId?: string | undefined;
+    routeId?: string | undefined;
+    scheduleType?: string | undefined;
+    leadId?: string | undefined;
+    isCustom?: boolean | undefined;
+    completed?: boolean | undefined;
   };
 }
 
-const taskTypeConfig: Record<ExtendedTaskType, { icon: React.ComponentType<{ className?: string }>; color: string; label: string }> = {
+const taskTypeConfig: Record<ExtendedTaskType, { icon: React.ComponentType<{ className?: string | undefined }>; color: string; label: string }> = {
   restock: { icon: Package, color: "bg-success/20 text-success border-success/30", label: "Restock" },
   route: { icon: Car, color: "bg-info/20 text-info border-info/30", label: "Route" },
   maintenance: { icon: Wrench, color: "bg-warning/20 text-warning border-warning/30", label: "Maintenance" },
@@ -336,7 +336,7 @@ export default function Calendar() {
         </Button>
         <h2 className="text-xl font-semibold">
           {viewMode === "week" 
-            ? `Week of ${format(weekDays[0], "MMM d")} - ${format(weekDays[6], "MMM d, yyyy")}`
+            ? `Week of ${format(weekDays[0] ?? currentDate, "MMM d")} - ${format(weekDays[6] ?? currentDate, "MMM d, yyyy")}`
             : format(currentDate, "MMMM yyyy")
           }
         </h2>

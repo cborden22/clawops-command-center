@@ -11,7 +11,7 @@ export function AppLoadingScreen() {
 }
 
 /** Generic page-shaped placeholder: title, optional stats row, list rows. */
-export function PageSkeleton({ stats = 0, rows = 5 }: { stats?: number; rows?: number }) {
+export function PageSkeleton({ stats = 0, rows = 5 }: { stats?: number | undefined; rows?: number | undefined }) {
   return (
     <div className="space-y-6" role="status" aria-label="Loading">
       <Skeleton className="h-8 w-40 rounded-md" />
@@ -36,7 +36,7 @@ export function PageSkeleton({ stats = 0, rows = 5 }: { stats?: number; rows?: n
 }
 
 /** Rows-only placeholder for lists inside a card or tab. */
-export function ListSkeleton({ rows = 4 }: { rows?: number }) {
+export function ListSkeleton({ rows = 4 }: { rows?: number | undefined }) {
   return (
     <div className="space-y-2" role="status" aria-label="Loading">
       {Array.from({ length: rows }).map((_, i) => <Skeleton key={i} className="h-12 rounded-lg" />)}

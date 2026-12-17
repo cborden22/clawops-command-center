@@ -11,10 +11,10 @@ interface LeadActivityTimelineProps {
   leadId: string;
   activities: LeadActivity[];
   onAddActivity: (input: CreateActivityInput) => Promise<LeadActivity | null>;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
-const activityTypeConfig: Record<ActivityType, { icon: React.ComponentType<{ className?: string }>; label: string; color: string }> = {
+const activityTypeConfig: Record<ActivityType, { icon: React.ComponentType<{ className?: string | undefined }>; label: string; color: string }> = {
   call: { icon: Phone, label: 'Call', color: 'bg-success/20 text-success border-success/30' },
   email: { icon: Mail, label: 'Email', color: 'bg-info/20 text-info border-info/30' },
   meeting: { icon: Users, label: 'Meeting', color: 'bg-info/20 text-info border-info/30' },

@@ -3,11 +3,11 @@ import html2canvas from 'html2canvas';
 
 interface PDFOptions {
   filename: string;
-  margin?: number;
-  format?: 'a4' | 'letter';
-  orientation?: 'portrait' | 'landscape';
+  margin?: number | undefined;
+  format?: 'a4' | 'letter' | undefined;
+  orientation?: 'portrait' | 'landscape' | undefined;
   /** Force everything onto a single page, scaling down to fit if needed */
-  singlePage?: boolean;
+  singlePage?: boolean | undefined;
 }
 
 /**

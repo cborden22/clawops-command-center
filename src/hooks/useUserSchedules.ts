@@ -67,7 +67,7 @@ export function useUserSchedules() {
       }
       const nextDate = new Date(today);
       nextDate.setDate(today.getDate() + daysUntilNextOccurrence);
-      nextScheduledDate = nextDate.toISOString().split("T")[0];
+      nextScheduledDate = nextDate.toISOString().slice(0, 10);
     }
 
     try {
@@ -128,11 +128,11 @@ export function useUserSchedules() {
       let daysToAdd = targetDay - currentDay;
       if (daysToAdd < 0) daysToAdd += 7;
       nextDate.setDate(nextDate.getDate() + daysToAdd);
-      nextScheduledDate = nextDate.toISOString().split("T")[0];
+      nextScheduledDate = nextDate.toISOString().slice(0, 10);
     } else {
       const nextDate = new Date(today);
       nextDate.setDate(today.getDate() + existing.frequencyDays);
-      nextScheduledDate = nextDate.toISOString().split("T")[0];
+      nextScheduledDate = nextDate.toISOString().slice(0, 10);
     }
 
     try {

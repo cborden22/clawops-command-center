@@ -6,14 +6,14 @@ import { LucideIcon } from "lucide-react";
 export interface StatCardProps {
   label: string;
   value: string | number;
-  hint?: string;
-  icon?: LucideIcon;
-  tone?: "default" | "success" | "warning" | "destructive" | "info";
-  trend?: "up" | "down" | "neutral";
-  trendValue?: string;
-  className?: string;
-  onClick?: () => void;
-  children?: ReactNode;
+  hint?: string | undefined;
+  icon?: LucideIcon | undefined;
+  tone?: "default" | "success" | "warning" | "destructive" | "info" | undefined;
+  trend?: "up" | "down" | "neutral" | undefined;
+  trendValue?: string | undefined;
+  className?: string | undefined;
+  onClick?: (() => void) | undefined;
+  children?: ReactNode | undefined;
 }
 
 const trendTone: Record<NonNullable<StatCardProps["trend"]>, string> = {

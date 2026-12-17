@@ -35,8 +35,8 @@ const grayIcon = createColorIcon("#6b7280");
 function parseLatLng(address: string): [number, number] | null {
   const parts = address.split(",").map((s) => s.trim());
   if (parts.length >= 2) {
-    const lat = parseFloat(parts[parts.length - 2]);
-    const lng = parseFloat(parts[parts.length - 1]);
+    const lat = parseFloat(parts[parts.length - 2] ?? "");
+    const lng = parseFloat(parts[parts.length - 1] ?? "");
     if (!isNaN(lat) && !isNaN(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
       return [lat, lng];
     }
@@ -56,8 +56,10 @@ async function geocodeAddress(address: string): Promise<[number, number] | null>
     const data = (await response.json()) as Array<{ lat: string; lon: string }>;
     if (!Array.isArray(data) || data.length === 0) return null;
 
-    const lat = parseFloat(data[0].lat);
-    const lng = parseFloat(data[0].lon);
+    const first = data[0];
+    if (!first) return null;
+    const lat = parseFloat(first.lat);
+    const lng = parseFloat(first.lon);
     if (isNaN(lat) || isNaN(lng)) return null;
 
     return [lat, lng];
@@ -116,7 +118,7 @@ const LocationMap = () => {
 
         const cacheKey = address.toLowerCase();
         if (cacheKey in cache) {
-          nextCoords[loc.id] = cache[cacheKey];
+          nextCoords[loc.id] = cache[cacheKey] ?? null;
           continue;
         }
 
@@ -193,7 +195,7 @@ const LocationMap = () => {
       mapRef.current = null;
     }
 
-    const center: [number, number] = mappableStats[0].coords as [number, number];
+    const center: [number, number] = mappableStats[0]?.coords as [number, number];
     const map = L.map(mapContainerRef.current).setView(center, 10);
     mapRef.current = map;
 

@@ -23,8 +23,8 @@ export function MobileReceiptList() {
     details: {
       date: string;
       amount: number;
-      category?: string;
-      location?: string;
+      category?: string | undefined;
+      location?: string | undefined;
     };
   } | null>(null);
 

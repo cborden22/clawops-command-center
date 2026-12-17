@@ -1,3 +1,4 @@
+import { defined } from "@/lib/utils";
 import { supabase } from '@/integrations/supabase/client';
 import { useCachedData } from '@/hooks/useCachedData';
 import { useAuth } from '@/contexts/AuthContext';
@@ -40,22 +41,22 @@ export interface LeadActivity {
 
 export interface CreateLeadInput {
   business_name: string;
-  address?: string;
-  contact_name?: string;
-  contact_phone?: string;
-  contact_email?: string;
-  status?: LeadStatus;
-  priority?: LeadPriority;
-  estimated_machines?: number;
-  estimated_revenue?: number;
-  source?: string;
-  next_follow_up?: string;
-  target_install_date?: string | null;
-  notes?: string;
+  address?: string | undefined;
+  contact_name?: string | undefined;
+  contact_phone?: string | undefined;
+  contact_email?: string | undefined;
+  status?: LeadStatus | undefined;
+  priority?: LeadPriority | undefined;
+  estimated_machines?: number | undefined;
+  estimated_revenue?: number | undefined;
+  source?: string | undefined;
+  next_follow_up?: string | undefined;
+  target_install_date?: string | null | undefined;
+  notes?: string | undefined;
 }
 
 export interface UpdateLeadInput extends Partial<CreateLeadInput> {
-  converted_location_id?: string;
+  converted_location_id?: string | undefined;
 }
 
 export interface CreateActivityInput {
@@ -95,13 +96,13 @@ export function useLeadsDB() {
     try {
       const { data, error } = await supabase
         .from('leads')
-        .insert({
+        .insert(defined({
           ...input,
           user_id: effectiveUserId,           // Owner's ID (for RLS visibility)
           created_by_user_id: user.id,        // Actual creator (for attribution)
           status: input.status || 'new',
           priority: input.priority || 'warm',
-        })
+        }))
         .select()
         .single();
 
@@ -133,7 +134,7 @@ export function useLeadsDB() {
     try {
       const { data, error } = await supabase
         .from('leads')
-        .update(input)
+        .update(defined(input))
         .eq('id', id)
         .select()
         .single();

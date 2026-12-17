@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ArrowRight, Building2, MapPin, User, Phone, Mail, CheckCircle2, Loader2, Gamepad2, Calendar, Plus, Trash2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -192,7 +192,7 @@ export function ConvertToLocationDialog({ lead, open, onOpenChange, onSuccess }:
           const customLabel = m.customLabel || (m.label !== defaultLabel ? m.label : "");
           
           typeCounters[m.type] = (typeCounters[m.type] || 0) + 1;
-          const unitCode = generateUnitCode(m.type, typeCounters[m.type]);
+          const unitCode = generateUnitCode(m.type, typeCounters[m.type] ?? 1);
           
           return {
             location_id: newLocation.id,

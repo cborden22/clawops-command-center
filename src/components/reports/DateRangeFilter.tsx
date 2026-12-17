@@ -31,9 +31,9 @@ import { ExportType } from "@/utils/csvExport";
 interface DateRangeFilterProps {
   dateRange: DateRange;
   onDateRangeChange: (range: DateRange) => void;
-  onExportCSV?: (exportType: ExportType) => void;
-  onPrint?: () => void;
-  onExportPDF?: () => void;
+  onExportCSV?: ((exportType: ExportType) => void) | undefined;
+  onPrint?: (() => void) | undefined;
+  onExportPDF?: (() => void) | undefined;
 }
 
 const presetLabels: Record<DateRangePreset, string> = {
@@ -69,7 +69,7 @@ export function DateRangeFilter({
     }
   };
 
-  const handleCustomDateChange = (start?: Date, end?: Date) => {
+  const handleCustomDateChange = (start?: Date | undefined, end?: Date | undefined) => {
     if (start) setCustomStart(start);
     if (end) setCustomEnd(end);
     

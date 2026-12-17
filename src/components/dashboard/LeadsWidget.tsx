@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Users, TrendingUp, Calendar, ArrowRight, Flame, Sun, Snowflake } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { format, isToday, isTomorrow, isPast } from 'date-fns';
 import { cn } from '@/lib/utils';
 
@@ -20,7 +20,7 @@ export function LeadsWidget() {
 
   if (isLoading) {
     return (
-      <Card className="bg-card/80 backdrop-blur-sm">
+      <Card className="bg-card/80 backdrop-blur-xs">
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-medium flex items-center gap-2">
             <Users className="h-4 w-4 text-primary" />
@@ -36,7 +36,7 @@ export function LeadsWidget() {
   }
 
   return (
-    <Card className="bg-card/80 backdrop-blur-sm">
+    <Card className="bg-card/80 backdrop-blur-xs">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-medium flex items-center gap-2">

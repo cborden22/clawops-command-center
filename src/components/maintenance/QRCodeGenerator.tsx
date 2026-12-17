@@ -20,8 +20,8 @@ interface QRCodeGeneratorProps {
   machineId: string;
   machineName: string;
   locationName: string;
-  locationSlug?: string;
-  unitCode?: string;
+  locationSlug?: string | undefined;
+  unitCode?: string | undefined;
 }
 
 export function QRCodeGenerator({
@@ -263,12 +263,7 @@ export function QRCodeGenerator({
               includeMargin
               bgColor="#ffffff"
               fgColor="#000000"
-              imageSettings={logoUrl ? {
-                src: logoUrl,
-                height: 40,
-                width: 40,
-                excavate: true,
-              } : undefined}
+              {...(logoUrl ? { imageSettings: { src: logoUrl, height: 40, width: 40, excavate: true } } : {})}
             />
           </div>
 

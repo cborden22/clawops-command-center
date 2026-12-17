@@ -23,7 +23,7 @@ import {
 
 interface QuickRevenueFormProps {
   onSuccess: () => void;
-  initialType?: "income" | "expense";
+  initialType?: "income" | "expense" | undefined;
 }
 
 const expenseCategories = [
@@ -494,10 +494,10 @@ export function QuickRevenueForm({ onSuccess, initialType = "income" }: QuickRev
               {receiptFile ? (
                 <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
                   <div className="flex items-center gap-2 truncate">
-                    <ImageIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    <ImageIcon className="h-4 w-4 text-muted-foreground shrink-0" />
                     <span className="text-sm truncate">{receiptFile.name}</span>
                   </div>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0" onClick={() => setReceiptFile(null)}>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setReceiptFile(null)}>
                     <X className="h-4 w-4" />
                   </Button>
                 </div>

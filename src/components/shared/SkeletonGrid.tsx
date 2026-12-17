@@ -3,9 +3,9 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface SkeletonGridProps {
-  count?: number;
-  columns?: 1 | 2 | 3 | 4;
-  className?: string;
+  count?: number | undefined;
+  columns?: 1 | 2 | 3 | 4 | undefined;
+  className?: string | undefined;
 }
 
 export function SkeletonGrid({
@@ -38,7 +38,7 @@ export function SkeletonGrid({
   );
 }
 
-export function SkeletonList({ count = 5, className }: { count?: number; className?: string }) {
+export function SkeletonList({ count = 5, className }: { count?: number | undefined; className?: string | undefined }) {
   return (
     <div className={cn("space-y-3", className)}>
       {Array.from({ length: count }).map((_, i) => (
@@ -56,7 +56,7 @@ export function SkeletonList({ count = 5, className }: { count?: number; classNa
   );
 }
 
-export function SkeletonWidget({ className }: { className?: string }) {
+export function SkeletonWidget({ className }: { className?: string | undefined }) {
   return (
     <Card className={cn("h-full", className)}>
       <CardHeader className="pb-3">

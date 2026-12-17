@@ -10,29 +10,29 @@ export function coinsToDollars(coins: number): number {
 
 export interface CollectionInput {
   /** Omit for a lump-sum collection that is not tracked per machine. */
-  machineId?: string;
+  machineId?: string | undefined;
   coinsInserted: number;
   prizesWon: number;
-  bagLabel?: string;
+  bagLabel?: string | undefined;
 }
 
 export interface SaveCollectionsParams {
   userId: string;
-  locationId?: string;
+  locationId?: string | undefined;
   locationName: string;
   collections: CollectionInput[];
-  notes?: string;
-  spreadRevenue?: boolean;
-  servicePeriodStart?: string;
-  servicePeriodEnd?: string;
+  notes?: string | undefined;
+  spreadRevenue?: boolean | undefined;
+  servicePeriodStart?: string | undefined;
+  servicePeriodEnd?: string | undefined;
 }
 
 export interface SaveCollectionsResult {
   queued: boolean;
   total: number;
   collectionIds: string[];
-  revenueEntryId?: string;
-  previousLastCollectionDate?: string | null;
+  revenueEntryId?: string | undefined;
+  previousLastCollectionDate?: string | null | undefined;
 }
 
 /** Total revenue counted for a stop: coins from every collection with activity. */
@@ -125,7 +125,7 @@ export async function saveCollections(p: SaveCollectionsParams): Promise<SaveCol
 }
 
 /** Reverses an online save (used by Undo). */
-export async function undoSavedCollections(result: SaveCollectionsResult, locationId?: string) {
+export async function undoSavedCollections(result: SaveCollectionsResult, locationId?: string | undefined) {
   if (result.collectionIds.length) await supabase.from("machine_collections").delete().in("id", result.collectionIds);
   if (result.revenueEntryId) await supabase.from("revenue_entries").delete().eq("id", result.revenueEntryId);
   if (locationId && result.previousLastCollectionDate !== undefined) {

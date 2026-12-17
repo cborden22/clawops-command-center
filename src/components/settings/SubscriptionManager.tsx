@@ -1,3 +1,5 @@
+import { createCheckout } from "@/lib/createCheckout.functions";
+import { customerPortal } from "@/lib/customerPortal.functions";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -70,12 +72,7 @@ export function SubscriptionManager() {
   const handleUpgrade = async () => {
     setIsCheckingOut(true);
     try {
-      const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { billing: billingAnnual ? "annual" : "monthly", trial: true },
-      });
-
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      const data = await createCheckout({ data: { billing: billingAnnual ? "annual" : "monthly", trial: true } });
       if (data?.url) {
         window.location.href = data.url;
       }
@@ -93,8 +90,7 @@ export function SubscriptionManager() {
   const handleManage = async () => {
     setIsOpeningPortal(true);
     try {
-      const { data, error } = await supabase.functions.invoke("customer-portal");
-      if (error) throw error;
+      const data = await customerPortal();
       if (data?.url) {
         window.location.href = data.url;
       }

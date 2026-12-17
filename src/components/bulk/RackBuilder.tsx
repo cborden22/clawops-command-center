@@ -98,7 +98,7 @@ export function RackBuilder({ open, onOpenChange, rack: initial, isNew, onSaved 
     if (id.startsWith("tier:")) return id.slice(5);
     return rack.tiers.find((t) => t.machines.some((m) => m.id === id))?.id;
   };
-  const addTo = (tierId: string, type = paletteType, at?: number) => {
+  const addTo = (tierId: string, type = paletteType, at?: number | undefined) => {
     const m = newMachine(type);
     setRack({ ...rack, tiers: rack.tiers.map((t) => t.id !== tierId ? t : { ...t, machines: at === undefined ? [...t.machines, m] : [...t.machines.slice(0, at), m, ...t.machines.slice(at)] }) });
     setSelectedId(m.id);
@@ -229,7 +229,7 @@ export function RackBuilder({ open, onOpenChange, rack: initial, isNew, onSaved 
                 </Select>
               </div>
               <div><Label>Fill level: {selected.fill_percent}%</Label>
-                <Slider className="mt-3" min={0} max={100} step={5} value={[selected.fill_percent]} onValueChange={([v]) => patchSelected({ fill_percent: v })} />
+                <Slider className="mt-3" min={0} max={100} step={5} value={[selected.fill_percent]} onValueChange={([v]) => { if (v !== undefined) patchSelected({ fill_percent: v }); }} />
               </div>
               <div><Label>Capacity</Label><p className="text-sm text-muted-foreground">~{selected.capacity ?? BULK_TYPES[selected.machine_type].capacity} {BULK_TYPES[selected.machine_type].capUnit}</p></div>
               <div><Label>Last restocked</Label><p className="text-sm text-muted-foreground">{selected.last_restocked_at ? format(new Date(selected.last_restocked_at), "MMM d, yyyy h:mm a") : "Never"}</p></div>

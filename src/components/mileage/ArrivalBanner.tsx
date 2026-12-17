@@ -12,8 +12,8 @@ interface ArrivalBannerProps {
   nearest: NearestLocation | null;
   onRequestLocation: () => void;
   /** Action offered when the user is inside a location's geofence. */
-  actionLabel?: string;
-  onAction?: (nearest: NearestLocation) => void;
+  actionLabel?: string | undefined;
+  onAction?: ((nearest: NearestLocation) => void) | undefined;
 }
 
 /**

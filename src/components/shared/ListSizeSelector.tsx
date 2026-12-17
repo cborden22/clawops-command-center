@@ -16,8 +16,8 @@ interface ListSizeSelectorProps {
   storageKey: string;
   value: ListSize;
   onChange: (size: ListSize) => void;
-  totalCount?: number;
-  className?: string;
+  totalCount?: number | undefined;
+  className?: string | undefined;
 }
 
 export function ListSizeSelector({ storageKey, value, onChange, totalCount, className }: ListSizeSelectorProps) {

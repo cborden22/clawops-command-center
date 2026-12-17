@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
-  className?: string;
-  markClassName?: string;
-  label?: string;
+  className?: string | undefined;
+  markClassName?: string | undefined;
+  label?: string | undefined;
 }
 
 /** ClawOps' monochrome three-prong claw on a rounded-square tile. */

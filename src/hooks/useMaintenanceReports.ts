@@ -16,9 +16,9 @@ export interface MaintenanceReport {
   created_at: string;
   resolved_at: string | null;
   // Joined fields
-  machine_type?: string;
-  machine_label?: string;
-  location_name?: string;
+  machine_type?: string | undefined;
+  machine_label?: string | undefined;
+  location_name?: string | undefined;
 }
 
 export function useMaintenanceReports() {
@@ -126,8 +126,8 @@ export function useMaintenanceReports() {
 // Public function to submit a report via edge function (with rate limiting, no auth required)
 export async function submitMaintenanceReport(data: {
   machine_id: string;
-  reporter_name?: string;
-  reporter_contact?: string;
+  reporter_name?: string | undefined;
+  reporter_contact?: string | undefined;
   issue_type: string;
   description: string;
   severity: string;

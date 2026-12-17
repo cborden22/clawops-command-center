@@ -10,11 +10,11 @@ import { cn, formatCurrency } from "@/lib/utils";
 import { getOwedCommissionRows, getOwedCommissionTotal, type OwedCommissionRow } from "./commissionOwed";
 
 interface CommissionsOwedListProps {
-  locationId?: string;
-  limit?: number;
-  compact?: boolean;
-  searchQuery?: string;
-  priorityLocationIds?: string[];
+  locationId?: string | undefined;
+  limit?: number | undefined;
+  compact?: boolean | undefined;
+  searchQuery?: string | undefined;
+  priorityLocationIds?: string[] | undefined;
 }
 
 const parseDateOnly = (value: string) => new Date(`${value}T00:00:00`);

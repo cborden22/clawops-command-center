@@ -9,7 +9,7 @@ interface CalendarFiltersProps {
   onToggleFilter: (filter: TaskTypeFilter) => void;
 }
 
-const filterConfig: { type: TaskTypeFilter; icon: React.ComponentType<{ className?: string }>; label: string; color: string }[] = [
+const filterConfig: { type: TaskTypeFilter; icon: React.ComponentType<{ className?: string | undefined }>; label: string; color: string }[] = [
   { type: "restock", icon: Package, label: "Restocks", color: "bg-success/20 text-success border-success/30 hover:bg-success/30" },
   { type: "route", icon: Car, label: "Routes", color: "bg-info/20 text-info border-info/30 hover:bg-info/30" },
   { type: "maintenance", icon: Wrench, label: "Maintenance", color: "bg-warning/20 text-warning border-warning/30 hover:bg-warning/30" },

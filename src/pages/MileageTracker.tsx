@@ -37,7 +37,7 @@ import { useGeofence } from "@/hooks/useGeofence";
 import { LocationSelector, LocationSelection, getLocationDisplayString } from "@/components/mileage/LocationSelector";
 import { ActiveTripCard } from "@/components/mileage/ActiveTripCard";
 import { MileageRoute, RouteStop } from "@/hooks/useRoutesDB";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useSyncedTab } from "@/hooks/useSyncedTab";
@@ -468,7 +468,7 @@ const MileageTracker = () => {
   };
 
   // Get vehicle name for display
-  const getVehicleName = (vehicleId?: string) => {
+  const getVehicleName = (vehicleId?: string | undefined) => {
     if (!vehicleId) return "-";
     const vehicle = getVehicleById(vehicleId);
     return vehicle?.name || "-";
@@ -1146,7 +1146,7 @@ const MileageTracker = () => {
 
                 {editIsEndLessThanStart && (
                   <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm">
-                    <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
                     <span>End odometer must be greater than start</span>
                   </div>
                 )}

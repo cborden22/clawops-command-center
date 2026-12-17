@@ -92,7 +92,7 @@ export function CommissionPayoutReport({ data }: { data: ReportsData }) {
       const groups = new Map<string, { name: string; contact: string; total: number; rows: any[] }>();
       paidInRange.forEach((c) => {
         const l: any = locMap.get(c.location_id);
-        const g = groups.get(c.location_id) || { name: l?.name ?? "Unknown location", contact: l?.contact_person ?? "", total: 0, rows: [] };
+        const g = groups.get(c.location_id) || { name: l?.name ?? "Unknown location", contact: l?.contact_person ?? "", total: 0, rows: [] as any[] };
         g.total += amt(c);
         g.rows.push(c);
         groups.set(c.location_id, g);

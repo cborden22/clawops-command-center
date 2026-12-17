@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
 import { generatePDFFromHTML } from "@/utils/pdfGenerator"
 import { sanitizeForHTML } from "@/utils/htmlSanitize"
 import { useLocations } from "@/hooks/useLocationsDB"
-import { Link } from "react-router-dom"
+import { Link } from "@/lib/router-compat"
 
 interface FormData {
   [key: string]: string | Date | undefined
@@ -64,7 +64,7 @@ export default function Documents() {
     console.log('Starting PDF generation...', { formData })
 
     try {
-      const filename = `${sanitizeForHTML(String(formData["Business Name"])) || "Location"}_Agreement_${new Date().toISOString().split('T')[0]}.pdf`
+      const filename = `${sanitizeForHTML(String(formData["Business Name"])) || "Location"}_Agreement_${new Date().toISOString().slice(0, 10)}.pdf`
       
       const currentDate = formData["Agreement Date"] instanceof Date 
         ? format(formData["Agreement Date"], "PPP")

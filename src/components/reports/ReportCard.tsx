@@ -5,14 +5,14 @@ import { LucideIcon } from "lucide-react";
 
 interface ReportCardProps {
   title: string;
-  icon?: LucideIcon;
-  metric?: string | number;
-  metricLabel?: string;
-  trend?: "up" | "down" | "neutral";
-  trendValue?: string;
-  children?: ReactNode;
-  className?: string;
-  onClick?: () => void;
+  icon?: LucideIcon | undefined;
+  metric?: string | number | undefined;
+  metricLabel?: string | undefined;
+  trend?: "up" | "down" | "neutral" | undefined;
+  trendValue?: string | undefined;
+  children?: ReactNode | undefined;
+  className?: string | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 export function ReportCard({
@@ -71,12 +71,12 @@ export function ReportCard({
 }
 
 interface ReportListItemProps {
-  rank?: number;
+  rank?: number | undefined;
   label: string;
   value: string | number;
-  subValue?: string;
-  icon?: LucideIcon;
-  status?: "success" | "warning" | "error" | "info";
+  subValue?: string | undefined;
+  icon?: LucideIcon | undefined;
+  status?: "success" | "warning" | "error" | "info" | undefined;
 }
 
 export function ReportListItem({

@@ -24,6 +24,7 @@ const RevenueTracker = () => {
       registerRefresh("revenue", refetch);
       return () => unregisterRefresh("revenue");
     }
+    return undefined;
   }, [isMobile, registerRefresh, unregisterRefresh, refetch]);
 
   const handleGenerate = async () => {

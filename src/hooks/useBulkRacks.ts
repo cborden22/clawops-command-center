@@ -1,3 +1,4 @@
+import { defined } from "@/lib/utils";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { BulkRack, BulkMachine } from "@/lib/bulkVending";
@@ -9,7 +10,7 @@ async function ownerId() {
   return (data as string) || user.id;
 }
 
-export function useBulkRacks(locationId?: string | null) {
+export function useBulkRacks(locationId?: string | null | undefined) {
   const [racks, setRacks] = useState<BulkRack[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -70,8 +71,8 @@ export async function deleteRack(id: string) {
   if (error) throw error;
 }
 
-export async function updateBulkMachine(id: string, patch: Partial<BulkMachine>) {
-  const { error } = await supabase.from("bulk_machines").update(patch).eq("id", id);
+export async function updateBulkMachine(id: string, patch: { [K in keyof BulkMachine]?: BulkMachine[K] | undefined }) {
+  const { error } = await supabase.from("bulk_machines").update(defined(patch)).eq("id", id);
   if (error) throw error;
 }
 

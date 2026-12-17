@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { FileText, Calculator, Target, ArrowRight, Pause, Play, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -70,7 +70,7 @@ export default function ProductTour() {
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.35 });
+    const io = new IntersectionObserver(([entry]) => setVisible(entry?.isIntersecting ?? false), { threshold: 0.35 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -95,7 +95,7 @@ export default function ProductTour() {
     tabRefs.current[next]?.focus();
   };
 
-  const mod = MODULES[active];
+  const mod = MODULES[active] ?? MODULES[0]!;
 
   return (
     <section
@@ -127,7 +127,7 @@ export default function ProductTour() {
                 return (
                   <button
                     key={m.id}
-                    ref={(el) => (tabRefs.current[i] = el)}
+                    ref={(el) => { tabRefs.current[i] = el; }}
                     role="tab"
                     id={`tour-tab-${m.id}`}
                     aria-selected={selected}

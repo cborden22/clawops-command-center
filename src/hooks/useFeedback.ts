@@ -8,7 +8,7 @@ export type FeedbackType = "bug" | "feature" | "other";
 interface SubmitFeedbackParams {
   type: FeedbackType;
   description: string;
-  email?: string;
+  email?: string | undefined;
 }
 
 export function useFeedback() {

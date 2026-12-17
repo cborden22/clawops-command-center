@@ -1,15 +1,15 @@
 import { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
   title: string;
-  description?: string;
-  backTo?: string;
-  actions?: ReactNode;
-  className?: string;
+  description?: string | undefined;
+  backTo?: string | undefined;
+  actions?: ReactNode | undefined;
+  className?: string | undefined;
 }
 
 /**

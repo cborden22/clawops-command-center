@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { RefreshCw, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { triggerHaptic, hapticPatterns } from "@/utils/haptics";
@@ -7,10 +7,10 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { OfflineIndicator } from "@/components/shared/OfflineIndicator";
 
 interface MobileHeaderProps {
-  onRefresh?: () => Promise<void>;
-  isRefreshing?: boolean;
-  onOpenCommandPalette?: () => void;
-  condensed?: boolean;
+  onRefresh?: (() => Promise<void>) | undefined;
+  isRefreshing?: boolean | undefined;
+  onOpenCommandPalette?: (() => void) | undefined;
+  condensed?: boolean | undefined;
 }
 
 export function MobileHeader({ onRefresh, isRefreshing, onOpenCommandPalette, condensed = false }: MobileHeaderProps) {

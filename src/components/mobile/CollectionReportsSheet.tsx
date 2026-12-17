@@ -50,9 +50,8 @@ export function CollectionReportsSheet({ open, onOpenChange }: CollectionReports
 
   // Group by date
   const groupedByDate = filteredCollections.reduce((acc, c) => {
-    const dateKey = c.collectionDate.toISOString().split("T")[0];
-    if (!acc[dateKey]) acc[dateKey] = [];
-    acc[dateKey].push(c);
+    const dateKey = c.collectionDate.toISOString().slice(0, 10);
+    (acc[dateKey] ??= []).push(c);
     return acc;
   }, {} as Record<string, typeof collections>);
 
@@ -169,7 +168,7 @@ export function CollectionReportsSheet({ open, onOpenChange }: CollectionReports
                       {getDateLabel(dateKey)}
                     </p>
                     <div className="space-y-2">
-                      {groupedByDate[dateKey].map((collection) => {
+                      {(groupedByDate[dateKey] ?? []).map((collection) => {
                         const machineInfo = getMachineInfo(collection.locationId, collection.machineId);
                         const stats = calculateCollectionWinRate(collection.coinsInserted, collection.prizesWon, machineInfo.costPerPlay);
                         const comparison = machineInfo.winProbability

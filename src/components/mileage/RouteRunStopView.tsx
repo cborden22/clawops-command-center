@@ -31,9 +31,9 @@ const DEFAULT_COST_PER_PLAY = 0.50;
 interface LocationMachine {
   id: string;
   machineType: string;
-  customLabel?: string;
-  costPerPlay?: number;
-  winProbability?: number;
+  customLabel?: string | undefined;
+  costPerPlay?: number | undefined;
+  winProbability?: number | undefined;
 }
 
 interface PendingCommission {
@@ -47,13 +47,13 @@ interface RouteRunStopViewProps {
   stopIndex: number;
   totalStops: number;
   onComplete: (result: StopResult) => Promise<void>;
-  onGoBack?: () => void;
+  onGoBack?: (() => void) | undefined;
   isCompleting: boolean;
   /** Live arrival info for this stop's location (geofencing only). */
-  arrival?: NearestLocation | null;
+  arrival?: NearestLocation | null | undefined;
   /** Photo proof requirement for the signed-in user. */
-  photoMode?: PhotoVerificationMode;
-  routeRunId?: string | null;
+  photoMode?: PhotoVerificationMode | undefined;
+  routeRunId?: string | null | undefined;
 }
 
 export function RouteRunStopView({
@@ -238,7 +238,7 @@ export function RouteRunStopView({
   const updateCollection = (machineId: string, field: "coins" | "prizes" | "bagLabel", value: string) => {
     setCollections((prev) => ({
       ...prev,
-      [machineId]: { ...prev[machineId], [field]: value },
+      [machineId]: { coins: "", prizes: "", bagLabel: "", ...prev[machineId], [field]: value },
     }));
   };
 
@@ -362,22 +362,22 @@ export function RouteRunStopView({
                   </div>
 
                   {/* Nayax cashbox */}
-                  {cashbox[machine.id] && cashbox[machine.id].total > 0 || cashbox[machine.id]?.since ? (
+                  {(cashbox[machine.id]?.total ?? 0) > 0 || cashbox[machine.id]?.since ? (
                     <div className="rounded-md border border-primary/20 bg-primary/5 p-3 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs text-muted-foreground">Expected in cashbox</span>
                         <span className="text-lg font-semibold text-foreground tabular-nums">
-                          ${cashbox[machine.id].cash.toFixed(2)}
+                          ${cashbox[machine.id]?.cash.toFixed(2)}
                         </span>
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                        <div><p className="text-muted-foreground">Cash</p><p className="font-medium tabular-nums">${cashbox[machine.id].cash.toFixed(2)}</p></div>
-                        <div><p className="text-muted-foreground">Card</p><p className="font-medium tabular-nums">${cashbox[machine.id].card.toFixed(2)}</p></div>
-                        <div><p className="text-muted-foreground">Total</p><p className="font-medium tabular-nums">${cashbox[machine.id].total.toFixed(2)}</p></div>
+                        <div><p className="text-muted-foreground">Cash</p><p className="font-medium tabular-nums">${cashbox[machine.id]?.cash.toFixed(2)}</p></div>
+                        <div><p className="text-muted-foreground">Card</p><p className="font-medium tabular-nums">${cashbox[machine.id]?.card.toFixed(2)}</p></div>
+                        <div><p className="text-muted-foreground">Total</p><p className="font-medium tabular-nums">${cashbox[machine.id]?.total.toFixed(2)}</p></div>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        {cashbox[machine.id].cashVends} cash vends since{" "}
-                        {cashbox[machine.id].since ? format(new Date(cashbox[machine.id].since!), "MMM d, h:mm a") : "first report"}
+                        {cashbox[machine.id]?.cashVends} cash vends since{" "}
+                        {cashbox[machine.id]?.since ? format(new Date(cashbox[machine.id]?.since!), "MMM d, h:mm a") : "first report"}
                       </p>
                       <label className="flex items-center gap-2 min-h-[44px] cursor-pointer">
                         <Checkbox

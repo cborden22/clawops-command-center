@@ -23,8 +23,8 @@ export interface LocationAgreementRecord {
   providerAddress: string;
   providerContact: string;
   paymentType: "percentage" | "flat";
-  revenueSharePercentage?: number;
-  flatFeeAmount?: number;
+  revenueSharePercentage?: number | undefined;
+  flatFeeAmount?: number | undefined;
   paymentMethod: string;
   noticePeriod: string;
   createdAt: string;
@@ -93,7 +93,7 @@ export function useLocations() {
     }
   }, [locations, isLoaded]);
 
-  const addLocation = (locationData: Omit<Location, "id" | "createdAt" | "commissionSummaries" | "agreements" | "machines"> & { machines?: MachineType[] }) => {
+  const addLocation = (locationData: Omit<Location, "id" | "createdAt" | "commissionSummaries" | "agreements" | "machines"> & { machines?: MachineType[] | undefined }) => {
     const newLocation: Location = {
       ...locationData,
       id: crypto.randomUUID(),
